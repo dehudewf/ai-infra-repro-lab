@@ -7,6 +7,10 @@ cd "$ROOT"
 DOWNLOAD_ONLY=0
 LOAD_FORMAT="dummy"
 MODEL_DIR=""
+MODEL_Q25="Qwen/Qwen2.5-7B-Instruct"
+MODEL_VLM="Qwen/Qwen3-VL-8B-Instruct"
+Q25_EXPLICIT=0
+VLM_EXPLICIT=0
 SKIP_VLM=0
 TRUST_REMOTE_FLAG=()
 PORT=8000
@@ -16,6 +20,8 @@ while [[ $# -gt 0 ]]; do
     --download-only) DOWNLOAD_ONLY=1; shift ;;
     --real-weights) LOAD_FORMAT="auto"; shift ;;
     --model-dir) MODEL_DIR="$2"; shift 2 ;;
+    --model-q25) MODEL_Q25="$2"; Q25_EXPLICIT=1; shift 2 ;;
+    --model-vlm) MODEL_VLM="$2"; VLM_EXPLICIT=1; shift 2 ;;
     --skip-vlm) SKIP_VLM=1; shift ;;
     --trust-remote-code) TRUST_REMOTE_FLAG=(--trust-remote-code); shift ;;
     --port) PORT="$2"; shift 2 ;;
@@ -23,24 +29,25 @@ while [[ $# -gt 0 ]]; do
   esac
 done
 
-MODEL_Q25="Qwen/Qwen2.5-7B-Instruct"
-MODEL_VLM="Qwen/Qwen3-VL-8B-Instruct"
-
 if [[ "$DOWNLOAD_ONLY" -eq 1 ]]; then
   TARGET="${MODEL_DIR:-$ROOT/models}"
   mkdir -p "$TARGET"
+  MIN_MB=40960
+  if [[ "$SKIP_VLM" -eq 1 ]]; then MIN_MB=20480; fi
   FREE_MB="$(df -Pm "$TARGET" | awk 'NR==2{print $4}' || echo 0)"
-  if [[ "${FREE_MB:-0}" -lt 5120 ]]; then
-    echo "[ERROR] Less than 5 GB free on $TARGET (${FREE_MB} MB); point --model-dir to data disk."
+  if [[ "${FREE_MB:-0}" -lt "$MIN_MB" ]]; then
+    echo "[ERROR] Less than $((MIN_MB / 1024)) GB free on $TARGET (${FREE_MB} MB); point --model-dir to data disk or add --skip-vlm."
     exit 2
   fi
-  echo "[INFO] Pre-downloading weights via ModelScope into $TARGET (free=${FREE_MB} MB)"
-  python3 - "$TARGET" "$MODEL_Q25" "$MODEL_VLM" <<'PY'
+  MODELS=("$MODEL_Q25")
+  if [[ "$SKIP_VLM" -eq 0 ]]; then MODELS+=("$MODEL_VLM"); fi
+  echo "[INFO] Pre-downloading weights via ModelScope into $TARGET (free=${FREE_MB} MB): ${MODELS[*]}"
+  python3 - "$TARGET" "${MODELS[@]}" <<'PY'
 import sys
 from modelscope import snapshot_download
 
-target, m1, m2 = sys.argv[1], sys.argv[2], sys.argv[3]
-for m in (m1, m2):
+target, models = sys.argv[1], sys.argv[2:]
+for m in models:
     out = snapshot_download(m, cache_dir=target)
     print(f"[OK] {m} -> {out}")
 PY
@@ -50,10 +57,23 @@ fi
 mkdir -p benchmarks/serving
 export GPU_NAME="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1 || echo unknown)"
 
-if [[ "$LOAD_FORMAT" == "auto" && -n "$MODEL_DIR" ]]; then
-  if [[ -d "$MODEL_DIR/Qwen/Qwen2___5-7B-Instruct" ]]; then MODEL_Q25="$MODEL_DIR/Qwen/Qwen2___5-7B-Instruct";
-  elif [[ -d "$MODEL_DIR/Qwen/Qwen2.5-7B-Instruct" ]]; then MODEL_Q25="$MODEL_DIR/Qwen/Qwen2.5-7B-Instruct"; fi
-  if [[ -d "$MODEL_DIR/Qwen/Qwen3-VL-8B-Instruct" ]]; then MODEL_VLM="$MODEL_DIR/Qwen/Qwen3-VL-8B-Instruct"; fi
+if [[ -n "$MODEL_DIR" ]]; then
+  if [[ "$Q25_EXPLICIT" -eq 0 ]]; then
+    for cand in \
+      "$MODEL_DIR/Qwen/Qwen2___5-7B-Instruct" \
+      "$MODEL_DIR/Qwen/Qwen2.5-7B-Instruct" \
+      "$MODEL_DIR/Qwen2___5-7B-Instruct" \
+      "$MODEL_DIR/Qwen2.5-7B-Instruct"; do
+      if [[ -d "$cand" ]]; then MODEL_Q25="$cand"; break; fi
+    done
+  fi
+  if [[ "$VLM_EXPLICIT" -eq 0 ]]; then
+    for cand in \
+      "$MODEL_DIR/Qwen/Qwen3-VL-8B-Instruct" \
+      "$MODEL_DIR/Qwen3-VL-8B-Instruct"; do
+      if [[ -d "$cand" ]]; then MODEL_VLM="$cand"; break; fi
+    done
+  fi
 fi
 
 SERVER_PID=""

@@ -56,6 +56,14 @@ SPECS: dict[str, HardwareSpec] = {
         mem_gb=24.0,
         note="FP16 Tensor Core w/ FP32 accumulate (FP16 acc = 330.3 TFLOPS)",
     ),
+    "rtx_5090": HardwareSpec(
+        name="NVIDIA GeForce RTX 5090",
+        hbm_gbps=1792.0,
+        fp16_tflops=209.5,
+        fp32_tflops=104.8,
+        mem_gb=32.0,
+        note="32GB GDDR7 (512-bit); dense FP16 Tensor Core w/ FP32 accumulate (FP16 acc = 419.1 TFLOPS)",
+    ),
     "l20": HardwareSpec(
         name="NVIDIA L20",
         hbm_gbps=864.0,
@@ -79,6 +87,14 @@ SPECS: dict[str, HardwareSpec] = {
         fp32_tflops=18.0,
         mem_gb=64.0,
         note="Nominal 1.8 TB/s; FP32 matrix=36 TFLOPS",
+    ),
+    "ascend_910b2": HardwareSpec(
+        name="Ascend 910B2/910B2C (64GB HBM2e)",
+        hbm_gbps=1600.0,
+        fp16_tflops=376.0,
+        fp32_tflops=0.0,
+        mem_gb=64.0,
+        note="Approx ~370-400 TFLOPS FP16 / ~1.6 TB/s HBM2e; CANN toolchain verification only (NOT Ascend 310B LPDDR4X)",
     ),
     "ascend_310b_std": HardwareSpec(
         name="Ascend 310B (Atlas 200I DK A2, 4GB/25.6GB/s)",
@@ -105,6 +121,8 @@ def detect_spec(device_name: str) -> HardwareSpec:
         return SPECS["a100_sxm4_80gb"]
     if "a100" in low:
         return SPECS["a100_pcie_80gb"]
+    if "5090" in low:
+        return SPECS["rtx_5090"]
     if "4090" in low:
         return SPECS["rtx_4090"]
     if "l20" in low:
@@ -113,6 +131,8 @@ def detect_spec(device_name: str) -> HardwareSpec:
         return SPECS["metax_c500_oam"]
     if "c500" in low or "metax" in low:
         return SPECS["metax_c500_pcie"]
+    if "910b" in low:
+        return SPECS["ascend_910b2"]
     if "310b" in low or "ascend" in low:
         return SPECS["ascend_310b_std"]
     raise ValueError(f"Unknown hardware spec for device_name={device_name!r}")

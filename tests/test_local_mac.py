@@ -56,9 +56,16 @@ def main() -> None:
 
     a100 = roofline.detect_spec("NVIDIA A100-SXM4-80GB")
     c500 = roofline.detect_spec("MetaX C500")
+    rtx5090 = roofline.detect_spec("NVIDIA GeForce RTX 5090")
+    asc910b2 = roofline.detect_spec("Ascend 910B2C")
     assert 150.0 < a100.ridge_fp16 < 160.0
     assert 130.0 < c500.ridge_fp16 < 136.0
-    print(f"[PASS] roofline: A100 ridge={a100.ridge_fp16:.1f}, C500 PCIe ridge={c500.ridge_fp16:.1f} FLOP/B")
+    assert 115.0 < rtx5090.ridge_fp16 < 120.0
+    assert asc910b2.hbm_gbps >= 1500.0
+    print(
+        f"[PASS] roofline: A100 ridge={a100.ridge_fp16:.1f}, C500 PCIe ridge={c500.ridge_fp16:.1f}, "
+        f"5090 ridge={rtx5090.ridge_fp16:.1f}, 910B2 BW={asc910b2.hbm_gbps:.0f} GB/s"
+    )
 
     # 5. AscendC Softplus tiling & numerical reference
     subprocess.check_call([sys.executable, str(ROOT / "kernels/ascendc_softplus/tests/test_softplus_tiling_and_ref.py")])
