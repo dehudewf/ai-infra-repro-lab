@@ -1,0 +1,30 @@
+{
+  "tag": "mac_m5_local",
+  "timestamp_utc": "2026-12-22T07:52:05.724682+00:00",
+  "os": "macOS-26.6-arm64-arm-64bit",
+  "arch": "arm64",
+  "python": "3.9.6",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": null,
+    "ncu": null,
+    "nsys": null,
+    "mx_smi": null,
+    "mxcc": null,
+    "npu_smi": null,
+    "cmake": null,
+    "clangpp": "/usr/bin/clang++"
+  },
+  "nvidia_smi": null,
+  "mx_smi_summary": null,
+  "mac_cpu": "Apple M5",
+  "torch": {
+    "version": "2.8.0",
+    "cuda_available": false,
+    "cuda_version": null,
+    "mps_available": true,
+    "device_name": null
+  },
+  "vllm_version": null,
+  "ncu_permission": "UNAVAILABLE"
+}

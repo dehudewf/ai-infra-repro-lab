@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen2.5-7B-Instruct",
+  "modelscope_id": "Qwen/Qwen2.5-7B-Instruct",
+  "dtype": "bfloat16",
+  "max_model_len": 4096,
+  "gpu_memory_utilization": 0.90,
+  "concurrencies": [1, 2, 4, 8, 16, 32],
+  "prompt_len": 512,
+  "output_len": 128,
+  "num_prompts_per_level": 64,
+  "prefix_cache": {
+    "prompt_len": 2048,
+    "output_len": 64,
+    "overlap_ratios": [0.0, 0.5, 0.8, 0.9],
+    "repeats_per_ratio": 8,
+    "block_size": 16
+  }
+}

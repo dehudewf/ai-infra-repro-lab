@@ -1,0 +1,18 @@
+{
+  "model": "Qwen/Qwen3-VL-8B-Instruct",
+  "modelscope_id": "Qwen/Qwen3-VL-8B-Instruct",
+  "dtype": "bfloat16",
+  "max_model_len": 8192,
+  "gpu_memory_utilization": 0.90,
+  "image_size": [448, 448],
+  "hi_res_image_size": [896, 896],
+  "output_len": 64,
+  "cases": [
+    {"name": "text_only", "num_images": 0, "image_size": [0, 0]},
+    {"name": "single_448", "num_images": 1, "image_size": [448, 448]},
+    {"name": "multi_4x448", "num_images": 4, "image_size": [448, 448]},
+    {"name": "single_896", "num_images": 1, "image_size": [896, 896]}
+  ],
+  "warmup": 2,
+  "repeats": 5
+}

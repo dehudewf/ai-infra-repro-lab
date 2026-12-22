@@ -1,0 +1,139 @@
+#pragma once
+
+#include <cuda_fp16.h>
+#include <cuda_runtime.h>
+
+#include <algorithm>
+#include <cmath>
+#include <cstdio>
+#include <cstdlib>
+#include <ctime>
+#include <fstream>
+#include <string>
+#include <vector>
+
+#define CUDA_CHECK(expr)                                                                  \
+    do {                                                                                  \
+        cudaError_t _err = (expr);                                                        \
+        if (_err != cudaSuccess) {                                                        \
+            std::fprintf(stderr, "[CUDA ERROR] %s:%d: %s (%s)\n", __FILE__, __LINE__,     \
+                         cudaGetErrorString(_err), #expr);                                \
+            std::exit(EXIT_FAILURE);                                                      \
+        }                                                                                 \
+    } while (0)
+
+struct ErrMetrics {
+    double max_abs = 0.0;
+    double max_rel = 0.0;
+};
+
+inline ErrMetrics compute_err(const std::vector<float>& ref, const std::vector<float>& got,
+                              size_t count = 0) {
+    ErrMetrics m;
+    const size_t n = (count == 0) ? ref.size() : std::min(count, ref.size());
+    for (size_t i = 0; i < n; ++i) {
+        double a = static_cast<double>(ref[i]);
+        double b = static_cast<double>(got[i]);
+        double abs_e = std::fabs(a - b);
+        double rel_e = abs_e / std::max(1e-6, std::fabs(a));
+        if (abs_e > m.max_abs) m.max_abs = abs_e;
+        if (rel_e > m.max_rel) m.max_rel = rel_e;
+    }
+    return m;
+}
+
+template <typename Fn>
+inline float time_kernel_ms(Fn&& fn, int warmup, int repeats, cudaStream_t stream = 0) {
+    for (int i = 0; i < warmup; ++i) fn();
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+
+    cudaEvent_t start, stop;
+    CUDA_CHECK(cudaEventCreate(&start));
+    CUDA_CHECK(cudaEventCreate(&stop));
+    CUDA_CHECK(cudaEventRecord(start, stream));
+    for (int i = 0; i < repeats; ++i) fn();
+    CUDA_CHECK(cudaEventRecord(stop, stream));
+    CUDA_CHECK(cudaEventSynchronize(stop));
+    CUDA_CHECK(cudaGetLastError());
+
+    float total_ms = 0.0f;
+    CUDA_CHECK(cudaEventElapsedTime(&total_ms, start, stop));
+    CUDA_CHECK(cudaEventDestroy(start));
+    CUDA_CHECK(cudaEventDestroy(stop));
+    return total_ms / static_cast<float>(repeats);
+}
+
+inline std::string current_date_iso() {
+    std::time_t t = std::time(nullptr);
+    char buf[32];
+    std::strftime(buf, sizeof(buf), "%Y-%m-%d", std::gmtime(&t));
+    return std::string(buf);
+}
+
+inline std::string query_gpu_name() {
+    cudaDeviceProp prop{};
+    if (cudaGetDeviceProperties(&prop, 0) == cudaSuccess) {
+        std::string s(prop.name);
+        std::replace(s.begin(), s.end(), ',', ';');
+        return s;
+    }
+    return "unknown";
+}
+
+inline std::string query_cuda_version() {
+    int v = 0;
+    if (cudaRuntimeGetVersion(&v) == cudaSuccess) {
+        return std::to_string(v / 1000) + "." + std::to_string((v % 1000) / 10);
+    }
+    return "unknown";
+}
+
+inline void append_csv_row(const std::string& path, const std::string& header,
+                           const std::string& row) {
+    bool exists = false;
+    {
+        std::ifstream f(path);
+        exists = f.good() && f.peek() != std::ifstream::traits_type::eof();
+    }
+    std::ofstream out(path, std::ios::app);
+    if (!out) {
+        std::fprintf(stderr, "[WARN] cannot open CSV path: %s\n", path.c_str());
+        return;
+    }
+    if (!exists) out << header << "\n";
+    out << row << "\n";
+}
+
+inline void log_benchmark_row(const std::string& summary_csv, const std::string& ext_csv,
+                              const std::string& day, const std::string& kernel,
+                              const std::string& dtype, const std::string& shape,
+                              const std::string& baseline_str, const std::string& current_str,
+                              const std::string& notes, double ms, double gbps, double tflops,
+                              double max_abs, double max_rel, double speedup) {
+    const std::string date = current_date_iso();
+    const std::string gpu = query_gpu_name();
+    const std::string cuda_ver = query_cuda_version();
+    const char* env_drv = std::getenv("GPU_DRIVER_VERSION");
+    const std::string driver = (env_drv && env_drv[0]) ? env_drv : "see_env_json";
+
+    if (!summary_csv.empty()) {
+        const std::string hdr =
+            "date,day,kernel,gpu,cuda,driver,dtype,input_shape,baseline,current,timing_method,notes";
+        char buf[1024];
+        std::snprintf(buf, sizeof(buf), "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,cudaEvent,%s",
+                      date.c_str(), day.c_str(), kernel.c_str(), gpu.c_str(), cuda_ver.c_str(),
+                      driver.c_str(), dtype.c_str(), shape.c_str(), baseline_str.c_str(),
+                      current_str.c_str(), notes.c_str());
+        append_csv_row(summary_csv, hdr, buf);
+    }
+    if (!ext_csv.empty()) {
+        const std::string hdr =
+            "date,gpu,cuda,kernel,dtype,input_shape,ms,gbps,tflops,max_abs_err,max_rel_err,speedup,notes";
+        char buf[1024];
+        std::snprintf(buf, sizeof(buf), "%s,%s,%s,%s,%s,%s,%.6f,%.2f,%.4f,%.3e,%.3e,%.3f,%s",
+                      date.c_str(), gpu.c_str(), cuda_ver.c_str(), kernel.c_str(), dtype.c_str(),
+                      shape.c_str(), ms, gbps, tflops, max_abs, max_rel, speedup, notes.c_str());
+        append_csv_row(ext_csv, hdr, buf);
+    }
+}

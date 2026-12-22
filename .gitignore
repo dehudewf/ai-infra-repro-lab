@@ -1,0 +1,38 @@
+# Build artifacts
+build/
+*.o
+*.so
+*.out
+*.exe
+cpp_infer_micro/build/
+kernels/**/bench_bin*
+kernels/**/*.bin
+
+# Profiling large raw binaries (keep small CSV/summaries if desired; ignore multi-GB captures)
+benchmarks/**/*.ncu-rep
+benchmarks/**/*.nsys-rep
+benchmarks/**/*.sqlite
+benchmarks/**/*.qdrep
+
+# Python & caches
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+*.egg-info/
+
+# Downloaded models & temp images
+models/
+*.safetensors
+*.gguf
+*.pt
+*.pth
+tmp/
+*.tmp
+.DS_Store
+
+# Never commit secrets or personal interview prep
+.env
+*.pem
+*.key
+*_interview*

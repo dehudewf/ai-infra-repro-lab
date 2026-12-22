@@ -1,0 +1,28 @@
+{
+  "rmsnorm_shapes": [
+    {"name": "llama2_7b_decode_b1", "rows": 1, "hidden_dim": 4096},
+    {"name": "llama2_7b_decode_b16", "rows": 16, "hidden_dim": 4096},
+    {"name": "qwen25_7b_prefill_512", "rows": 512, "hidden_dim": 3584},
+    {"name": "qwen3_8b_prefill_512", "rows": 512, "hidden_dim": 4096},
+    {"name": "qwen3_8b_prefill_2048", "rows": 2048, "hidden_dim": 4096},
+    {"name": "llama_70b_prefill_2048", "rows": 2048, "hidden_dim": 8192},
+    {"name": "odd_tail_check", "rows": 128, "hidden_dim": 3075}
+  ],
+  "rope_qknorm_shapes": [
+    {"name": "qwen3_8b_decode_b1", "batch_seq": 1, "num_q_heads": 32, "num_kv_heads": 8, "head_dim": 128},
+    {"name": "qwen3_8b_decode_b32", "batch_seq": 32, "num_q_heads": 32, "num_kv_heads": 8, "head_dim": 128},
+    {"name": "qwen3_8b_prefill_512", "batch_seq": 512, "num_q_heads": 32, "num_kv_heads": 8, "head_dim": 128},
+    {"name": "qwen3_8b_prefill_2048", "batch_seq": 2048, "num_q_heads": 32, "num_kv_heads": 8, "head_dim": 128},
+    {"name": "llama2_7b_mha_512", "batch_seq": 512, "num_q_heads": 32, "num_kv_heads": 32, "head_dim": 128}
+  ],
+  "hgemm_shapes": [
+    {"name": "small_verify", "M": 256, "N": 256, "K": 256},
+    {"name": "llama2_7b_qkv_p512", "M": 512, "N": 4096, "K": 4096},
+    {"name": "llama2_7b_ffn_up_p1024", "M": 1024, "N": 11008, "K": 4096},
+    {"name": "square_2048", "M": 2048, "N": 2048, "K": 2048},
+    {"name": "square_4096", "M": 4096, "N": 4096, "K": 4096},
+    {"name": "square_8192", "M": 8192, "N": 8192, "K": 8192}
+  ],
+  "warmup": 20,
+  "repeats": 100
+}
