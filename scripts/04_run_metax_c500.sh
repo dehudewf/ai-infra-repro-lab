@@ -15,30 +15,45 @@ LOG="benchmarks/metax_raw/c500_probe_$(date -u +%Y%m%d_%H%M%S).log"
     if command -v "$t" >/dev/null 2>&1; then echo "FOUND: $t -> $(command -v "$t")"; else echo "MISSING: $t"; fi
   done
 
-  echo "=== CPU Reference Mini LLaMA2 Engine ==="
-  g++ -O3 -std=c++17 -Icpp_infer_micro/include \
-    cpp_infer_micro/src/llama_micro_bench.cpp \
-    cpp_infer_micro/src/cpu_backend.cpp \
-    -o build/llama_micro_bench_cpu
-  ./build/llama_micro_bench_cpu --vocab 32000 --hidden 4096 --steps 256 --warmup 32
+  echo "=== CPU Reference Dual-Backend LLaMA2 Engine ==="
+  g++ -O3 -std=c++17 -Iengine/include \
+    engine/src/main.cpp engine/src/cpu_backend.cpp engine/src/transformer_engine.cpp \
+    -o build/llama_engine_cpu
+  ./build/llama_engine_cpu --backend cpu --layers 2 --hidden 128 --ffn 352 --n-heads 4 --n-kv-heads 2 --head-dim 32
 
-  echo "=== MetaX GPU Kernel Build (when cucc/mxcc/nvcc-compat present) ==="
+  echo "=== MetaX GPU Build (mxcc / htcc / nvcc-compat) ==="
   GPU_CC=""
   if command -v mxcc >/dev/null 2>&1; then GPU_CC="mxcc";
   elif command -v htcc >/dev/null 2>&1; then GPU_CC="htcc";
   elif command -v nvcc >/dev/null 2>&1; then GPU_CC="nvcc"; fi
 
   if [[ -n "$GPU_CC" ]]; then
-    echo "[INFO] Trying $GPU_CC compile on portable kernels..."
-    $GPU_CC -O3 -std=c++17 kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_c500 || echo "[WARN] rmsnorm_c500 build failed; check MXMACA compat flags"
+    echo "[INFO] Trying $GPU_CC compile on portable kernels & engine..."
+    $GPU_CC -O3 -std=c++17 kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_c500 || echo "[WARN] rmsnorm_c500 failed"
+    $GPU_CC -O3 -std=c++17 kernels/rope_qknorm/rope_qknorm_bench.cu -o build/rope_qknorm_c500 || echo "[WARN] rope_qknorm_c500 failed"
+    $GPU_CC -O3 -std=c++17 -DENGINE_USE_MACA -Iengine/include \
+      engine/src/main.cpp engine/src/cpu_backend.cpp engine/src/transformer_engine.cpp engine/src/gpu_backend.cu \
+      -o build/llama_engine_c500 || echo "[WARN] llama_engine_c500 failed"
+
     if [[ -x build/rmsnorm_c500 ]]; then
-      ./build/rmsnorm_c500 --rows 512 --hidden 4096 --warmup 20 --repeats 100 \
-        --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv
-      ./build/rmsnorm_c500 --rows 2048 --hidden 4096 --warmup 20 --repeats 100 \
+      for spec in "512 4096" "2048 4096" "128 3075"; do
+        read -r r h <<< "$spec"
+        ./build/rmsnorm_c500 --rows "$r" --hidden "$h" --warmup 20 --repeats 100 \
+          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv
+      done
+    fi
+    if [[ -x build/rope_qknorm_c500 ]]; then
+      ./build/rope_qknorm_c500 --batch-seq 512 --nq 32 --nkv 8 --head-dim 128 \
         --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv
     fi
+    if [[ -x build/llama_engine_c500 ]]; then
+      ./build/llama_engine_c500 --backend verify --layers 2 --hidden 128 --ffn 352 --n-heads 4 --n-kv-heads 2 \
+        --head-dim 32 --vocab 256 --max-seq 64 --prompt-len 8 --gen-steps 8 \
+        --ablate-vocab 32000 --ablate-steps 256 --gpu-label "MetaX_C500" \
+        --ext-csv benchmarks/summary_extended.csv
+    fi
   else
-    echo "[INFO] No MACA/CUDA compiler found in PATH (API/Python-only container)."
+    echo "[INFO] No MACA/CUDA compiler found in PATH (Python/API-only container)."
   fi
 
   echo "=== Python / PyTorch / vLLM-metax Check ==="

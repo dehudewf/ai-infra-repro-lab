@@ -45,7 +45,9 @@ def stream_one_completion(base_url: str, model: str, prompt: str, max_tokens: in
     )
     t0 = time.perf_counter()
     first_tok_t: float | None = None
+    prev_tok_t: float | None = None
     last_tok_t: float | None = None
+    itls_ms: list[float] = []
     chunks = 0
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         for raw_line in resp:
@@ -61,6 +63,9 @@ def stream_one_completion(base_url: str, model: str, prompt: str, max_tokens: in
                 now = time.perf_counter()
                 if first_tok_t is None:
                     first_tok_t = now
+                elif prev_tok_t is not None:
+                    itls_ms.append((now - prev_tok_t) * 1000.0)
+                prev_tok_t = now
                 last_tok_t = now
                 chunks += 1
     t_end = time.perf_counter()
@@ -70,6 +75,7 @@ def stream_one_completion(base_url: str, model: str, prompt: str, max_tokens: in
     return {
         "ttft_ms": ttft_ms,
         "tpot_ms": tpot_ms,
+        "itls_ms": itls_ms,
         "e2e_ms": (t_end - t0) * 1000.0,
         "out_tokens": chunks,
     }
@@ -105,6 +111,11 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict) -> list[dict]:
         elapsed = time.perf_counter() - t_start
         ttfts = [r["ttft_ms"] for r in rows]
         tpots = [r["tpot_ms"] for r in rows if r["tpot_ms"] > 0]
+        all_itls = [x for r in rows for x in r["itls_ms"]]
+        good_n = sum(
+            1 for r in rows
+            if r["ttft_ms"] <= args.sla_ttft_ms and r["tpot_ms"] <= args.sla_tpot_ms
+        )
         total_out = sum(r["out_tokens"] for r in rows)
         out_tps = total_out / elapsed
         rec = {
@@ -120,14 +131,20 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict) -> list[dict]:
             "elapsed_s": round(elapsed, 3),
             "output_tok_s": round(out_tps, 2),
             "req_s": round(n_req / elapsed, 3),
+            "goodput_req_s": round(good_n / elapsed, 3),
+            "sla_ttft_ms": args.sla_ttft_ms,
+            "sla_tpot_ms": args.sla_tpot_ms,
             "ttft_p50_ms": round(percentile(ttfts, 0.50), 2),
             "ttft_p95_ms": round(percentile(ttfts, 0.95), 2),
             "ttft_p99_ms": round(percentile(ttfts, 0.99), 2),
             "tpot_mean_ms": round(statistics.mean(tpots), 2) if tpots else 0.0,
+            "itl_p95_ms": round(percentile(all_itls, 0.95), 2),
+            "itl_p99_ms": round(percentile(all_itls, 0.99), 2),
         }
         print(
             f"[API conc={conc:2d} load={args.load_format}] out={rec['output_tok_s']:7.1f} tok/s | "
-            f"TTFT p50={rec['ttft_p50_ms']:6.1f}ms p99={rec['ttft_p99_ms']:6.1f}ms | TPOT={rec['tpot_mean_ms']:5.2f}ms"
+            f"goodput={rec['goodput_req_s']:.2f} req/s | TTFT p50={rec['ttft_p50_ms']:6.1f}ms "
+            f"p99={rec['ttft_p99_ms']:6.1f}ms | TPOT={rec['tpot_mean_ms']:5.2f}ms ITL p99={rec['itl_p99_ms']:5.2f}ms"
         )
         results.append(rec)
     return results
@@ -201,6 +218,8 @@ def main() -> None:
     ap.add_argument("--prompt-len", type=int, default=None)
     ap.add_argument("--output-len", type=int, default=None)
     ap.add_argument("--num-prompts", type=int, default=None)
+    ap.add_argument("--sla-ttft-ms", type=float, default=500.0)
+    ap.add_argument("--sla-tpot-ms", type=float, default=50.0)
     ap.add_argument("--out", default="benchmarks/serving/qwen25_7b_sweep.json")
     args = ap.parse_args()
 

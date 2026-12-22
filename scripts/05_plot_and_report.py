@@ -95,6 +95,47 @@ def try_plot(ext_rows: list[dict[str, str]], serving_dir: Path, figs_dir: Path) 
         plt.close(fig)
         created.append(p.name)
 
+    # 2b. Measured Roofline plot (HGEMM + RMSNorm vs hardware ceiling)
+    if ext_rows:
+        gpu_name = ext_rows[0].get("gpu", "")
+        try:
+            spec = detect_spec(gpu_name)
+        except ValueError:
+            spec = None
+        if spec is not None:
+            xs_ai = [0.05 * (1.35 ** i) for i in range(38)]
+            ys_cap = [spec.roofline_tflops(a, "fp16") for a in xs_ai]
+            fig, ax = plt.subplots(figsize=(7.5, 4.4))
+            ax.loglog(xs_ai, ys_cap, color="#0f172a", linewidth=2, label=f"{spec.name} FP16 Roofline")
+            pts_ai, pts_tf, pts_lbl = [], [], []
+            for r in ext_rows:
+                k = r.get("kernel", "")
+                if k.startswith("hgemm_") and r.get("input_shape") == "4096x4096x4096":
+                    # AI for 4096^3 FP16 = 2*N^3 / (3*N^2*2) = N/3
+                    pts_ai.append(4096.0 / 3.0)
+                    pts_tf.append(float(r["tflops"]))
+                    pts_lbl.append(k.replace("hgemm_", ""))
+                elif k.startswith("rmsnorm_") and r.get("dtype") == "fp16" and r.get("input_shape") == "2048x4096":
+                    # ~5 FLOPs / 4B ~= 1.25 FLOP/B; effective TFLOPS = gbps * AI / 1000
+                    ai = 1.25
+                    pts_ai.append(ai)
+                    pts_tf.append(float(r["gbps"]) * ai / 1000.0)
+                    pts_lbl.append(k.replace("rmsnorm_", "rms_"))
+            if pts_ai:
+                ax.scatter(pts_ai, pts_tf, color="#f59e0b", zorder=5, s=45)
+                for a, y, lbl in zip(pts_ai, pts_tf, pts_lbl):
+                    ax.annotate(lbl, (a, y), textcoords="offset points", xytext=(5, 3), fontsize=7)
+            ax.set_xlabel("Arithmetic Intensity (FLOP / Byte)")
+            ax.set_ylabel("Throughput (TFLOP/s)")
+            ax.set_title(f"Measured Roofline ({spec.name}, Ridge={spec.ridge_fp16:.1f} FLOP/B)")
+            ax.grid(True, which="both", alpha=0.25)
+            ax.legend(fontsize=8)
+            fig.tight_layout()
+            p = figs_dir / "roofline_measured.png"
+            fig.savefig(p, dpi=150)
+            plt.close(fig)
+            created.append(p.name)
+
     # 3. vLLM concurrency sweep
     sweep_path = serving_dir / "qwen25_7b_sweep.json"
     if sweep_path.exists():
@@ -198,6 +239,16 @@ def main() -> None:
             )
     else:
         lines.append("*Pending Hardware — run `scripts/01_run_cuda_bench.sh` on A100 / GPU.*")
+
+    ab_rows = [r for r in ext_rows if r.get("kernel", "").startswith("argmax_")]
+    lines += ["", "## 1b. GPU Argmax + Token Buffer Reuse Ablation", ""]
+    if ab_rows:
+        lines.append("| GPU | Variant | Shape | ms/step | Speedup | Notes |")
+        lines.append("| :--- | :--- | :--- | ---: | ---: | :--- |")
+        for r in ab_rows:
+            lines.append(f"| {r['gpu']} | `{r['kernel']}` | `{r['input_shape']}` | {float(r['ms']):.4f} | {float(r['speedup']):.2f}× | {r['notes']} |")
+    else:
+        lines.append("*Pending Hardware — populated by `build/llama_engine --backend verify`.*")
 
     for title, rel in [
         ("2. vLLM Qwen2.5-7B Concurrency Sweep", "serving/qwen25_7b_sweep.json"),

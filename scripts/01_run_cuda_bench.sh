@@ -16,21 +16,24 @@ fi
 
 CC="$(nvidia-smi --query-gpu=compute_cap --format=csv,noheader | head -n1 | tr -d '. ' || true)"
 ARCH="sm_${CC:-80}"
+GPU_LABEL="$(nvidia-smi --query-gpu=name --format=csv,noheader | head -n1 | tr ',' ';' || echo unknown)"
 export GPU_DRIVER_VERSION="$(nvidia-smi --query-gpu=driver_version --format=csv,noheader | head -n1 || echo unknown)"
-echo "[INFO] Compiling CUDA targets with -arch=${ARCH} (driver=${GPU_DRIVER_VERSION})"
+echo "[INFO] Compiling CUDA targets with -arch=${ARCH} (gpu=${GPU_LABEL}, driver=${GPU_DRIVER_VERSION})"
 
 nvcc -O3 -std=c++17 -arch="$ARCH" kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_bench
 nvcc -O3 -std=c++17 -arch="$ARCH" kernels/rope_qknorm/rope_qknorm_bench.cu -o build/rope_qknorm_bench
 nvcc -O3 -std=c++17 -arch="$ARCH" kernels/hgemm/hgemm_bench.cu -lcublas -o build/hgemm_bench
-nvcc -O3 -std=c++17 -arch="$ARCH" -DUSE_CUDA -Icpp_infer_micro/include \
-  cpp_infer_micro/src/llama_micro_bench.cpp \
-  cpp_infer_micro/src/cpu_backend.cpp \
-  cpp_infer_micro/src/gpu_argmax_reuse.cu \
-  -o build/llama_micro_bench
+nvcc -O3 -std=c++17 -arch="$ARCH" kernels/flash_attn/flash_attn_fwd_bench.cu -o build/flash_attn_fwd_bench
+nvcc -O3 -std=c++17 -arch="$ARCH" -DENGINE_USE_CUDA -Iengine/include \
+  engine/src/main.cpp \
+  engine/src/cpu_backend.cpp \
+  engine/src/transformer_engine.cpp \
+  engine/src/gpu_backend.cu \
+  -o build/llama_engine
 
 echo "[INFO] Running benchmarks -> ${RAW_LOG}"
 {
-  echo "=== RMSNorm ==="
+  echo "=== 1. RMSNorm ==="
   python3 -c '
 import json
 cfg = json.load(open("configs/cuda_kernels.json"))
@@ -41,7 +44,7 @@ for s in cfg["rmsnorm_shapes"]:
       --summary-csv "$SUMMARY_CSV" --ext-csv "$EXT_CSV"
   done
 
-  echo "=== QK-Norm + RoPE (Qwen3 / LLaMA2) ==="
+  echo "=== 2. QK-Norm + RoPE (Qwen3 / LLaMA2) ==="
   python3 -c '
 import json
 cfg = json.load(open("configs/cuda_kernels.json"))
@@ -52,7 +55,7 @@ for s in cfg["rope_qknorm_shapes"]:
       --warmup "$warmup" --repeats "$repeats" --summary-csv "$SUMMARY_CSV" --ext-csv "$EXT_CSV"
   done
 
-  echo "=== HGEMM (FP16 -> FP32 acc vs cuBLAS) ==="
+  echo "=== 3. HGEMM (FP16 -> FP32 acc vs cuBLAS) ==="
   python3 -c '
 import json
 cfg = json.load(open("configs/cuda_kernels.json"))
@@ -63,8 +66,19 @@ for s in cfg["hgemm_shapes"]:
       --summary-csv "$SUMMARY_CSV" --ext-csv "$EXT_CSV"
   done
 
-  echo "=== C++ Micro-Engine (GPU Argmax + Token Buffer Reuse) ==="
-  ./build/llama_micro_bench --vocab 32000 --hidden 4096 --steps 256 --warmup 32
+  echo "=== 4. FlashAttention-2 Forward (Causal, Online Softmax) ==="
+  for seq in 137 512 1024 2048; do
+    ./build/flash_attn_fwd_bench --bh 16 --seq "$seq" --warmup 5 --repeats 20 \
+      --summary-csv "$SUMMARY_CSV" --ext-csv "$EXT_CSV"
+  done
+
+  echo "=== 5. Triton vs PyTorch (same GPU/shape) ==="
+  python3 kernels/triton_ops/bench_triton_vs_cuda.py --rows 2048 --hidden 4096 --ext-csv "$EXT_CSV"
+
+  echo "=== 6. Dual-Backend LLaMA2 Engine Verify + GPU Argmax/Reuse Ablation ==="
+  ./build/llama_engine --backend verify --layers 2 --hidden 128 --ffn 352 --n-heads 4 --n-kv-heads 2 \
+    --head-dim 32 --vocab 256 --max-seq 64 --prompt-len 8 --gen-steps 8 \
+    --ablate-vocab 32000 --ablate-steps 256 --gpu-label "$GPU_LABEL" --ext-csv "$EXT_CSV"
 } | tee "$RAW_LOG"
 
 echo "[DONE] Logs: $RAW_LOG | Summary: $SUMMARY_CSV | Extended: $EXT_CSV"

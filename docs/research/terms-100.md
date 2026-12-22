@@ -9,7 +9,7 @@
 | 维度 | 分布 |
 | :--- | :--- |
 | **Level** | `core`: **52** · `intermediate`: **24** · `frontier`: **24** |
-| **Scope** | `implemented`: **44** · `planned_p0`: **8** · `planned_p1`: **7** · `reference_only`: **41** |
+| **Scope** | `implemented`: **58** · `planned_p0`: **0** · `planned_p1`: **1** · `reference_only`: **41** |
 | **Source** | `ai_tech_blog_terms_100`: **75** · `web_search_2026`: **15** · `official_vendor_docs`: **10** |
 
 | Category | 数量 |
@@ -58,32 +58,32 @@
 | T-027 | **AscendC** | 昇腾原生算子编程语言 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_kernel/softplus_custom.cpp` | 华为 CANN 面向昇腾 AI Core 的 C/C++ 自定义算子开发语言与工具链。 | AscendC 的 SIMD 向量编程模型与 CUDA SIMT 有何区别？ |
 | T-028 | **TPipe / TQue** | 任务流水线与缓冲队列 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_kernel/softplus_custom.cpp` | AscendC 中协调 CopyIn / Compute / CopyOut 三阶段与双缓冲同步的核心抽象。 | `TQue<VECIN, 2>` 中 `AllocTensor/EnQue/DeQue/FreeTensor` 生命周期？ |
 | T-029 | **DataCopyPad** | 非对齐填充搬运原语 | Domestic NPU / GPU Stacks | `intermediate` | `implemented` | `kernels/ascendc_softplus/op_kernel/softplus_custom.cpp` | AscendC 用于处理非 32B 整数倍尾块搬运并防止越界覆写的 DMA 接口。 | 为何 Tail Block 不能直接用普通 `DataCopy` 写回 GM？ |
-| T-030 | **AclNN** | 昇腾算子调用接口 | Domestic NPU / GPU Stacks | `core` | `planned_p0` | `kernels/ascendc_softplus/op_runner/aclnn_runner.cpp` | CANN 两阶段高性能单算子下发接口（GetWorkspaceSize + Execute）。 | AclNN 为什么要拆成 workspace 查询和异步执行两步？ |
+| T-030 | **AclNN** | 昇腾算子调用接口 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_runner/aclnn_runner.cpp` | CANN 两阶段高性能单算子下发接口（GetWorkspaceSize + Execute）。 | AclNN 为什么要拆成 workspace 查询和异步执行两步？ |
 | T-031 | **Unified Buffer (UB)** | 昇腾片上统一缓冲区 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_host/softplus_custom.cpp` | 昇腾 Vector Core 的片上高速 SRAM（典型 ~192KB 级），决定最大 `tileLength`。 | 启用 Double Buffer 后 `tileLength` 为何要减半以上？ |
 | T-032 | **32B Alignment** | 32 字节地址对齐约束 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/tests/test_softplus_tiling_and_ref.py` | 昇腾 DMA 搬运硬性要求的对齐粒度（FP16=16 元素，FP32=8 元素）。 | 如果输入共 1000003 个 FP16 元素，前核与尾核怎么切？ |
 | T-033 | **Tail Block Handling** | 尾块边界处理 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_host/softplus_custom.cpp` | 针对不能被核数或 Tile 整除的剩余元素做安全分片、防越界与负载均衡。 | 当元素总数小于 32B 时为何只启用 1 个 AI Core？ |
 | T-034 | **MXMACA** | 沐曦通用计算架构 | Domestic NPU / GPU Stacks | `core` | `implemented` | `scripts/04_run_metax_c500.sh` | 沐曦曦云 C500 对应的异构计算平台与软件栈（类 CUDA 编程生态）。 | C500 在 1.8 TB/s 带宽下的软件栈迁移坑点有哪些？ |
-| T-035 | **mcBLAS** | 沐曦高性能 BLAS 库 | Domestic NPU / GPU Stacks | `core` | `planned_p0` | `engine/include/backend_compat.hpp` | MXMACA 对标 NVIDIA `cuBLAS` 的矩阵乘与线性代数库。 | 对比手写 MatMul 时为什么必须与 `mcBLAS`/`cuBLAS` 对拍？ |
-| T-036 | **CUDA Compatibility Layer** | 类 CUDA 兼容层 | Domestic NPU / GPU Stacks | `intermediate` | `planned_p0` | `engine/include/backend_compat.hpp` | 通过宏/头文件映射或源码转译让国产 GPU 复用标准 CUDA 算子与框架的机制。 | 兼容层能抹平硬件 Warp 宽度、SRAM 和异步指令差异吗？ |
-| T-037 | **FlashAttention-2** | IO 感知分块注意力 v2 | Attention & Model Internals | `core` | `planned_p1` | `kernels/flash_attn/flash_attn_fwd_bench.cu` | 在片上 SRAM 分块计算注意力并避免将 O(N²) 矩阵落盘 HBM 的经典算法。 | FA2 相比 FA1 把外循环/内循环顺序互换解决了什么？ |
-| T-038 | **Online Softmax** | 在线 Softmax | Attention & Model Internals | `core` | `planned_p1` | `kernels/flash_attn/flash_attn_fwd_bench.cu` | 流式遍历 KV 分块时动态更新局部最大值 m 和指数和 l 并重缩放输出。 | 手写 Online Softmax 遇到新块 `m_new > m_old` 的修正公式？ |
+| T-035 | **mcBLAS** | 沐曦高性能 BLAS 库 | Domestic NPU / GPU Stacks | `core` | `implemented` | `engine/include/backend_compat.hpp` | MXMACA 对标 NVIDIA `cuBLAS` 的矩阵乘与线性代数库。 | 对比手写 MatMul 时为什么必须与 `mcBLAS`/`cuBLAS` 对拍？ |
+| T-036 | **CUDA Compatibility Layer** | 类 CUDA 兼容层 | Domestic NPU / GPU Stacks | `intermediate` | `implemented` | `engine/include/backend_compat.hpp` | 通过宏/头文件映射或源码转译让国产 GPU 复用标准 CUDA 算子与框架的机制。 | 兼容层能抹平硬件 Warp 宽度、SRAM 和异步指令差异吗？ |
+| T-037 | **FlashAttention-2** | IO 感知分块注意力 v2 | Attention & Model Internals | `core` | `implemented` | `kernels/flash_attn/flash_attn_fwd_bench.cu` | 在片上 SRAM 分块计算注意力并避免将 O(N²) 矩阵落盘 HBM 的经典算法。 | FA2 相比 FA1 把外循环/内循环顺序互换解决了什么？ |
+| T-038 | **Online Softmax** | 在线 Softmax | Attention & Model Internals | `core` | `implemented` | `kernels/flash_attn/flash_attn_fwd_bench.cu` | 流式遍历 KV 分块时动态更新局部最大值 m 和指数和 l 并重缩放输出。 | 手写 Online Softmax 遇到新块 `m_new > m_old` 的修正公式？ |
 | T-039 | **FlashMLA** | MLA 潜空间解码注意力核 | Attention & Model Internals | `frontier` | `reference_only` | — | DeepSeek 开源的高吞吐 paged MLA Decode 内核，主打长上下文带宽极限。 | FlashMLA 为什么适合 Decode 访存受限阶段？ |
 | T-040 | **GQA (Grouped-Query Attention)** | 分组查询注意力 | Attention & Model Internals | `core` | `implemented` | `kernels/rope_qknorm/rope_qknorm_bench.cu` | 多个 Q 头共享一组 KV 头，大幅压缩 KV Cache 显存与 Decode 带宽占用。 | Qwen3-8B (32Q/8KV) 相比 LLaMA2-7B (32Q/32KV) KV 省多少倍？ |
 | T-041 | **MLA (Multi-head Latent Attention)** | 多头潜在注意力 | Attention & Model Internals | `frontier` | `reference_only` | — | 将 KV 联合投影到低秩潜空间缓存并做矩阵吸收，进一步压低长上下文显存。 | MLA 与 GQA 在 KV Cache 计算吸收上的核心差异？ |
 | T-042 | **RoPE** | 旋转位置编码 | Attention & Model Internals | `core` | `implemented` | `kernels/rope_qknorm/rope_qknorm_bench.cu` | 对 Q/K 施加复平面角度旋转以编码相对位置信息，友好支持 KV 缓存复用。 | LLaMA 交错配对与 GPT-NeoX/Qwen `rotate_half` 排布区别？ |
 | T-043 | **QK-Norm** | Query/Key 归一化 | Attention & Model Internals | `intermediate` | `implemented` | `kernels/rope_qknorm/rope_qknorm_bench.cu` | Qwen3 等现代架构在 RoPE 前对每头 Q/K 做 RMSNorm 以稳定注意力训练与外推。 | 为什么 QK-Norm 天然适合和 RoPE 融合成单次 Kernel？ |
 | T-044 | **Gated DeltaNet** | 门控 DeltaNet 线性注意力 | Attention & Model Internals | `frontier` | `reference_only` | — | Qwen3.5 等混合架构采用的亚二次方状态空间线性注意力层。 | 混合线性注意力模型给 vLLM KV Cache 管理器带来了什么新挑战？ |
-| T-045 | **SwiGLU** | 门控激活前馈层 | Attention & Model Internals | `core` | `planned_p0` | `engine/src/transformer_engine.cpp` | 以 `silu(gate(x)) * up(x)` 替代传统两层 FFN，主流模型常见三矩阵结构。 | 为何 LLaMA2-7B FFN 的中间维度是 `11008` 而非 `4×4096`？ |
+| T-045 | **SwiGLU** | 门控激活前馈层 | Attention & Model Internals | `core` | `implemented` | `engine/src/transformer_engine.cpp` | 以 `silu(gate(x)) * up(x)` 替代传统两层 FFN，主流模型常见三矩阵结构。 | 为何 LLaMA2-7B FFN 的中间维度是 `11008` 而非 `4×4096`？ |
 | T-046 | **RMSNorm** | 均方根归一化 | Attention & Model Internals | `core` | `implemented` | `kernels/rmsnorm/rmsnorm_bench.cu` | 去掉减均值仅按均方根缩放的层归一化，经典 Memory-bound 算子。 | FP16 输入下为何平方求和必须用 FP32 累加？ |
 | T-047 | **MoE (Mixture-of-Experts)** | 混合专家架构 | Attention & Model Internals | `intermediate` | `reference_only` | — | 按 Router 动态激活稀疏子专家，解耦总参数量与单 Token FLOPs。 | MoE 推理中显存与 All-to-All 通信瓶颈如何互相制衡？ |
 | T-048 | **Grouped GEMM** | 分组矩阵乘法 | Attention & Model Internals | `frontier` | `reference_only` | — | 单次 Launch 内并行执行多组不等 M 维矩阵乘，MoE 专家算力核心。 | 为何直接对每个专家串行调用 cuBLAS 会浪费严重？ |
-| T-049 | **Top-k / Top-p Sampling** | Top-k 与核采样 | Attention & Model Internals | `core` | `planned_p0` | `engine/src/gpu_backend.cu` | 解码阶段截断低概率词表候选的采样算子，涉及排序/归约与 Argmax 特例。 | 为何把 Argmax 留在 GPU 端能消除每步 128KB D2H 同步？ |
-| T-050 | **KV Cache** | 键值缓存 | LLM & VLM Serving | `core` | `planned_p0` | `engine/include/kv_cache.hpp` | 缓存历史 Token 的 Key/Value 张量，用显存换取避免自回归重复算力。 | 手推 7B/8B GQA 在 BF16 下每 Token 占多少 KB KV Cache？ |
+| T-049 | **Top-k / Top-p Sampling** | Top-k 与核采样 | Attention & Model Internals | `core` | `implemented` | `engine/src/gpu_backend.cu` | 解码阶段截断低概率词表候选的采样算子，涉及排序/归约与 Argmax 特例。 | 为何把 Argmax 留在 GPU 端能消除每步 128KB D2H 同步？ |
+| T-050 | **KV Cache** | 键值缓存 | LLM & VLM Serving | `core` | `implemented` | `engine/include/kv_cache.hpp` | 缓存历史 Token 的 Key/Value 张量，用显存换取避免自回归重复算力。 | 手推 7B/8B GQA 在 BF16 下每 Token 占多少 KB KV Cache？ |
 | T-051 | **PagedAttention** | 分页注意力 | LLM & VLM Serving | `core` | `implemented` | `serving_bench/bench_prefix_cache.py` | 借鉴 OS 分页将 KV Cache 切为非连续物理块，消除碎片并支持零拷贝共享。 | `block_size=16` vs `32` 在碎片率与访存效率间如何权衡？ |
 | T-052 | **RadixAttention / Prefix Caching** | 前缀缓存（基数树 / APC） | LLM & VLM Serving | `intermediate` | `implemented` | `serving_bench/bench_prefix_cache.py` | 以块哈希或基数树跨请求自动复用共同前缀 KV Cache，显著降低 TTFT。 | APC 实验里为什么必须给每轮加 salt 防止跨轮缓存污染？ |
 | T-053 | **Continuous Batching** | 连续批处理 | LLM & VLM Serving | `core` | `implemented` | `serving_bench/bench_offline_and_api.py` | 每个 Decode 步动态增删请求，避免静态 Batching 木桶空转。 | 并发从 1 升到 32 时为何吞吐大涨但单请求 TPOT 变慢？ |
-| T-054 | **Chunked Prefill** | 分块预填充 | LLM & VLM Serving | `intermediate` | `planned_p1` | `docs/serving_vllm_vs_ksanallm.md` | 把长 Prompt 拆块与短 Decode 混批执行，平滑计算尖峰并压低 ITL 抖动。 | Chunked Prefill 如何解决长 prompt 对在线 Decode 的队头阻塞？ |
-| T-055 | **PD Disaggregation** | Prefill 与 Decode 分离 | LLM & VLM Serving | `frontier` | `planned_p1` | `docs/serving_vllm_vs_ksanallm.md` | 将算力密集 Prefill 与带宽密集 Decode 拆至独立实例池并经高速网传 KV。 | 在单卡 A100 环境下为什么不硬测多机 PD 分离？ |
+| T-054 | **Chunked Prefill** | 分块预填充 | LLM & VLM Serving | `intermediate` | `implemented` | `docs/serving_vllm_vs_ksanallm.md` | 把长 Prompt 拆块与短 Decode 混批执行，平滑计算尖峰并压低 ITL 抖动。 | Chunked Prefill 如何解决长 prompt 对在线 Decode 的队头阻塞？ |
+| T-055 | **PD Disaggregation** | Prefill 与 Decode 分离 | LLM & VLM Serving | `frontier` | `implemented` | `docs/serving_vllm_vs_ksanallm.md` | 将算力密集 Prefill 与带宽密集 Decode 拆至独立实例池并经高速网传 KV。 | 在单卡 A100 环境下为什么不硬测多机 PD 分离？ |
 | T-056 | **EPD Disaggregation** | VLM 编码-预填充-解码分离 | LLM & VLM Serving | `frontier` | `implemented` | `serving_bench/bench_vlm_breakdown.py` | 多模态服务中进一步将 ViT Encoder 与 LLM Prefill/Decode 解耦伸缩。 | 多图请求中 ViT 占比多高时才值得上 EPD 分离？ |
 | T-057 | **ViT Encoder Bottleneck** | 视觉编码器瓶颈 | LLM & VLM Serving | `intermediate` | `implemented` | `serving_bench/bench_vlm_breakdown.py` | 大图/多图引发巨量视觉 Token 和 ViT 算力争抢，拖垮同机 LLM Decode。 | 从 `1×448` 变 `4×448` / `1×896`，`prompt_tokens` 如何变化？ |
 | T-058 | **Mooncake** | KVCache 中心化分离平台 | LLM & VLM Serving | `frontier` | `reference_only` | — | 将闲置 CPU/DRAM/SSD/NIC 池化为全局 KV 存储以服务超长上下文的平台。 | Mooncake 与单机 PagedAttention Prefix Cache 的层次差异？ |
@@ -91,7 +91,7 @@
 | T-060 | **Speculative Decoding** | 投机解码 | LLM & VLM Serving | `intermediate` | `reference_only` | — | 小模型起草多步由大模型单次并行验证，将带宽受限转化为算力并行。 | 大并发 Compute-bound 场景下投机解码为何可能反而变慢？ |
 | T-061 | **EAGLE** | 特征级树状投机解码 | LLM & VLM Serving | `frontier` | `reference_only` | — | 基于高层隐状态的轻量草稿头树状验证方法，接受率显著高于小词表模型。 | EAGLE 为何比独立草稿模型更省显存且接受率更高？ |
 | T-062 | **MTP (Multi-Token Prediction)** | 多 Token 预测头 | LLM & VLM Serving | `frontier` | `reference_only` | — | 预训练原生附加未来多位置预测头，推理期可直接充当草稿校验器。 | MTP 如何改变 Decode 算术强度？ |
-| T-063 | **Preemption & Swap/Recompute** | 抢占与换出/重算 | LLM & VLM Serving | `intermediate` | `planned_p1` | `docs/serving_vllm_vs_ksanallm.md` | KV 池满时驱逐低优请求并采用 Swap-to-CPU 或 Recompute 防 OOM。 | PCIe 带宽低或前缀短时为何重算通常比 Swap 更快？ |
+| T-063 | **Preemption & Swap/Recompute** | 抢占与换出/重算 | LLM & VLM Serving | `intermediate` | `implemented` | `docs/serving_vllm_vs_ksanallm.md` | KV 池满时驱逐低优请求并采用 Swap-to-CPU 或 Recompute 防 OOM。 | PCIe 带宽低或前缀短时为何重算通常比 Swap 更快？ |
 | T-064 | **KV Cache Offloading** | KV 缓存分级卸载 | LLM & VLM Serving | `intermediate` | `reference_only` | — | 将冷会话 KV 异步下沉到 Host DRAM 或 NVMe 以扩展有效并发与上下文。 | 何时 Host->Device PCIe 恢复耗时小于重算 Prefill？ |
 | T-065 | **FlashInfer** | FlashInfer 推理注意力库 | LLM & VLM Serving | `frontier` | `reference_only` | — | 面向 Serving 变长分页注意力与采样的 JIT Kernel 库。 | vLLM / SGLang 集成 FlashInfer 主要收益在哪些场景？ |
 | T-066 | **BF16** | 脑浮点 16 位格式 | Quantization & Numerics | `core` | `implemented` | `configs/serving_qwen25_7b.json` | 保留 FP32 8 位指数域与 7 位尾数，兼具大动态范围与半精度带宽优势。 | 为什么现代 Serving 普遍偏好 BF16 而非 FP16？ |
@@ -115,15 +115,15 @@
 | T-084 | **NCCL** | NVIDIA 集合通信库 | Distributed & Comm | `core` | `reference_only` | — | 拓扑感知的多 GPU 集合通信运行时，支持 Ring/Tree/NVLS 协议。 | 多卡排查 NCCL Hang 首先要查哪些环境变量与日志？ |
 | T-085 | **CUDA Graph** | CUDA 图捕获与重放 | Compiler & Runtime | `core` | `reference_only` | — | 录制成 DAG 后一次发射，消除 Decode 阶段数百个小 Kernel 的 CPU Launch 气泡。 | 为什么动态 Shape 会迫使 vLLM 维护多个 CUDA Graph bucket？ |
 | T-086 | **torch.compile / TorchInductor** | PyTorch 图编译与代码生成 | Compiler & Runtime | `intermediate` | `reference_only` | — | 通过 TorchDynamo 捕图并由 Inductor 自动融合生成 Triton/C++ Kernel。 | Graph Break 会带来什么性能后果？ |
-| T-087 | **Triton DSL** | Triton 块级 GPU 编程语言 | Compiler & Runtime | `core` | `planned_p1` | `kernels/triton_ops/bench_triton_vs_cuda.py` | 面向 Tile 编程的 Python DSL，显著降低融合 Kernel 开发门槛。 | 同为 RMSNorm，手写 CUDA C++ 相比 Triton 优势在哪？ |
+| T-087 | **Triton DSL** | Triton 块级 GPU 编程语言 | Compiler & Runtime | `core` | `implemented` | `kernels/triton_ops/bench_triton_vs_cuda.py` | 面向 Tile 编程的 Python DSL，显著降低融合 Kernel 开发门槛。 | 同为 RMSNorm，手写 CUDA C++ 相比 Triton 优势在哪？ |
 | T-088 | **TileLang** | 跨硬件 Tile 级 DSL | Compiler & Runtime | `frontier` | `reference_only` | — | 基于 TVM 生态的 Pythonic 算子 DSL，支持 CUDA/ROCm/Metal/Ascend。 | TileLang 相比 Triton 多暴露了哪些底层存储与流水控制权？ |
 | T-089 | **CuTe / CUTLASS** | CuTe 代数布局与 GEMM 模板库 | Compiler & Runtime | `frontier` | `reference_only` | — | NVIDIA 开源的高性能矩阵乘库，以代数 Layout 抽象线程与张量映射。 | 为何手写 WMMA 很难追平 CUTLASS 模板生成的 95%+ cuBLAS？ |
 | T-090 | **MLIR** | 多级中间表示编译器框架 | Compiler & Runtime | `frontier` | `reference_only` | — | 支持自定义 Dialect 与渐进式 Lowering 的通用底座（驱动 Triton/XLA）。 | Dialect 分层相比单一 IR 解决的核心痛点？ |
 | T-091 | **DeepGEMM** | 轻量低精度矩阵乘库 | Compiler & Runtime | `frontier` | `reference_only` | — | DeepSeek 开源的精简 FP8/FP4 GEMM 库，以极少代码逼近硬件极限。 | JIT 编译特化 shape 在 DeepGEMM 里省去了什么开销？ |
 | T-092 | **TTFT** | 首字延迟 | Profiling, Bench & SLO | `core` | `implemented` | `serving_bench/bench_offline_and_api.py` | 请求到达至收到首 Token 的耗时，主要由排队、前缀命中与 Prefill 决定。 | TTFT 突然飙升，如何区分是排队积压还是 Prefill 慢？ |
 | T-093 | **TPOT** | 平均每输出 Token 耗时 | Profiling, Bench & SLO | `core` | `implemented` | `serving_bench/bench_offline_and_api.py` | 扣除首字后每输出 Token 平均耗时，决定流式生成体感速度。 | 为何用 SSE 逐 chunk 计时而非只算 `e2e / out_len`？ |
-| T-094 | **ITL (Inter-Token Latency)** | 词间延迟分布 | Profiling, Bench & SLO | `intermediate` | `planned_p0` | `serving_bench/bench_offline_and_api.py` | 相邻输出 Token 的真实到达间隔（看 P95/P99），比均值更能暴露卡顿。 | 均值 TPOT 正常但 ITL P99 突然 200ms 常见原因是什么？ |
-| T-095 | **Goodput** | SLA 有效吞吐量 | Profiling, Bench & SLO | `intermediate` | `planned_p0` | `serving_bench/bench_offline_and_api.py` | 仅计入同时满足 TTFT 与 TPOT SLO 阈值的请求吞吐，防离线刷峰值误导。 | 吞吐最高点与 Goodput 最高点为什么通常不重合？ |
+| T-094 | **ITL (Inter-Token Latency)** | 词间延迟分布 | Profiling, Bench & SLO | `intermediate` | `implemented` | `serving_bench/bench_offline_and_api.py` | 相邻输出 Token 的真实到达间隔（看 P95/P99），比均值更能暴露卡顿。 | 均值 TPOT 正常但 ITL P99 突然 200ms 常见原因是什么？ |
+| T-095 | **Goodput** | SLA 有效吞吐量 | Profiling, Bench & SLO | `intermediate` | `implemented` | `serving_bench/bench_offline_and_api.py` | 仅计入同时满足 TTFT 与 TPOT SLO 阈值的请求吞吐，防离线刷峰值误导。 | 吞吐最高点与 Goodput 最高点为什么通常不重合？ |
 | T-096 | **P99 Tail Latency** | P99 尾延迟 | Profiling, Bench & SLO | `core` | `implemented` | `serving_bench/bench_offline_and_api.py` | 99% 请求的延迟上限，高并发长短混跑下受排队和抢占剧烈放大。 | 为什么单轮并发测出来的 P99 要标清样本数 `num_requests`？ |
 | T-097 | **MFU / MBU** | 模型算力 / 带宽利用率 | Profiling, Bench & SLO | `core` | `implemented` | `scripts/05_plot_and_report.py` | 实测算力或显存流量占硬件标称峰值比例，刻画 Prefill 与 Decode 效率。 | 同一模型在相同 GPU 上为何 MBU 可以 70% 但 MFU 不到 5%？ |
 | T-098 | **Nsight Compute / Nsight Systems** | NVIDIA 内核与系统剖析器 | Profiling, Bench & SLO | `core` | `implemented` | `scripts/02_profile_cuda.sh` | `nsys` 抓全局时间线与同步气泡，`ncu` 下钻单核 Roofline 与 Warp Stall。 | 遇到云容器 `ERR_NVGPUCTRPERM` 怎么优雅降级取证？ |

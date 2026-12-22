@@ -1,57 +1,48 @@
 # AI Infra Repro Lab
 
-> **Clean-room, single-entry, one-click reproducible benchmark & profiling suite** covering GPU kernels (CUDA / MetaX C500), a C++ LLaMA2-style micro-engine, AscendC custom op tiling/kernel design, and LLM/VLM serving optimization (`vLLM` APC + `Qwen3-VL-8B` modality breakdown).
+> **Clean-room, end-to-end reproducible AI Infra engineering suite** — spanning CUDA/Triton/AscendC/MetaX kernels, a C++17 dual-backend LLaMA2 decoder with paged KV-cache metadata, LLM/VLM serving benchmarks (`vLLM` APC + `Qwen3-VL-8B`), automated Roofline auditing, and a machine-verified **100-term AI Infra contract**.
 
-> **Clean-room & Data Integrity Notice**  
-> Employer VMs and proprietary code remain strictly internal. Every file in this repository is independently written from public documentation, papers, and standard architectures so reviewers can inspect real code and reproduce numbers directly.  
-> **Zero fabricated numbers**: any target hardware not yet executed is explicitly marked **`Pending Hardware`**. Serving runs using `--load-format dummy` are labeled `load_format=dummy` (systems/scheduling benchmark only, not quality eval).
+> **Data Integrity & Clean-Room Statement**  
+> Employer VMs and proprietary code remain strictly internal. Every file here is independently implemented from public docs and architectures so reviewers can audit real code and reproduce numbers directly.  
+> - **Zero fabricated numbers**: devices not yet executed stay explicitly marked **`Pending Hardware`**.  
+> - **Weight transparency**: vLLM runs using `--load-format dummy` are labeled `load_format=dummy` (systems/scheduling benchmarks, not quality eval).  
+> - **Scope boundary**: Traditional medical image fusion work (ECNU, SCI under review) is intentionally excluded — this repository covers **AI Infra systems & kernel engineering only**.
 
 ---
 
-## 30-Second Map: Resume ↔ Source Code ↔ Run Command
+## Start Here (30-Second Reviewer Map)
 
-| Resume Experience / Project | What This Module Demonstrates | Code Entry | Hardware / Status |
+| Need | Link |
+| :--- | :--- |
+| **Step 1 · 调研与问题定义** | [`docs/01-problem-definition.md`](docs/01-problem-definition.md) |
+| **Step 2 · 3 方案对比与选型（已选方案 A）** | [`docs/02-options.md`](docs/02-options.md) |
+| **Step 3 · 完整架构 / API / 异常 / 边界** | [`docs/03-system-skeleton.md`](docs/03-system-skeleton.md) |
+| **100 专业术语封口清单（自动校验）** | [`docs/research/terms-100.md`](docs/research/terms-100.md) · [`terms-100.json`](docs/research/terms-100.json) |
+| **多硬件 GPU/NPU 实操手册（必读）** | [**`GPU_RUNBOOK.md`**](GPU_RUNBOOK.md) |
+| **Benchmark 审计规则 & 硬件天花板** | [`ENVIRONMENT.md`](ENVIRONMENT.md) · [`kernels/common/roofline.py`](kernels/common/roofline.py) |
+| **Companion 学习仓库 / 博客实验室** | [`My_CUDA_Journey`](https://github.com/dehudewf/My_CUDA_Journey) · [`grape.mobi`](https://grape.mobi) |
+
+---
+
+## Resume ↔ Source Code ↔ Verification Status
+
+| Resume Experience / Skill | Module & Implementation | Verified Locally (Mac M5) | GPU / NPU Run |
 | :--- | :--- | :--- | :--- |
-| **CUDA Kernel Ladder** (companion to [`My_CUDA_Journey`](https://github.com/dehudewf/My_CUDA_Journey)) | `RMSNorm` (Naive → SMEM → Warp Shuffle → `float4`/`uint4` 128-bit vec + tail guard); `HGEMM` (Naive → SMEM → 2D Reg Block → Double Buffer Vec → WMMA Tensor Core vs `cuBLAS`) | [`kernels/rmsnorm/`](kernels/rmsnorm/rmsnorm_bench.cu) · [`kernels/hgemm/`](kernels/hgemm/hgemm_bench.cu) | A100 80GB (`Pending Hardware`) |
-| **Modern 2025–2026 Fusion** (`Qwen3-8B` QK-Norm + RoPE) | Single-pass register-resident fused per-head QK-Norm + `rotate_half` RoPE vs 4-launch unfused baseline | [`kernels/rope_qknorm/`](kernels/rope_qknorm/rope_qknorm_bench.cu) | A100 80GB (`Pending Hardware`) |
-| **MetaX C500 LLaMA2 Bring-up** | C++17 dual-backend op chain (`Add`/`RMSNorm`/`MatVec`/`Embedding`/`RoPE`/`Argmax`) + isolated benchmark for **GPU Argmax + Token Buffer Reuse** + decode cache | [`cpp_infer_micro/`](cpp_infer_micro/src/llama_micro_bench.cpp) · [`scripts/04_run_metax_c500.sh`](scripts/04_run_metax_c500.sh) | CPU Ref Verified on Mac M5; C500/A100 GPU (`Pending Hardware`) |
-| **vLLM Serving & Prefix Caching** (`Qwen2.5-7B-Instruct`) | Concurrency `1..32` sweep (`TTFT P50/P95/P99`, `TPOT`, `tok/s`) + non-contaminated **APC** cold-vs-warm hit-rate curve (`0/50/80/90%`, `block_size=16`) | [`serving_bench/bench_offline_and_api.py`](serving_bench/bench_offline_and_api.py) · [`serving_bench/bench_prefix_cache.py`](serving_bench/bench_prefix_cache.py) | A100 80GB (`Pending Hardware`) |
-| **2026 VLM Inference Breakdown** (`Qwen3-VL-8B-Instruct`) | Text-only vs 1 image vs 4 images vs hi-res (`896×896`): visual token expansion, Prefill+ViT share, peak memory, NVTX ranges for `nsys` | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | A100 80GB (`Pending Hardware`) |
-| **AscendC `Softplus` Custom Op** (Ascend 310B / Atlas 200I DK A2) | Host OpDef/tiling (32B align, UB budget, multi-core tail block) + 3-stage `CopyIn`/`Compute`/`CopyOut` double-buffer kernel + CPU stability tests | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/op_kernel/softplus_custom.cpp) | Tiling & Numerical Tests Verified; 310B NPU (`Pending Hardware`) |
+| **MetaX C500 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c500.sh`](scripts/04_run_metax_c500.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | `Pending Hardware` (C500 SSH / A100) |
+| **CUDA 算子阶梯** (`RMSNorm`, `QK-Norm+RoPE`, `HGEMM` V0→V5 vs `cuBLAS`) | [`kernels/README.md`](kernels/README.md) | ✅ Roofline / config / schema | `Pending Hardware` (A100 80GB) |
+| **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | `Pending Hardware` (A100 80GB) |
+| **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | `Pending Hardware` (A100 80GB) |
+| **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | `Pending Hardware` (A100 80GB) |
+| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | `Pending Hardware` (Ascend 310B) |
+| **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
 
 ---
 
-## Quick Start
+## One-Line Quick Start
 
-### 1. Local Self-Test (Mac / CPU — zero GPU cost)
-```bash
-python3 tests/test_local_mac.py
-```
+- **Local Mac / CPU self-test**: `python3 tests/test_local_mac.py`
+- **MetaX C500 (MoArk SSH)**: `bash scripts/04_run_metax_c500.sh`
+- **NVIDIA A100 80GB (0-GB dummy mode)**: `bash scripts/run_all_a100.sh`
+- **Generate report & Roofline plots from real logs**: `python3 scripts/05_plot_and_report.py`
 
-### 2. MetaX C500 (MoArk SSH)
-```bash
-bash scripts/04_run_metax_c500.sh
-```
-
-### 3. NVIDIA A100 80GB (one-click, ~45–75 min)
-**Fastest (0 GB weight download for vLLM via `--load-format dummy`):**
-```bash
-bash scripts/run_all_a100.sh
-```
-
-**With real weights (pre-download in NO-GPU mode via ModelScope to avoid burning GPU billing):**
-```bash
-# In NO-GPU mode:
-bash scripts/03_run_vllm_bench.sh --download-only --model-dir /root/autodl-tmp/models
-# Switch to A100 80GB:
-bash scripts/run_all_a100.sh --real-weights --model-dir /root/autodl-tmp/models
-```
-
----
-
-## Benchmark Schema & Related Links
-
-- CSV log schema inherits [`My_CUDA_Journey/benchmarks/summary.csv`](https://github.com/dehudewf/My_CUDA_Journey/blob/main/benchmarks/summary.csv) (12 columns) plus `benchmarks/summary_extended.csv` for auto-plotting.
-- Environment & audit rules: [`ENVIRONMENT.md`](ENVIRONMENT.md)
-- Verified Roofline ceilings: [`kernels/common/roofline.py`](kernels/common/roofline.py)
-- Technical write-ups & interactive Roofline / Attention labs: [`grape.mobi`](https://grape.mobi)
+See [**`GPU_RUNBOOK.md`**](GPU_RUNBOOK.md) for ModelScope no-GPU pre-download, `ncu` permission fallback (`ERR_NVGPUCTRPERM`), `rsync` pull-back, and troubleshooting.

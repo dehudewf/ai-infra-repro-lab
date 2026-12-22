@@ -1,0 +1,389 @@
+#if defined(ENGINE_USE_CUDA) || defined(ENGINE_USE_MACA)
+#include "backend_compat.hpp"
+#include "transformer_engine.hpp"
+
+#include <cmath>
+#include <limits>
+#include <memory>
+#include <random>
+#include <vector>
+
+namespace engine {
+namespace {
+
+__global__ void k_add(const float* a, const float* b, float* out, size_t n) {
+    size_t i = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) out[i] = a[i] + b[i];
+}
+
+__global__ void k_rmsnorm(const float* x, const float* w, float* out, int n, float eps) {
+    __shared__ float s[256];
+    float sq = 0.0f;
+    for (int i = threadIdx.x; i < n; i += blockDim.x) {
+        float v = x[i];
+        sq += v * v;
+    }
+    s[threadIdx.x] = sq;
+    __syncthreads();
+    for (int st = blockDim.x >> 1; st > 0; st >>= 1) {
+        if (threadIdx.x < st) s[threadIdx.x] += s[threadIdx.x + st];
+        __syncthreads();
+    }
+    float inv = rsqrtf(s[0] / static_cast<float>(n) + eps);
+    for (int i = threadIdx.x; i < n; i += blockDim.x) out[i] = x[i] * inv * w[i];
+}
+
+__global__ void k_rope(float* qk, int num_heads, int head_dim, int pos, float theta) {
+    int h = blockIdx.x;
+    int half = head_dim >> 1;
+    if (h >= num_heads) return;
+    float* head = qk + static_cast<size_t>(h) * head_dim;
+    for (int d = threadIdx.x; d < half; d += blockDim.x) {
+        float freq = powf(theta, -2.0f * static_cast<float>(d) / static_cast<float>(head_dim));
+        float ang = static_cast<float>(pos) * freq;
+        float c = cosf(ang), s = sinf(ang);
+        float x1 = head[d], x2 = head[d + half];
+        head[d] = x1 * c - x2 * s;
+        head[d + half] = x2 * c + x1 * s;
+    }
+}
+
+__global__ void k_matvec(const float* w, const float* x, float* out, int rows, int cols) {
+    int r = blockIdx.x;
+    if (r >= rows) return;
+    __shared__ float s[128];
+    const float* wr = w + static_cast<size_t>(r) * cols;
+    float acc = 0.0f;
+    for (int c = threadIdx.x; c < cols; c += blockDim.x) acc += wr[c] * x[c];
+    s[threadIdx.x] = acc;
+    __syncthreads();
+    for (int st = blockDim.x >> 1; st > 0; st >>= 1) {
+        if (threadIdx.x < st) s[threadIdx.x] += s[threadIdx.x + st];
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) out[r] = s[0];
+}
+
+__global__ void k_embedding(const float* table, int token_id, float* out, int hidden) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < hidden) out[i] = table[static_cast<size_t>(token_id) * hidden + i];
+}
+
+__global__ void k_swiglu(const float* gate, const float* up, float* out, size_t n) {
+    size_t i = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
+    if (i < n) {
+        float g = gate[i];
+        out[i] = (g / (1.0f + expf(-g))) * up[i];
+    }
+}
+
+// 1 block per query head; online softmax across [0..seq_len-1] KV positions.
+__global__ void k_attention_decode(const float* q, const float* k_base, const float* v_base,
+                                   int seq_len, int num_q_heads, int num_kv_heads,
+                                   int head_dim, float* out) {
+    int h = blockIdx.x;
+    if (h >= num_q_heads) return;
+    int group = num_q_heads / num_kv_heads;
+    int kvh = h / group;
+    int kv_dim = num_kv_heads * head_dim;
+    float scale = rsqrtf(static_cast<float>(head_dim));
+    const float* qh = q + static_cast<size_t>(h) * head_dim;
+    float* oh = out + static_cast<size_t>(h) * head_dim;
+
+    for (int d = threadIdx.x; d < head_dim; d += blockDim.x) oh[d] = 0.0f;
+    __syncthreads();
+
+    __shared__ float m_shared;
+    __shared__ float l_shared;
+    if (threadIdx.x == 0) { m_shared = -3.402823466e+38f; l_shared = 0.0f; }
+    __syncthreads();
+
+    __shared__ float s_dot[128];
+    for (int t = 0; t < seq_len; ++t) {
+        const float* kt = k_base + static_cast<size_t>(t) * kv_dim + static_cast<size_t>(kvh) * head_dim;
+        float partial = 0.0f;
+        for (int d = threadIdx.x; d < head_dim; d += blockDim.x) partial += qh[d] * kt[d];
+        s_dot[threadIdx.x] = partial;
+        __syncthreads();
+        for (int st = blockDim.x >> 1; st > 0; st >>= 1) {
+            if (threadIdx.x < st) s_dot[threadIdx.x] += s_dot[threadIdx.x + st];
+            __syncthreads();
+        }
+        float score = s_dot[0] * scale;
+        float m_old = m_shared;
+        float m_new = fmaxf(m_old, score);
+        float alpha = expf(m_old - m_new);
+        float p = expf(score - m_new);
+        const float* vt = v_base + static_cast<size_t>(t) * kv_dim + static_cast<size_t>(kvh) * head_dim;
+        for (int d = threadIdx.x; d < head_dim; d += blockDim.x) {
+            oh[d] = oh[d] * alpha + p * vt[d];
+        }
+        if (threadIdx.x == 0) {
+            l_shared = l_shared * alpha + p;
+            m_shared = m_new;
+        }
+        __syncthreads();
+    }
+    float inv_l = 1.0f / l_shared;
+    for (int d = threadIdx.x; d < head_dim; d += blockDim.x) oh[d] *= inv_l;
+}
+
+__global__ void k_argmax(const float* logits, int* out_idx, int n) {
+    __shared__ float sv[256];
+    __shared__ int si[256];
+    float bv = -3.402823466e+38f;
+    int bi = 0;
+    for (int i = threadIdx.x; i < n; i += blockDim.x) {
+        float v = logits[i];
+        if (v > bv || (v == bv && i < bi)) { bv = v; bi = i; }
+    }
+    sv[threadIdx.x] = bv;
+    si[threadIdx.x] = bi;
+    __syncthreads();
+    for (int st = blockDim.x >> 1; st > 0; st >>= 1) {
+        if (threadIdx.x < st) {
+            float rv = sv[threadIdx.x + st];
+            int ri = si[threadIdx.x + st];
+            if (rv > sv[threadIdx.x] || (rv == sv[threadIdx.x] && ri < si[threadIdx.x])) {
+                sv[threadIdx.x] = rv;
+                si[threadIdx.x] = ri;
+            }
+        }
+        __syncthreads();
+    }
+    if (threadIdx.x == 0) *out_idx = si[0];
+}
+
+__global__ void k_bump_logits(float* logits, const int* tok_buf, int n, int step) {
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+    if (i < n) logits[i] += static_cast<float>((tok_buf[0] + step) & 3) * 1e-6f;
+}
+
+// Reusable device scratch allocation helper
+struct DevBuf {
+    float* ptr = nullptr;
+    size_t cap = 0;
+    Status ensure(size_t floats) {
+        if (floats <= cap) return Status::Ok();
+        if (ptr) cudaFree(ptr);
+        cap = floats;
+        ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&ptr, floats * sizeof(float)));
+        return Status::Ok();
+    }
+    ~DevBuf() { if (ptr) cudaFree(ptr); }
+};
+
+}  // namespace
+
+class GpuBackend final : public IBackend {
+public:
+    const char* name() const noexcept override {
+#if defined(ENGINE_USE_MACA)
+        return "gpu_metax_maca";
+#else
+        return "gpu_nvidia_cuda";
+#endif
+    }
+
+    ~GpuBackend() override { if (d_idx_) cudaFree(d_idx_); }
+
+    Status add(const TensorView& a, const TensorView& b, TensorView& out) override {
+        size_t n = a.numel();
+        ENGINE_TRY(b0_.ensure(n)); ENGINE_TRY(b1_.ensure(n)); ENGINE_TRY(b2_.ensure(n));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, a.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b1_.ptr, b.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        k_add<<<(static_cast<int>(n) + 255) / 256, 256>>>(b0_.ptr, b1_.ptr, b2_.ptr, n);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, n * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status rmsnorm(const TensorView& x, const TensorView& w, float eps, TensorView& out) override {
+        size_t n = x.numel();
+        ENGINE_TRY(b0_.ensure(n)); ENGINE_TRY(b1_.ensure(n)); ENGINE_TRY(b2_.ensure(n));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, x.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b1_.ptr, w.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        k_rmsnorm<<<1, 256>>>(b0_.ptr, b1_.ptr, b2_.ptr, static_cast<int>(n), eps);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, n * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status rope_inplace(TensorView& qk, int num_heads, int head_dim, int pos, float theta) override {
+        size_t n = qk.numel();
+        ENGINE_TRY(b0_.ensure(n));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, qk.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        k_rope<<<num_heads, 64>>>(b0_.ptr, num_heads, head_dim, pos, theta);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(qk.f32(), b0_.ptr, n * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status matvec(const TensorView& w, const TensorView& x, TensorView& out) override {
+        int rows = static_cast<int>(w.shape[0]), cols = static_cast<int>(w.shape[1]);
+        size_t wn = static_cast<size_t>(rows) * cols;
+        ENGINE_TRY(b0_.ensure(wn)); ENGINE_TRY(b1_.ensure(cols)); ENGINE_TRY(b2_.ensure(rows));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, w.f32(), wn * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b1_.ptr, x.f32(), cols * sizeof(float), cudaMemcpyHostToDevice));
+        k_matvec<<<rows, 128>>>(b0_.ptr, b1_.ptr, b2_.ptr, rows, cols);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, rows * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status embedding(const TensorView& table, int token_id, TensorView& out) override {
+        size_t tn = table.numel();
+        int hidden = static_cast<int>(table.shape[1]);
+        ENGINE_TRY(b0_.ensure(tn)); ENGINE_TRY(b2_.ensure(hidden));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, table.f32(), tn * sizeof(float), cudaMemcpyHostToDevice));
+        k_embedding<<<(hidden + 255) / 256, 256>>>(b0_.ptr, token_id, b2_.ptr, hidden);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, hidden * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status swiglu(const TensorView& gate, const TensorView& up, TensorView& out) override {
+        size_t n = gate.numel();
+        ENGINE_TRY(b0_.ensure(n)); ENGINE_TRY(b1_.ensure(n)); ENGINE_TRY(b2_.ensure(n));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, gate.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b1_.ptr, up.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        k_swiglu<<<(static_cast<int>(n) + 255) / 256, 256>>>(b0_.ptr, b1_.ptr, b2_.ptr, n);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, n * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status attention_decode(const TensorView& q, const float* k_base, const float* v_base,
+                            int seq_len, int num_q_heads, int num_kv_heads, int head_dim,
+                            TensorView& out) override {
+        size_t qn = static_cast<size_t>(num_q_heads) * head_dim;
+        size_t kvn = static_cast<size_t>(seq_len) * num_kv_heads * head_dim;
+        ENGINE_TRY(b0_.ensure(qn)); ENGINE_TRY(b1_.ensure(kvn));
+        ENGINE_TRY(b3_.ensure(kvn)); ENGINE_TRY(b2_.ensure(qn));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, q.f32(), qn * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b1_.ptr, k_base, kvn * sizeof(float), cudaMemcpyHostToDevice));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b3_.ptr, v_base, kvn * sizeof(float), cudaMemcpyHostToDevice));
+        k_attention_decode<<<num_q_heads, 128>>>(b0_.ptr, b1_.ptr, b3_.ptr, seq_len,
+                                                 num_q_heads, num_kv_heads, head_dim, b2_.ptr);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(out.f32(), b2_.ptr, qn * sizeof(float), cudaMemcpyDeviceToHost));
+        return Status::Ok();
+    }
+
+    Status argmax(const TensorView& logits, int& out_token, bool use_gpu_argmax,
+                  bool reuse_token_buf) override {
+        if (!use_gpu_argmax) {
+            const float* p = logits.f32();
+            int best = 0; float bv = -3.402823466e+38f;
+            for (size_t i = 0; i < logits.numel(); ++i)
+                if (p[i] > bv) { bv = p[i]; best = static_cast<int>(i); }
+            out_token = best;
+            return Status::Ok();
+        }
+        size_t n = logits.numel();
+        ENGINE_TRY(b0_.ensure(n));
+        if (!d_idx_) ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&d_idx_, sizeof(int)));
+        int* target_idx = d_idx_;
+        int* tmp_idx = nullptr;
+        if (!reuse_token_buf) {
+            ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&tmp_idx, sizeof(int)));
+            target_idx = tmp_idx;
+        }
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(b0_.ptr, logits.f32(), n * sizeof(float), cudaMemcpyHostToDevice));
+        k_argmax<<<1, 256>>>(b0_.ptr, target_idx, static_cast<int>(n));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(&out_token, target_idx, sizeof(int), cudaMemcpyDeviceToHost));
+        if (tmp_idx) cudaFree(tmp_idx);
+        return Status::Ok();
+    }
+
+    Status sync() override {
+        ENGINE_GPU_RETURN_IF_ERR(cudaGetLastError());
+        ENGINE_GPU_RETURN_IF_ERR(cudaDeviceSynchronize());
+        return Status::Ok();
+    }
+
+private:
+    DevBuf b0_, b1_, b2_, b3_;
+    int* d_idx_ = nullptr;
+};
+
+std::unique_ptr<IBackend> make_gpu_backend() { return std::make_unique<GpuBackend>(); }
+
+Status run_gpu_argmax_ablation(int vocab_size, int steps, int warmup, ArgmaxAblationStats& stats) {
+    std::mt19937 rng(99);
+    std::uniform_real_distribution<float> dist(-5.0f, 5.0f);
+    std::vector<float> h_init(vocab_size), h_tmp(vocab_size);
+    for (int i = 0; i < vocab_size; ++i) h_init[i] = dist(rng);
+    h_init[12345 % vocab_size] = 12.5f;
+
+    float* d_logits = nullptr; int* d_tok = nullptr; int* d_out = nullptr;
+    ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&d_logits, vocab_size * sizeof(float)));
+    ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&d_tok, sizeof(int)));
+    ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&d_out, sizeof(int)));
+    const int blk = (vocab_size + 255) / 256;
+    cudaEvent_t st, ed;
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventCreate(&st));
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventCreate(&ed));
+
+    auto cpu_am = [](const float* p, int n) {
+        int bi = 0; float bv = -3.402823466e+38f;
+        for (int i = 0; i < n; ++i) if (p[i] > bv) { bv = p[i]; bi = i; }
+        return bi;
+    };
+
+    int tok = 1;
+    ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
+    for (int w = 0; w < warmup; ++w) {
+        int* dt = nullptr;
+        ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&dt, sizeof(int)));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(dt, &tok, sizeof(int), cudaMemcpyHostToDevice));
+        k_bump_logits<<<blk, 256>>>(d_logits, dt, vocab_size, w);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(h_tmp.data(), d_logits, vocab_size * sizeof(float), cudaMemcpyDeviceToHost));
+        tok = cpu_am(h_tmp.data(), vocab_size);
+        cudaFree(dt);
+    }
+    ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(st));
+    for (int s = 0; s < steps; ++s) {
+        int* dt = nullptr;
+        ENGINE_GPU_RETURN_IF_ERR(cudaMalloc(&dt, sizeof(int)));
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(dt, &tok, sizeof(int), cudaMemcpyHostToDevice));
+        k_bump_logits<<<blk, 256>>>(d_logits, dt, vocab_size, s);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(h_tmp.data(), d_logits, vocab_size * sizeof(float), cudaMemcpyDeviceToHost));
+        tok = cpu_am(h_tmp.data(), vocab_size);
+        cudaFree(dt);
+    }
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(ed));
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventSynchronize(ed));
+    float naive_ms = 0.0f;
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventElapsedTime(&naive_ms, st, ed));
+    stats.token_naive = tok;
+    stats.naive_ms_per_step = naive_ms / steps;
+
+    tok = 1;
+    ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
+    for (int w = 0; w < warmup; ++w) {
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_tok, &tok, sizeof(int), cudaMemcpyHostToDevice));
+        k_bump_logits<<<blk, 256>>>(d_logits, d_tok, vocab_size, w);
+        k_argmax<<<1, 256>>>(d_logits, d_out, vocab_size);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(&tok, d_out, sizeof(int), cudaMemcpyDeviceToHost));
+    }
+    ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(st));
+    for (int s = 0; s < steps; ++s) {
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_tok, &tok, sizeof(int), cudaMemcpyHostToDevice));
+        k_bump_logits<<<blk, 256>>>(d_logits, d_tok, vocab_size, s);
+        k_argmax<<<1, 256>>>(d_logits, d_out, vocab_size);
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(&tok, d_out, sizeof(int), cudaMemcpyDeviceToHost));
+    }
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(ed));
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventSynchronize(ed));
+    float opt_ms = 0.0f;
+    ENGINE_GPU_RETURN_IF_ERR(cudaEventElapsedTime(&opt_ms, st, ed));
+    stats.token_opt = tok;
+    stats.opt_ms_per_step = opt_ms / steps;
+    stats.speedup = stats.naive_ms_per_step / stats.opt_ms_per_step;
+
+    cudaEventDestroy(st); cudaEventDestroy(ed);
+    cudaFree(d_logits); cudaFree(d_tok); cudaFree(d_out);
+    if (stats.token_naive != stats.token_opt) {
+        return Status::Error(ErrorCode::VERIFY_MISMATCH, "GPU argmax ablation token mismatch");
+    }
+    return Status::Ok();
+}
+
+}  // namespace engine
+#endif
