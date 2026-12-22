@@ -1,19 +1,19 @@
 {
   "tag": "mac_m5_local",
-  "timestamp_utc": "2026-12-22T07:52:05.724682+00:00",
+  "timestamp_utc": "2026-12-22T08:57:39.759413+00:00",
   "os": "macOS-26.6-arm64-arm-64bit",
   "arch": "arm64",
   "python": "3.9.6",
-  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "git_commit": "f2180d6",
   "tools": {
     "nvcc": null,
-    "ncu": null,
-    "nsys": null,
-    "mx_smi": null,
-    "mxcc": null,
-    "npu_smi": null,
-    "cmake": null,
-    "clangpp": "/usr/bin/clang++"
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": false,
+    "mxcc": false,
+    "npu_smi": false,
+    "cmake": false,
+    "clangpp": true
   },
   "nvidia_smi": null,
   "mx_smi_summary": null,

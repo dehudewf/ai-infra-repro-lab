@@ -152,7 +152,10 @@ def main() -> None:
         env_tmp = Path(td) / "env.json"
         subprocess.check_call([sys.executable, str(ROOT / "scripts/00_collect_env.py"), "--out", str(env_tmp)])
         assert env_tmp.exists() and "shell=True" not in (ROOT / "scripts/00_collect_env.py").read_text(encoding="utf-8")
-        print("[PASS] Step-5 boundary tests: CLI guards, NaN CSV resilience, URL validation, no shell=True OK")
+        for sh in sorted((ROOT / "scripts").glob("*.sh")):
+            txt = sh.read_text(encoding="utf-8")
+            assert "llama_micro_bench" not in txt and "cpp_infer_micro" not in txt, f"stale ref in {sh.name}"
+        print("[PASS] Step-5 boundary tests: CLI guards, NaN CSV resilience, URL validation, no shell=True, no stale script refs OK")
 
     print("\n[ALL LOCAL SELF-TESTS PASSED]")
 
