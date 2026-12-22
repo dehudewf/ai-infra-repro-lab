@@ -1,6 +1,6 @@
 # `engine/` · C++17 Dual-Backend Mini LLaMA2 Decoder
 
-Clean-room re-implementation mirroring the **MetaX C500 LLaMA/LLaMA2 bring-up internship** architecture.
+Clean-room re-implementation mirroring the **MetaX C550 LLaMA/LLaMA2 bring-up** architecture.
 
 ## What It Implements
 - Full **N-layer Transformer Decoder** (`Embedding → RMSNorm → QKV → RoPE → Causal MHA/GQA + KV Cache → O-Proj → Residual → RMSNorm → SwiGLU FFN → Residual → Final RMSNorm → LM Head → Argmax`).

@@ -72,21 +72,13 @@ SPECS: dict[str, HardwareSpec] = {
         mem_gb=48.0,
         note="FP16 Tensor Core w/ FP32 accumulate",
     ),
-    "metax_c500_pcie": HardwareSpec(
-        name="MetaX C500 (PCIe 350W)",
-        hbm_gbps=1800.0,
-        fp16_tflops=240.0,
-        fp32_tflops=15.0,
-        mem_gb=64.0,
-        note="Nominal 1.8 TB/s (3rd-party measured ~1.67-1.68 TB/s); FP32 matrix=30 TFLOPS",
-    ),
-    "metax_c500_oam": HardwareSpec(
-        name="MetaX C500 (OAM)",
+    "metax_c550_oam": HardwareSpec(
+        name="MetaX C550 (OAM 64GB HBM2e, 450W)",
         hbm_gbps=1800.0,
         fp16_tflops=280.0,
-        fp32_tflops=18.0,
+        fp32_tflops=15.0,
         mem_gb=64.0,
-        note="Nominal 1.8 TB/s; FP32 matrix=36 TFLOPS",
+        note="XCORE 1.0 OAM 450W; HBM2e ~1.6-1.8 TB/s; FP16/BF16 ~277-280 TFLOPS; FP32 vec ~15 / mat ~36 TFLOPS; INT8 ~400-560 TOPS; MetaXLink 8-card 896 GB/s",
     ),
     "ascend_910b2": HardwareSpec(
         name="Ascend 910B2/910B2C (64GB HBM2e)",
@@ -127,10 +119,8 @@ def detect_spec(device_name: str) -> HardwareSpec:
         return SPECS["rtx_4090"]
     if "l20" in low:
         return SPECS["l20"]
-    if "c500" in low and "oam" in low:
-        return SPECS["metax_c500_oam"]
-    if "c500" in low or "metax" in low:
-        return SPECS["metax_c500_pcie"]
+    if "c550" in low or "metax" in low:
+        return SPECS["metax_c550_oam"]
     if "910b" in low:
         return SPECS["ascend_910b2"]
     if "310b" in low or "ascend" in low:

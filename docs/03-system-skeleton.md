@@ -12,12 +12,12 @@ flowchart TB
   subgraph Docs["Layer 0 · 设计、契约与术语封口 (docs/ & contracts/)"]
     D1["01 问题定义 / 02 方案对比 / 03 系统骨架"]
     T100["terms-100.json -> terms-100.md\n(check_terms_contract.py)"]
-    CFG["configs/*.json (Shapes / Serving / C500 / A100)"]
+    CFG["configs/*.json (Shapes / Serving / C550 / A100)"]
   end
 
   subgraph Core["Layer 1 · 核心契约与数据层 (core/ & kernels/common/)"]
     ST["Status / ErrorCode / TensorDesc / DType"]
-    RF["roofline.py (A100 / 4090 / L20 / C500 / 310B)"]
+    RF["roofline.py (A100 / 4090 / 5090 / L20 / C550 / 910B2 / 310B)"]
     CSV["summary.csv (12-col My_CUDA_Journey 兼容)\n+ summary_extended.csv + env_*.json"]
   end
 
@@ -37,7 +37,7 @@ flowchart TB
 
   subgraph Obs["Layer 4 · 观测、校验与自动报告 (scripts/)"]
     S0["00_collect_env.py (ncu ERR_NVGPUCTRPERM 探测)"]
-    S1["01_run_cuda_bench.sh / 04_run_metax_c500.sh"]
+    S1["01_run_cuda_bench.sh / 04_run_metax_c550.sh"]
     S2["02_profile_cuda.sh (ncu -> nsys 自动降级)"]
     S5["05_plot_and_report.py (Roofline校验 + 出图 + REPORT.md)"]
   end
@@ -58,12 +58,12 @@ flowchart TB
 | :--- | :--- | :--- | :--- | :--- |
 | M1 | **设计文档与 100 术语封口** | `docs/`、`scripts/check_terms_contract.py` | 固化调研、方案、架构；校验 100 术语 JSON↔MD 与真实代码路径绑定 | 任意（Mac/Linux） |
 | M2 | **公共契约与 Roofline** | `engine/include/status.hpp`、`tensor.hpp`、`backend_compat.hpp`、`kernels/common/{cuda_utils.cuh,roofline.py}` | 统一错误码、Tensor 元数据、CUDA/MACA 编译宏、硬件物理天花板、CSV/JSON Schema | 全平台 |
-| M3 | **CUDA C++ 算子阶梯** | `kernels/{rmsnorm,rope_qknorm,hgemm,flash_attn}/` | `RMSNorm`、`QK-Norm+RoPE`、`HGEMM`（vs `cuBLAS`/`mcBLAS`）、`FlashAttention-2 Forward`（Online Softmax vs SDPA），每项含逐级优化与 Golden 校验 | A100 / 4090 / 部分 C500 |
+| M3 | **CUDA C++ 算子阶梯** | `kernels/{rmsnorm,rope_qknorm,hgemm,flash_attn}/` | `RMSNorm`、`QK-Norm+RoPE`、`HGEMM`（vs `cuBLAS`/`mcBLAS`）、`FlashAttention-2 Forward`（Online Softmax vs SDPA），每项含逐级优化与 Golden 校验 | A100 / 4090 / 部分 C550 |
 | M4 | **Triton 对照算子** | `kernels/triton_ops/` | Python Triton 实现 `RMSNorm` / `RoPE` / `Softmax`，与同卡手写 CUDA C++ 及 PyTorch eager 做横向对比 | A100 / 4090（Linux CUDA） |
 | M5 | **AscendC `Softplus` 算子** | `kernels/ascendc_softplus/` | 完整 Host 注册/推导/tiling、Kernel 3 阶段流水线双缓冲、`DataCopyPad` 尾块、`op_runner/aclnn_runner.cpp` + CMake + CPU 模拟单测 | 310B 板端（`Pending Hardware`）；单测在 Mac/Linux |
-| M6 | **C++ 双后端 LLaMA2 推理引擎** | `engine/`（升级自初版 `cpp_infer_micro/`） | **真正的 mini LLaMA2 Decoder**（Embedding → N 层 Transformer：RMSNorm → QKV → RoPE → Causal MHA + KV Cache → O-Proj → RMSNorm → SwiGLU FFN → Final RMSNorm → LM Head → Argmax），CPU/GPU 双后端接口完全一致；支持 **3 项消融开关**（`--gpu-argmax`、`--reuse-token-buf`、`--decode-cache`）与权重格式（确定性伪权重校验 / 可选真实 `.bin` 权重） | CPU: Mac/Linux；GPU: A100/C500 |
+| M6 | **C++ 双后端 LLaMA2 推理引擎** | `engine/`（升级自初版 `cpp_infer_micro/`） | **真正的 mini LLaMA2 Decoder**（Embedding → N 层 Transformer：RMSNorm → QKV → RoPE → Causal MHA + KV Cache → O-Proj → RMSNorm → SwiGLU FFN → Final RMSNorm → LM Head → Argmax），CPU/GPU 双后端接口完全一致；支持 **3 项消融开关**（`--gpu-argmax`、`--reuse-token-buf`、`--decode-cache`）与权重格式（确定性伪权重校验 / 可选真实 `.bin` 权重） | CPU: Mac/Linux；GPU: A100/C550 |
 | M7 | **Serving & VLM 评测套件** | `serving_bench/` | `Qwen2.5-7B` 并发 1–32、`TTFT/TPOT/ITL/Goodput`、非污染 APC、`Qwen3-VL-8B` 多图分解（NVTX）+ `dummy`/`real` 严格隔离 | A100 80GB |
-| M8 | **观测、测试与报告管线** | `scripts/00..05`、`tests/`、`results/` | 环境指纹、权限自检降级、异常捕获、Roofline 超限告警、全自动出图与 `REPORT.md` 生成 | Mac（单测/报告）+ C500/A100（压测） |
+| M8 | **观测、测试与报告管线** | `scripts/00..05`、`tests/`、`results/` | 环境指纹、权限自检降级、异常捕获、Roofline 超限告警、全自动出图与 `REPORT.md` 生成 | Mac（单测/报告）+ C550/A100（压测） |
 
 ---
 
@@ -82,7 +82,7 @@ ai-infra-repro-lab/
 │   └── research/
 │       ├── terms-100.json                     # [新增·本轮] 100 术语单一事实源（封口 JSON）
 │       └── terms-100.md                       # [新增·本轮] 由脚本自动渲染的 100 术语表
-├── configs/                                   # [保留+扩展] shapes/serving/c500/a100
+├── configs/                                   # [保留+扩展] shapes/serving/c550/a100
 ├── engine/                                    # [升级自 cpp_infer_micro/] 真实双后端 LLaMA2 微引擎
 │   ├── CMakeLists.txt
 │   ├── README.md
@@ -130,7 +130,7 @@ ai-infra-repro-lab/
 │   ├── 01_run_cuda_bench.sh                   # [升级] 加入 engine + fa2 + triton + CSV
 │   ├── 02_profile_cuda.sh                     # [保留] ncu -> nsys 自动降级
 │   ├── 03_run_vllm_bench.sh                   # [保留+增强] trap 清理 + retries
-│   ├── 04_run_metax_c500.sh                   # [升级] 接入 rmsnorm + rope + engine GPU
+│   ├── 04_run_metax_c550.sh                   # [升级] 接入 rmsnorm + rope + engine GPU
 │   ├── 05_plot_and_report.py                  # [升级] 增加 roofline_measured.png + Argmax 消融图
 │   └── run_all_a100.sh                        # [保留]
 ├── benchmarks/                                # summary.csv + summary_extended.csv + env_*.json + raw/
@@ -227,7 +227,7 @@ TermRecord        : { id, term, zh_name, category, level (core|intermediate|fron
 
 | 异常类别 | 具体场景 | 检测方式 | 处理与降级策略 |
 | :--- | :--- | :--- | :--- |
-| **硬件/工具缺失** | Mac 无 `nvcc` / 无 Ascend 310B 板 / C500 无 `mxcc` | `00_collect_env.py` + `command -v` | 不伪造数据，记录 `UNAVAILABLE` / `Pending Hardware` 并继续跑 CPU 可行部分 |
+| **硬件/工具缺失** | Mac 无 `nvcc` / 无 Ascend 310B 板 / C550 无 `mxcc` | `00_collect_env.py` + `command -v` | 不伪造数据，记录 `UNAVAILABLE` / `Pending Hardware` 并继续跑 CPU 可行部分 |
 | **容器权限受限** | 云卡 `ncu` 报 `ERR_NVGPUCTRPERM` | 1-launch probe 捕获 stderr | 保存 `probe.log`，自动降级到 `nsys` + `cudaEvent` + PyTorch Profiler |
 | **OOM / 资源泄漏** | `vllm serve` 未退出导致 VLM 阶段 OOM；`cudaMalloc` 失败 | `CUDA_CHECK`、`trap cleanup EXIT` | 先 `kill -TERM` 等待释放显存并 `sleep 3` 再启动下阶段；日志全量落盘 |
 | **对齐与编译差异** | `hidden_dim=3075` 非 4/8/16 对齐；CUDA vs MACA 头文件差异 | 运行期 `((uintptr_t)ptr & 15) == 0` 守卫 + `backend_compat.hpp` | 自动切标量安全路径，绝不触发 `cudaErrorMisalignedAddress` |
@@ -287,6 +287,6 @@ sequenceDiagram
 ## 9. 分期落地顺序（待拍板方案 A 后执行）
 
 1. **已完成（本轮）**：`docs/01`、`docs/02`、`docs/03`、`docs/research/terms-100.{json,md}`、`scripts/check_terms_contract.py`。
-2. **P0 实施（本地 1 轮完成 + Mac 自测）**：重构 `engine/`（真双后端多层 LLaMA2 + KV Cache + 消融开关）、补齐 `ascendc_softplus/op_runner/aclnn_runner.cpp` + CMake + README、升级 `04_run_metax_c500.sh` / `01_run_cuda_bench.sh` / `05_plot_and_report.py`（补 `roofline_measured.png` 与 Argmax 表）、补各子目录 README。
+2. **P0 实施（本地 1 轮完成 + Mac 自测）**：重构 `engine/`（真双后端多层 LLaMA2 + KV Cache + 消融开关）、补齐 `ascendc_softplus/op_runner/aclnn_runner.cpp` + CMake + README、升级 `04_run_metax_c550.sh` / `01_run_cuda_bench.sh` / `05_plot_and_report.py`（补 `roofline_measured.png` 与 Argmax 表）、补各子目录 README。
 3. **P1 实施（紧随 P0，同日可完）**：新增 `kernels/flash_attn/`（Online Softmax + Tiled FA2 Fwd vs SDPA）+ `kernels/triton_ops/`（Triton RMSNorm/RoPE/Softmax vs CUDA C++）+ `docs/serving_vllm_vs_ksanallm.md`。
-4. **真机收口（12.23–12.26）**：C500 SSH 跑 `04_run_metax_c500.sh` → A100 80GB 跑 `run_all_a100.sh` → 回填 `REPORT.md`、`grape.mobi`、GitHub 置顶、`resume_final_1page.pdf`。
+4. **真机收口（12.23–12.26）**：C550 SSH 跑 `04_run_metax_c550.sh` → A100 80GB 跑 `run_all_a100.sh` → 回填 `REPORT.md`、`grape.mobi`、GitHub 置顶、`resume_final_1page.pdf`。

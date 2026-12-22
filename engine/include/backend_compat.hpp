@@ -1,7 +1,7 @@
 #pragma once
 
 // Portable CUDA / MetaX MXMACA compatibility shim.
-// On MetaX C500 with MXMACA SDK headers, define ENGINE_USE_MACA when compiling with mxcc/htcc
+// On MetaX C550 with MXMACA SDK headers, define ENGINE_USE_MACA when compiling with mxcc/htcc
 // if vendor-native mcBLAS symbols are preferred over CUDA-compat aliases.
 
 #if defined(ENGINE_USE_CUDA) || defined(ENGINE_USE_MACA)

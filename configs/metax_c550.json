@@ -1,0 +1,23 @@
+{
+  "device_family": "MetaX C550",
+  "form_factor": "OAM (OAM 1.5/2.0), 450W TDP, MetaXLink 8-card 896 GB/s",
+  "nominal_specs": {
+    "oam_64gb": {
+      "mem_gb": 64.0,
+      "mem_type": "HBM2e",
+      "hbm_gbps": 1800.0,
+      "fp16_tflops": 280.0,
+      "bf16_tflops": 280.0,
+      "fp32_vec_tflops": 15.0,
+      "fp32_mat_tflops": 36.0,
+      "int8_tops": 560.0
+    }
+  },
+  "micro_engine": {
+    "hidden_dim": 4096,
+    "vocab_size": 32000,
+    "steps": 128,
+    "warmup": 16
+  },
+  "notes": "Verify actual VRAM tier (64GB full / 32GB or 16GB slice on MoArk) and HBM bandwidth via mx-smi on target host before computing % SOL."
+}

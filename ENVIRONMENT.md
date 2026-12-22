@@ -6,7 +6,7 @@
 ## Snapshot Template
 
 ```text
-Tag:            (e.g., a100_80gb_20261224 / metax_c500_20261223 / mac_m5_local)
+Tag:            (e.g., a100_80gb_20261224 / metax_c550_20261223 / mac_m5_local)
 OS / Kernel:
 CPU / RAM:
 Device:         (GPU/NPU model, memory, nominal HBM/LPDDR bandwidth)

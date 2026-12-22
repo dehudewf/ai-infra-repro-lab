@@ -28,7 +28,7 @@
 
 | Resume Experience / Skill | Module & Implementation | Verified Locally (Mac M5) | GPU / NPU Run |
 | :--- | :--- | :--- | :--- |
-| **MetaX C500 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c500.sh`](scripts/04_run_metax_c500.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | `Pending Hardware` (C500 SSH / A100) |
+| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | `Pending Hardware` (C550 SSH / A100) |
 | **CUDA 算子阶梯** (`RMSNorm`, `QK-Norm+RoPE`, `HGEMM` V0→V5 vs `cuBLAS`) | [`kernels/README.md`](kernels/README.md) | ✅ Roofline / config / schema | `Pending Hardware` (A100 80GB) |
 | **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | `Pending Hardware` (A100 80GB) |
 | **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | `Pending Hardware` (A100 80GB) |
@@ -41,7 +41,7 @@
 ## One-Line Quick Start
 
 - **Local Mac / CPU self-test**: `python3 tests/test_local_mac.py`
-- **MetaX C500 (MoArk SSH)**: `bash scripts/04_run_metax_c500.sh`
+- **MetaX C550 (MoArk SSH)**: `bash scripts/04_run_metax_c550.sh`
 - **NVIDIA A100 80GB (0-GB dummy mode)**: `bash scripts/run_all_a100.sh`
 - **Generate report & Roofline plots from real logs**: `python3 scripts/05_plot_and_report.py`
 

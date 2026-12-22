@@ -33,11 +33,11 @@
 | T-002 | **Warp** | 线程束 | GPU Architecture & Execution | `core` | `implemented` | `kernels/rmsnorm/rmsnorm_bench.cu` | NVIDIA GPU 的基本硬件调度单位，由 32 个以 SIMT 方式同步推进的线程组成。 | 为何 RMSNorm/RoPE 常用 32 线程整数倍作为 Block 大小？ |
 | T-003 | **SIMT** | 单指令多线程 | GPU Architecture & Execution | `core` | `implemented` | `kernels/rmsnorm/rmsnorm_bench.cu` | 同一 Warp 线程共享指令发射并在各自寄存器上并行执行的模型。 | SIMT 与 CPU SIMD 在分支处理上的本质区别？ |
 | T-004 | **Tensor Core** | 张量核心 | GPU Architecture & Execution | `core` | `implemented` | `kernels/hgemm/hgemm_bench.cu` | 面向低精度矩阵乘累加（MMA）的专用硬件单元，决定现代 GPU 算力上限。 | 为何 HGEMM V4 WMMA 远超 V3 FP32/CUDA Core 标量乘加？ |
-| T-005 | **HBM** | 高带宽显存 | GPU Architecture & Execution | `core` | `implemented` | `kernels/common/roofline.py` | 2.5D 堆叠在 GPU 旁的高带宽显存，A100 SXM4 标称 2039 GB/s、C500 标称 1800 GB/s。 | 手算 batch=1 7B FP16 Decode 的物理吞吐上限？ |
+| T-005 | **HBM** | 高带宽显存 | GPU Architecture & Execution | `core` | `implemented` | `kernels/common/roofline.py` | 2.5D 堆叠在 GPU 旁的高带宽显存，A100 SXM4 标称 2039 GB/s、C550 标称 1800 GB/s。 | 手算 batch=1 7B FP16 Decode 的物理吞吐上限？ |
 | T-006 | **Shared Memory (SRAM)** | 片上共享内存 | GPU Architecture & Execution | `core` | `implemented` | `kernels/hgemm/hgemm_bench.cu` | SM 内显式管理的低延迟片上存储，用于线程块内数据复用与 Tile 驻留。 | V1 SMEM Tiling 相比 V0 Naive 减少了多少倍 Global 读？ |
 | T-007 | **Register File** | 寄存器文件 | GPU Architecture & Execution | `core` | `implemented` | `kernels/hgemm/hgemm_bench.cu` | SM 最快的私有存储，按线程分配，过度占用会直接压低活跃 Warp 数。 | V2 4×4 寄存器分块如何权衡数据复用与寄存器溢出？ |
 | T-008 | **L2 Cache** | 二级缓存 | GPU Architecture & Execution | `intermediate` | `implemented` | `scripts/05_plot_and_report.py` | 跨全部 SM 共享的片上缓存，可显著放大重复权重/小 shape 的有效带宽。 | 为何小 shape 实测 GB/s 有时会超过标称 HBM 带宽？ |
-| T-009 | **Roofline Model** | 屋顶线模型 | GPU Architecture & Execution | `core` | `implemented` | `kernels/common/roofline.py` | 以算术强度为横轴、吞吐上限为纵轴判断算子是访存受限还是算力受限。 | 现场报出 A100 与 MetaX C500 的 FP16 Ridge Point。 |
+| T-009 | **Roofline Model** | 屋顶线模型 | GPU Architecture & Execution | `core` | `implemented` | `kernels/common/roofline.py` | 以算术强度为横轴、吞吐上限为纵轴判断算子是访存受限还是算力受限。 | 现场报出 A100 与 MetaX C550 的 FP16 Ridge Point。 |
 | T-010 | **Arithmetic Intensity** | 算术强度 | GPU Architecture & Execution | `core` | `implemented` | `kernels/common/roofline.py` | FLOPs 与显存访问 Bytes 之比，用来与硬件岭点对比定位瓶颈。 | 为什么 RMSNorm 永远处于 Roofline 斜坡左侧？ |
 | T-011 | **Occupancy** | 占用率 | GPU Architecture & Execution | `core` | `implemented` | `scripts/02_profile_cuda.sh` | SM 活跃 Warp 数与硬件上限之比，受寄存器、共享内存和 Block 大小制约。 | Occupancy 100% 一定最快吗？举一个反例。 |
 | T-012 | **Shared Memory Bank Conflict** | 共享内存 Bank 冲突 | GPU Architecture & Execution | `intermediate` | `implemented` | `kernels/hgemm/hgemm_bench.cu` | 同一 Warp 多线程访问同一 Bank 不同地址引发串行化的微架构瓶颈。 | 为什么给 SMEM 内维加 `+1` 或 `+8` padding 能缓解冲突？ |
@@ -62,7 +62,7 @@
 | T-031 | **Unified Buffer (UB)** | 昇腾片上统一缓冲区 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_host/softplus_custom.cpp` | 昇腾 Vector Core 的片上高速 SRAM（典型 ~192KB 级），决定最大 `tileLength`。 | 启用 Double Buffer 后 `tileLength` 为何要减半以上？ |
 | T-032 | **32B Alignment** | 32 字节地址对齐约束 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/tests/test_softplus_tiling_and_ref.py` | 昇腾 DMA 搬运硬性要求的对齐粒度（FP16=16 元素，FP32=8 元素）。 | 如果输入共 1000003 个 FP16 元素，前核与尾核怎么切？ |
 | T-033 | **Tail Block Handling** | 尾块边界处理 | Domestic NPU / GPU Stacks | `core` | `implemented` | `kernels/ascendc_softplus/op_host/softplus_custom.cpp` | 针对不能被核数或 Tile 整除的剩余元素做安全分片、防越界与负载均衡。 | 当元素总数小于 32B 时为何只启用 1 个 AI Core？ |
-| T-034 | **MXMACA** | 沐曦通用计算架构 | Domestic NPU / GPU Stacks | `core` | `implemented` | `scripts/04_run_metax_c500.sh` | 沐曦曦云 C500 对应的异构计算平台与软件栈（类 CUDA 编程生态）。 | C500 在 1.8 TB/s 带宽下的软件栈迁移坑点有哪些？ |
+| T-034 | **MXMACA** | 沐曦通用计算架构 | Domestic NPU / GPU Stacks | `core` | `implemented` | `scripts/04_run_metax_c550.sh` | 沐曦曦云 C550 对应的异构计算平台与软件栈（类 CUDA 编程生态）。 | C550 在 1.8 TB/s 带宽下的软件栈迁移坑点有哪些？ |
 | T-035 | **mcBLAS** | 沐曦高性能 BLAS 库 | Domestic NPU / GPU Stacks | `core` | `implemented` | `engine/include/backend_compat.hpp` | MXMACA 对标 NVIDIA `cuBLAS` 的矩阵乘与线性代数库。 | 对比手写 MatMul 时为什么必须与 `mcBLAS`/`cuBLAS` 对拍？ |
 | T-036 | **CUDA Compatibility Layer** | 类 CUDA 兼容层 | Domestic NPU / GPU Stacks | `intermediate` | `implemented` | `engine/include/backend_compat.hpp` | 通过宏/头文件映射或源码转译让国产 GPU 复用标准 CUDA 算子与框架的机制。 | 兼容层能抹平硬件 Warp 宽度、SRAM 和异步指令差异吗？ |
 | T-037 | **FlashAttention-2** | IO 感知分块注意力 v2 | Attention & Model Internals | `core` | `implemented` | `kernels/flash_attn/flash_attn_fwd_bench.cu` | 在片上 SRAM 分块计算注意力并避免将 O(N²) 矩阵落盘 HBM 的经典算法。 | FA2 相比 FA1 把外循环/内循环顺序互换解决了什么？ |

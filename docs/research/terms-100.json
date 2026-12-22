@@ -60,7 +60,7 @@
       "source_origin": "ai_tech_blog_terms_100",
       "scope": "implemented",
       "lab_path": "kernels/common/roofline.py",
-      "brief": "2.5D 堆叠在 GPU 旁的高带宽显存，A100 SXM4 标称 2039 GB/s、C500 标称 1800 GB/s。",
+      "brief": "2.5D 堆叠在 GPU 旁的高带宽显存，A100 SXM4 标称 2039 GB/s、C550 标称 1800 GB/s。",
       "interview_hook": "手算 batch=1 7B FP16 Decode 的物理吞吐上限？"
     },
     {
@@ -109,7 +109,7 @@
       "scope": "implemented",
       "lab_path": "kernels/common/roofline.py",
       "brief": "以算术强度为横轴、吞吐上限为纵轴判断算子是访存受限还是算力受限。",
-      "interview_hook": "现场报出 A100 与 MetaX C500 的 FP16 Ridge Point。"
+      "interview_hook": "现场报出 A100 与 MetaX C550 的 FP16 Ridge Point。"
     },
     {
       "id": "T-010",
@@ -407,9 +407,9 @@
       "level": "core",
       "source_origin": "official_vendor_docs",
       "scope": "implemented",
-      "lab_path": "scripts/04_run_metax_c500.sh",
-      "brief": "沐曦曦云 C500 对应的异构计算平台与软件栈（类 CUDA 编程生态）。",
-      "interview_hook": "C500 在 1.8 TB/s 带宽下的软件栈迁移坑点有哪些？"
+      "lab_path": "scripts/04_run_metax_c550.sh",
+      "brief": "沐曦曦云 C550 对应的异构计算平台与软件栈（类 CUDA 编程生态）。",
+      "interview_hook": "C550 在 1.8 TB/s 带宽下的软件栈迁移坑点有哪些？"
     },
     {
       "id": "T-035",

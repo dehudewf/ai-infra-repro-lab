@@ -1,4 +1,4 @@
-# GPU Runbook · 各硬件实操手册（Mac M5 / MetaX C500 / NVIDIA A100 / Ascend 310B）
+# GPU Runbook · 各硬件实操手册（Mac M5 / MetaX C550 / NVIDIA A100 / Ascend 310B）
 
 > 严格区分 **`[Mac 本地]`** 与 **`[远端 Linux]`** 命令，所有远端脚本均仅依赖标准 Linux + bash。  
 > 遵守 **零虚假数据** 原则；未实测设备严格保持 `Pending Hardware`。
@@ -16,29 +16,29 @@ python3 scripts/check_terms_contract.py
 
 ---
 
-## 1. 模力方舟 · MetaX C500（Linux SSH）
+## 1. 模力方舟 · MetaX C550（Linux SSH）
 
-> 说明：远端脚本 `04_run_metax_c500.sh` 会自动探测 `/opt/maca/env.sh`、`mxcc / htcc / cucc / nvcc`、`g++ / clang++`、`mx-smi` 与 `vllm_metax`。若原生 C500 镜像 `warpSize != 32`，`rmsnorm_c500` / `rope_qknorm_c500` 会诚实退出 `6`，而 **`llama_engine_c500`（纯共享内存树归约，不硬假设 warp=32）** 仍可运行对拍与 Argmax 消融。
+> 说明：远端脚本 `04_run_metax_c550.sh` 会自动探测 `/opt/maca/env.sh`、`mxcc / htcc / cucc / nvcc`、`g++ / clang++`、`mx-smi` 与 `vllm_metax`。若原生 C550 镜像 `warpSize != 32`，`rmsnorm_c550` / `rope_qknorm_c550` 会诚实退出 `6`，而 **`llama_engine_c550`（纯共享内存树归约，不硬假设 warp=32）** 仍可运行对拍与 Argmax 消融。
 
 **`[Mac 本地]` 上传代码**（推荐 `git clone` 以保留 `git_commit`；用 `rsync` 时 `env_*.json` 中 `git_commit` 为 `UNAVAILABLE` 属正常）：
 ```bash
 rsync -avz --exclude '.git' --exclude 'build' \
   /Users/xiaohuiwei/.gemini/antigravity/scratch/ai-infra-repro-lab/ \
-  <C500_HOST>:~/ai-infra-repro-lab/
+  <C550_HOST>:~/ai-infra-repro-lab/
 ```
 
-**`[C500 Linux]` 运行与自检**：
+**`[C550 Linux]` 运行与自检**：
 ```bash
 cd ~/ai-infra-repro-lab
 chmod +x scripts/*.sh
-bash scripts/04_run_metax_c500.sh
+bash scripts/04_run_metax_c550.sh
 ls -la benchmarks/ benchmarks/metax_raw/
-cat benchmarks/env_metax_c500.json
+cat benchmarks/env_metax_c550.json
 ```
 
 **`[Mac 本地]` 拉回日志**：
 ```bash
-rsync -avz <C500_HOST>:~/ai-infra-repro-lab/benchmarks/ \
+rsync -avz <C550_HOST>:~/ai-infra-repro-lab/benchmarks/ \
   /Users/xiaohuiwei/.gemini/antigravity/scratch/ai-infra-repro-lab/benchmarks/
 ```
 
@@ -99,7 +99,7 @@ rsync -avz <A100_HOST>:~/ai-infra-repro-lab/{benchmarks,results}/ \
 | `benchmarks/summary.csv` | `01_run_cuda_bench.sh` | 兼容 `My_CUDA_Journey` 12 列格式 |
 | `benchmarks/summary_extended.csv` | `01` / `04` / `triton` / `llama_engine` | `ms, gbps, tflops, max_abs_err, max_rel_err, speedup, notes` |
 | `benchmarks/cuda_raw/*.log` | `01_run_cuda_bench.sh` | 完整编译与实测终端输出 |
-| `benchmarks/metax_raw/*.log` | `04_run_metax_c500.sh` | `mx-smi`、工具探测、C500 对拍与 `vllm_metax` 版本 |
+| `benchmarks/metax_raw/*.log` | `04_run_metax_c550.sh` | `mx-smi`、工具探测、C550 对拍与 `vllm_metax` 版本 |
 | `benchmarks/ncu/*.log` & `*.ncu-rep` | `02_profile_cuda.sh` | 若容器禁计数器则仅留 `probe.log` 并自动降级 |
 | `benchmarks/nsys/llama_engine_argmax_stats.txt` | `02_profile_cuda.sh` | GPU Argmax + Buffer 复用 API/Kernel/Memcpy 耗时统计 |
 | `benchmarks/serving/qwen25_7b_sweep.json` | `03_run_vllm_bench.sh` | `conc 1–32`, `goodput_req_s`, `TTFT P50/P95/P99`, `TPOT`, `ITL P99`, `failed_requests` |
