@@ -114,6 +114,46 @@ def main() -> None:
         assert "Pending Hardware" in rep and "Argmax" in rep
         print("[PASS] report generator dry-run OK")
 
+        # Boundary tests: invalid CLI args rejected; bad CSV NaN/corrupt rows handled; SSRF scheme blocked
+        bad_cli = subprocess.run([str(eng_cli), "--layers", "abc"], capture_output=True, text=True)
+        assert bad_cli.returncode == 1, f"expected exit 1 on --layers abc, got {bad_cli.returncode}"
+        bad_seq = subprocess.run([str(eng_cli), "--prompt-len", "60", "--gen-steps", "10", "--max-seq", "64"], capture_output=True, text=True)
+        assert bad_seq.returncode == 1, f"expected exit 1 on prompt+gen>max_seq, got {bad_seq.returncode}"
+
+        (tmp_b / "summary_extended.csv").write_text(
+            "date,gpu,cuda,kernel,dtype,input_shape,ms,gbps,tflops,max_abs_err,max_rel_err,speedup,notes\n"
+            "2026-12-22,NVIDIA A100-SXM4-80GB,12.4,rmsnorm_v3,fp16,2048x4096,nan,abc,0,0,0,1.0,corrupt_fixture\n",
+            encoding="utf-8",
+        )
+        subprocess.check_call([
+            sys.executable, str(ROOT / "scripts/05_plot_and_report.py"),
+            "--benchmarks-dir", str(tmp_b), "--out-dir", str(tmp_o),
+        ])
+        rep_bad = (tmp_o / "REPORT.md").read_text(encoding="utf-8")
+        assert "SANITY WARN" in rep_bad and "INVALID" in rep_bad
+
+        sys.path.insert(0, str(ROOT / "serving_bench"))
+        import bench_offline_and_api as boa  # type: ignore
+        import bench_prefix_cache as bpc  # type: ignore
+        assert boa.validate_base_url("http://127.0.0.1:8000/") == "http://127.0.0.1:8000"
+        for bad_url in ("file:///etc/passwd", "ftp://example.com", "http://"):
+            try:
+                boa.validate_base_url(bad_url)
+                raise AssertionError(f"should reject {bad_url}")
+            except ValueError:
+                pass
+            try:
+                bpc.validate_base_url(bad_url)
+                raise AssertionError(f"should reject {bad_url}")
+            except ValueError:
+                pass
+
+        # Verify 00_collect_env runs cleanly without shell=True
+        env_tmp = Path(td) / "env.json"
+        subprocess.check_call([sys.executable, str(ROOT / "scripts/00_collect_env.py"), "--out", str(env_tmp)])
+        assert env_tmp.exists() and "shell=True" not in (ROOT / "scripts/00_collect_env.py").read_text(encoding="utf-8")
+        print("[PASS] Step-5 boundary tests: CLI guards, NaN CSV resilience, URL validation, no shell=True OK")
+
     print("\n[ALL LOCAL SELF-TESTS PASSED]")
 
 

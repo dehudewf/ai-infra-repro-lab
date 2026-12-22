@@ -4,6 +4,7 @@
 #include <cuda_runtime.h>
 
 #include <algorithm>
+#include <cerrno>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -12,19 +13,20 @@
 #include <string>
 #include <vector>
 
-#define CUDA_CHECK(expr)                                                                  \
-    do {                                                                                  \
-        cudaError_t _err = (expr);                                                        \
-        if (_err != cudaSuccess) {                                                        \
-            std::fprintf(stderr, "[CUDA ERROR] %s:%d: %s (%s)\n", __FILE__, __LINE__,     \
-                         cudaGetErrorString(_err), #expr);                                \
-            std::exit(EXIT_FAILURE);                                                      \
-        }                                                                                 \
+#define CUDA_CHECK(expr)                                                              \
+    do {                                                                              \
+        cudaError_t _err = (expr);                                                    \
+        if (_err != cudaSuccess) {                                                    \
+            std::fprintf(stderr, "[CUDA ERROR] %s:%d: %s (%s)\n", __FILE__, __LINE__, \
+                         cudaGetErrorString(_err), #expr);                            \
+            std::exit(EXIT_FAILURE);                                                  \
+        }                                                                             \
     } while (0)
 
 struct ErrMetrics {
     double max_abs = 0.0;
     double max_rel = 0.0;
+    bool has_nonfinite = false;
 };
 
 inline ErrMetrics compute_err(const std::vector<float>& ref, const std::vector<float>& got,
@@ -34,6 +36,10 @@ inline ErrMetrics compute_err(const std::vector<float>& ref, const std::vector<f
     for (size_t i = 0; i < n; ++i) {
         double a = static_cast<double>(ref[i]);
         double b = static_cast<double>(got[i]);
+        if (!std::isfinite(a) || !std::isfinite(b)) {
+            m.has_nonfinite = true;
+            return m;
+        }
         double abs_e = std::fabs(a - b);
         double rel_e = abs_e / std::max(1e-6, std::fabs(a));
         if (abs_e > m.max_abs) m.max_abs = abs_e;
@@ -42,8 +48,57 @@ inline ErrMetrics compute_err(const std::vector<float>& ref, const std::vector<f
     return m;
 }
 
+inline void assert_finite_metrics(const ErrMetrics& m, const std::string& tag) {
+    if (m.has_nonfinite) {
+        std::fprintf(stderr, "[NUMERICAL ERROR] Non-finite (NaN/Inf) detected in %s\n", tag.c_str());
+        std::exit(4);
+    }
+}
+
+inline int parse_pos_int(const char* s, int min_v, int max_v, const char* flag) {
+    if (!s || !s[0]) {
+        std::fprintf(stderr, "[ARG ERROR] empty value for %s\n", flag);
+        std::exit(1);
+    }
+    errno = 0;
+    char* end = nullptr;
+    long v = std::strtol(s, &end, 10);
+    if (errno != 0 || end == s || *end != '\0' || v < min_v || v > max_v) {
+        std::fprintf(stderr, "[ARG ERROR] %s=%s out of range [%d, %d]\n", flag, s, min_v, max_v);
+        std::exit(1);
+    }
+    return static_cast<int>(v);
+}
+
+inline void require_warp32(const char* kernel_name) {
+    cudaDeviceProp prop{};
+    CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
+    if (prop.warpSize != 32) {
+        std::fprintf(stderr, "[UNSUPPORTED] %s requires warpSize==32 (got %d)\n",
+                     kernel_name, prop.warpSize);
+        std::exit(6);
+    }
+}
+
+inline std::string sanitize_csv_field(const std::string& raw) {
+    std::string out;
+    out.reserve(raw.size() + 2);
+    if (!raw.empty() && (raw[0] == '=' || raw[0] == '+' || raw[0] == '-' || raw[0] == '@')) {
+        out.push_back('\'');
+    }
+    for (char ch : raw) {
+        if (ch == ',' || ch == '"' || ch == '\n' || ch == '\r') out.push_back(';');
+        else out.push_back(ch);
+    }
+    return out;
+}
+
 template <typename Fn>
 inline float time_kernel_ms(Fn&& fn, int warmup, int repeats, cudaStream_t stream = 0) {
+    if (repeats <= 0) {
+        std::fprintf(stderr, "[ARG ERROR] repeats must be > 0\n");
+        std::exit(1);
+    }
     for (int i = 0; i < warmup; ++i) fn();
     CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaStreamSynchronize(stream));
@@ -53,9 +108,9 @@ inline float time_kernel_ms(Fn&& fn, int warmup, int repeats, cudaStream_t strea
     CUDA_CHECK(cudaEventCreate(&stop));
     CUDA_CHECK(cudaEventRecord(start, stream));
     for (int i = 0; i < repeats; ++i) fn();
+    CUDA_CHECK(cudaGetLastError());
     CUDA_CHECK(cudaEventRecord(stop, stream));
     CUDA_CHECK(cudaEventSynchronize(stop));
-    CUDA_CHECK(cudaGetLastError());
 
     float total_ms = 0.0f;
     CUDA_CHECK(cudaEventElapsedTime(&total_ms, start, stop));
@@ -74,9 +129,7 @@ inline std::string current_date_iso() {
 inline std::string query_gpu_name() {
     cudaDeviceProp prop{};
     if (cudaGetDeviceProperties(&prop, 0) == cudaSuccess) {
-        std::string s(prop.name);
-        std::replace(s.begin(), s.end(), ',', ';');
-        return s;
+        return sanitize_csv_field(prop.name);
     }
     return "unknown";
 }
@@ -115,7 +168,8 @@ inline void log_benchmark_row(const std::string& summary_csv, const std::string&
     const std::string gpu = query_gpu_name();
     const std::string cuda_ver = query_cuda_version();
     const char* env_drv = std::getenv("GPU_DRIVER_VERSION");
-    const std::string driver = (env_drv && env_drv[0]) ? env_drv : "see_env_json";
+    const std::string driver = sanitize_csv_field((env_drv && env_drv[0]) ? env_drv : "see_env_json");
+    const std::string safe_notes = sanitize_csv_field(notes);
 
     if (!summary_csv.empty()) {
         const std::string hdr =
@@ -124,7 +178,7 @@ inline void log_benchmark_row(const std::string& summary_csv, const std::string&
         std::snprintf(buf, sizeof(buf), "%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,cudaEvent,%s",
                       date.c_str(), day.c_str(), kernel.c_str(), gpu.c_str(), cuda_ver.c_str(),
                       driver.c_str(), dtype.c_str(), shape.c_str(), baseline_str.c_str(),
-                      current_str.c_str(), notes.c_str());
+                      current_str.c_str(), safe_notes.c_str());
         append_csv_row(summary_csv, hdr, buf);
     }
     if (!ext_csv.empty()) {
@@ -133,7 +187,7 @@ inline void log_benchmark_row(const std::string& summary_csv, const std::string&
         char buf[1024];
         std::snprintf(buf, sizeof(buf), "%s,%s,%s,%s,%s,%s,%.6f,%.2f,%.4f,%.3e,%.3e,%.3f,%s",
                       date.c_str(), gpu.c_str(), cuda_ver.c_str(), kernel.c_str(), dtype.c_str(),
-                      shape.c_str(), ms, gbps, tflops, max_abs, max_rel, speedup, notes.c_str());
+                      shape.c_str(), ms, gbps, tflops, max_abs, max_rel, speedup, safe_notes.c_str());
         append_csv_row(ext_csv, hdr, buf);
     }
 }

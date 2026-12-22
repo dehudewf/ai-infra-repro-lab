@@ -26,32 +26,41 @@ SoftplusTilingData ComputeSoftplusTiling(uint32_t total_elems, uint32_t dtype_by
                                          uint32_t core_num, uint32_t ub_size_bytes,
                                          uint32_t buffer_num) {
     SoftplusTilingData t{};
+    if (total_elems == 0 || (dtype_bytes != 2 && dtype_bytes != 4) || core_num == 0) {
+        return t;
+    }
     const uint32_t align_bytes = 32;
-    const uint32_t align_elems = align_bytes / dtype_bytes;  // 16 for FP16, 8 for FP32
+    const uint32_t align_elems = align_bytes / dtype_bytes;
     buffer_num = (buffer_num == 2) ? 2 : 1;
+
+    const uint64_t usable_ub = (static_cast<uint64_t>(ub_size_bytes) * 4u) / 5u;
+    const uint64_t slot_count = (2u * buffer_num) + 1u;
+    if (usable_ub < slot_count * align_bytes) {
+        return t;
+    }
 
     t.totalLength = total_elems;
     t.dtypeBytes = dtype_bytes;
     t.bufferNum = buffer_num;
+    t.ubBudgetBytes = static_cast<uint32_t>(usable_ub);
 
-    // Reserve margin inside UB (e.g., 20% headroom for temp/calc buffers and runtime overhead).
-    // Queues needed: inQueueX (bufferNum) + outQueueY (bufferNum) + 1 tmpQueue for exp/add.
-    const uint32_t usable_ub = (ub_size_bytes * 4) / 5;
-    t.ubBudgetBytes = usable_ub;
-    const uint32_t slot_count = (2 * buffer_num) + 1;
-    const uint32_t raw_tile_elems = usable_ub / (slot_count * dtype_bytes);
-    uint32_t tile_elems = std::max(align_elems, AlignDown(raw_tile_elems, align_elems));
+    const uint64_t raw_tile_elems = usable_ub / (slot_count * dtype_bytes);
+    const uint32_t tile_elems = std::max(
+        align_elems, AlignDown(static_cast<uint32_t>(raw_tile_elems), align_elems));
 
-    // Split across AI Cores keeping former cores 32B-aligned; avoid spawning idle cores on tiny shapes.
-    const uint32_t total_aligned_blocks = AlignUp(total_elems, align_elems) / align_elems;
-    const uint32_t active_cores = std::max(1u, std::min(core_num, total_aligned_blocks));
-    const uint32_t blocks_per_core = (total_aligned_blocks + active_cores - 1) / active_cores;
-    const uint32_t block_elems = blocks_per_core * align_elems;
+    const uint64_t total_aligned_blocks =
+        (static_cast<uint64_t>(total_elems) + align_elems - 1u) / align_elems;
+    const uint64_t active_cores = std::max<uint64_t>(1u, std::min<uint64_t>(core_num, total_aligned_blocks));
+    const uint64_t blocks_per_core = (total_aligned_blocks + active_cores - 1u) / active_cores;
+    const uint32_t block_elems = static_cast<uint32_t>(blocks_per_core * align_elems);
 
-    t.usedCoreNum = (total_elems + block_elems - 1) / block_elems;
+    t.usedCoreNum = static_cast<uint32_t>((static_cast<uint64_t>(total_elems) + block_elems - 1u) / block_elems);
     t.blockLength = block_elems;
-    const uint32_t assigned_former = (t.usedCoreNum > 1) ? (t.usedCoreNum - 1) * block_elems : 0;
-    t.lastCoreLength = (total_elems > assigned_former) ? (total_elems - assigned_former) : 0;
+    const uint64_t assigned_former =
+        (t.usedCoreNum > 1) ? static_cast<uint64_t>(t.usedCoreNum - 1) * block_elems : 0u;
+    t.lastCoreLength = (total_elems > assigned_former)
+                           ? static_cast<uint32_t>(total_elems - assigned_former)
+                           : 0u;
     t.tileLength = std::min(tile_elems, AlignUp(block_elems, align_elems));
     return t;
 }
@@ -71,6 +80,9 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context) {
 
     SoftplusTilingData data = ComputeSoftplusTiling(total_len, dtype_bytes, core_num,
                                                     static_cast<uint32_t>(ub_size), 2u);
+    if (data.usedCoreNum == 0 || data.tileLength == 0) {
+        return ge::GRAPH_FAILED;
+    }
     context->SetBlockDim(data.usedCoreNum);
     auto* raw = context->GetRawTilingData();
     *reinterpret_cast<SoftplusTilingData*>(raw->GetData()) = data;

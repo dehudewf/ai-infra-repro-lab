@@ -31,12 +31,15 @@ def compute_softplus_tiling(
     ub_size_bytes: int = 192 * 1024,
     buffer_num: int = 2,
 ) -> SoftplusTilingData:
+    if total_elems == 0 or dtype_bytes not in (2, 4) or core_num == 0:
+        return SoftplusTilingData(0, dtype_bytes, 0, 0, 0, 0, buffer_num, 0)
     align_bytes = 32
     align_elems = align_bytes // dtype_bytes
     buffer_num = 2 if buffer_num == 2 else 1
-
     usable_ub = (ub_size_bytes * 4) // 5
     slot_count = (2 * buffer_num) + 1
+    if usable_ub < slot_count * align_bytes:
+        return SoftplusTilingData(0, dtype_bytes, 0, 0, 0, 0, buffer_num, 0)
     raw_tile_elems = usable_ub // (slot_count * dtype_bytes)
     tile_elems = max(align_elems, (raw_tile_elems // align_elems) * align_elems)
 
@@ -96,7 +99,15 @@ def run_tests() -> None:
     assert torch.isfinite(got_f16).all() and err_f16 < 2e-2, f"FP16 error too high: {err_f16}"
 
     # Print 1M-element theoretical Ascend 310B LPDDR4X transfer times (sanity reference only)
-    print(f"[PASS] AscendC tiling invariants: {len(shapes) * 4} cases OK")
+    for bad in (
+        compute_softplus_tiling(0, 2, 8, 192 * 1024, 2),
+        compute_softplus_tiling(64, 3, 8, 192 * 1024, 2),
+        compute_softplus_tiling(64, 2, 0, 192 * 1024, 2),
+        compute_softplus_tiling(64, 2, 8, 64, 2),
+    ):
+        assert bad.used_core_num == 0 and bad.tile_length == 0, f"Expected fail-closed tiling: {bad}"
+
+    print(f"[PASS] AscendC tiling invariants: {len(shapes) * 4} valid + 4 boundary rejections OK")
     print(f"[PASS] Softplus numerical stability: FP32 max_abs={err_f32:.2e}, FP16 max_abs={err_f16:.2e}")
     print("[INFO] NPU hardware execution: Pending Hardware (requires Atlas 200I DK A2 / Ascend 310B)")
 

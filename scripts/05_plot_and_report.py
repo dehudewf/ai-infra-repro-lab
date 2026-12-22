@@ -9,12 +9,23 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import math
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "kernels" / "common"))
 from roofline import detect_spec  # noqa: E402
+
+
+def safe_float(val: object, default: float = 0.0) -> tuple[float, bool]:
+    if val is None or val == "":
+        return default, True
+    try:
+        x = float(str(val))
+    except ValueError:
+        return default, False
+    return (x, True) if math.isfinite(x) else (default, False)
 
 
 def load_csv_rows(path: Path) -> list[dict[str, str]]:
@@ -28,12 +39,15 @@ def sanity_check(rows: list[dict[str, str]]) -> list[str]:
     warnings = []
     for r in rows:
         gpu = r.get("gpu", "")
+        gbps, ok_b = safe_float(r.get("gbps"))
+        tflops, ok_t = safe_float(r.get("tflops"))
+        if not ok_b or not ok_t:
+            warnings.append(f"[SANITY WARN] Non-finite/invalid metric in {r.get('kernel')} {r.get('input_shape')}")
+            continue
         try:
             spec = detect_spec(gpu)
         except ValueError:
             continue
-        gbps = float(r.get("gbps") or 0.0)
-        tflops = float(r.get("tflops") or 0.0)
         if gbps > spec.hbm_gbps * 1.05:
             warnings.append(f"[SANITY WARN] {r['kernel']} {r['input_shape']} {gbps:.1f} GB/s > peak {spec.hbm_gbps:.1f} GB/s (check L2 hit!)")
         if tflops > spec.fp16_tflops * 1.05:
@@ -59,41 +73,43 @@ def try_plot(ext_rows: list[dict[str, str]], serving_dir: Path, figs_dir: Path) 
     if hgemm:
         shapes = sorted(set(r["input_shape"] for r in hgemm))
         pick = "4096x4096x4096" if "4096x4096x4096" in shapes else shapes[-1]
-        sub = [r for r in hgemm if r["input_shape"] == pick]
-        labels = [r["kernel"].replace("hgemm_", "") for r in sub]
-        vals = [float(r["tflops"]) for r in sub]
-        fig, ax = plt.subplots(figsize=(8, 4.2))
-        bars = ax.bar(labels, vals, color=["#64748b", "#3b82f6", "#0ea5e9", "#14b8a6", "#f59e0b", "#10b981"][:len(labels)])
-        ax.set_ylabel("TFLOPS (FP16, FP32 acc)")
-        ax.set_title(f"HGEMM Optimization Ladder ({pick} | {sub[0]['gpu']})")
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.1f}", ha="center", va="bottom", fontsize=8)
-        plt.xticks(rotation=20, ha="right")
-        fig.tight_layout()
-        p = figs_dir / "hgemm_ladder.png"
-        fig.savefig(p, dpi=150)
-        plt.close(fig)
-        created.append(p.name)
+        sub = [r for r in hgemm if r["input_shape"] == pick and safe_float(r.get("tflops"))[1]]
+        if sub:
+            labels = [r["kernel"].replace("hgemm_", "") for r in sub]
+            vals = [safe_float(r["tflops"])[0] for r in sub]
+            fig, ax = plt.subplots(figsize=(8, 4.2))
+            bars = ax.bar(labels, vals, color=["#64748b", "#3b82f6", "#0ea5e9", "#14b8a6", "#f59e0b", "#10b981"][:len(labels)])
+            ax.set_ylabel("TFLOPS (FP16, FP32 acc)")
+            ax.set_title(f"HGEMM Optimization Ladder ({pick} | {sub[0]['gpu']})")
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.1f}", ha="center", va="bottom", fontsize=8)
+            plt.xticks(rotation=20, ha="right")
+            fig.tight_layout()
+            p = figs_dir / "hgemm_ladder.png"
+            fig.savefig(p, dpi=150)
+            plt.close(fig)
+            created.append(p.name)
 
     # 2. RMSNorm effective bandwidth comparison
     rms = [r for r in ext_rows if r.get("kernel", "").startswith("rmsnorm_") and r.get("dtype") == "fp16"]
     if rms:
         shapes = sorted(set(r["input_shape"] for r in rms))
         pick = "2048x4096" if "2048x4096" in shapes else shapes[-1]
-        sub = [r for r in rms if r["input_shape"] == pick]
-        labels = [r["kernel"].replace("rmsnorm_", "") for r in sub]
-        vals = [float(r["gbps"]) for r in sub]
-        fig, ax = plt.subplots(figsize=(7, 4))
-        bars = ax.bar(labels, vals, color="#3b82f6")
-        ax.set_ylabel("Effective HBM Bandwidth (GB/s)")
-        ax.set_title(f"RMSNorm FP16 Effective Bandwidth ({pick} | {sub[0]['gpu']})")
-        for b, v in zip(bars, vals):
-            ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.0f}", ha="center", va="bottom", fontsize=8)
-        fig.tight_layout()
-        p = figs_dir / "rmsnorm_bw.png"
-        fig.savefig(p, dpi=150)
-        plt.close(fig)
-        created.append(p.name)
+        sub = [r for r in rms if r["input_shape"] == pick and safe_float(r.get("gbps"))[1]]
+        if sub:
+            labels = [r["kernel"].replace("rmsnorm_", "") for r in sub]
+            vals = [safe_float(r["gbps"])[0] for r in sub]
+            fig, ax = plt.subplots(figsize=(7, 4))
+            bars = ax.bar(labels, vals, color="#3b82f6")
+            ax.set_ylabel("Effective HBM Bandwidth (GB/s)")
+            ax.set_title(f"RMSNorm FP16 Effective Bandwidth ({pick} | {sub[0]['gpu']})")
+            for b, v in zip(bars, vals):
+                ax.text(b.get_x() + b.get_width() / 2, v, f"{v:.0f}", ha="center", va="bottom", fontsize=8)
+            fig.tight_layout()
+            p = figs_dir / "rmsnorm_bw.png"
+            fig.savefig(p, dpi=150)
+            plt.close(fig)
+            created.append(p.name)
 
     # 2b. Measured Roofline plot (HGEMM + RMSNorm vs hardware ceiling)
     if ext_rows:
@@ -111,16 +127,18 @@ def try_plot(ext_rows: list[dict[str, str]], serving_dir: Path, figs_dir: Path) 
             for r in ext_rows:
                 k = r.get("kernel", "")
                 if k.startswith("hgemm_") and r.get("input_shape") == "4096x4096x4096":
-                    # AI for 4096^3 FP16 = 2*N^3 / (3*N^2*2) = N/3
-                    pts_ai.append(4096.0 / 3.0)
-                    pts_tf.append(float(r["tflops"]))
-                    pts_lbl.append(k.replace("hgemm_", ""))
+                    val, ok = safe_float(r.get("tflops"))
+                    if ok and val > 0:
+                        pts_ai.append(4096.0 / 3.0)
+                        pts_tf.append(val)
+                        pts_lbl.append(k.replace("hgemm_", ""))
                 elif k.startswith("rmsnorm_") and r.get("dtype") == "fp16" and r.get("input_shape") == "2048x4096":
-                    # ~5 FLOPs / 4B ~= 1.25 FLOP/B; effective TFLOPS = gbps * AI / 1000
-                    ai = 1.25
-                    pts_ai.append(ai)
-                    pts_tf.append(float(r["gbps"]) * ai / 1000.0)
-                    pts_lbl.append(k.replace("rmsnorm_", "rms_"))
+                    val, ok = safe_float(r.get("gbps"))
+                    if ok and val > 0:
+                        ai = 1.25
+                        pts_ai.append(ai)
+                        pts_tf.append(val * ai / 1000.0)
+                        pts_lbl.append(k.replace("rmsnorm_", "rms_"))
             if pts_ai:
                 ax.scatter(pts_ai, pts_tf, color="#f59e0b", zorder=5, s=45)
                 for a, y, lbl in zip(pts_ai, pts_tf, pts_lbl):
@@ -232,10 +250,17 @@ def main() -> None:
         lines.append("| GPU | Kernel | Dtype | Shape | Latency (ms) | BW (GB/s) | TFLOPS | Max Abs Err | Speedup |")
         lines.append("| :--- | :--- | :--- | :--- | ---: | ---: | ---: | ---: | ---: |")
         for r in ext_rows:
+            ms, ok_ms = safe_float(r.get("ms"))
+            gbps, ok_b = safe_float(r.get("gbps"))
+            tf, ok_t = safe_float(r.get("tflops"))
+            err, ok_e = safe_float(r.get("max_abs_err"))
+            sp, ok_s = safe_float(r.get("speedup"))
+            if not (ok_ms and ok_b and ok_t and ok_e and ok_s):
+                lines.append(f"| {r.get('gpu','?')} | `{r.get('kernel','?')}` | {r.get('dtype','?')} | `{r.get('input_shape','?')}` | INVALID | INVALID | INVALID | INVALID | INVALID |")
+                continue
             lines.append(
                 f"| {r['gpu']} | `{r['kernel']}` | {r['dtype']} | `{r['input_shape']}` | "
-                f"{float(r['ms']):.4f} | {float(r['gbps']):.1f} | {float(r['tflops']):.2f} | "
-                f"{float(r['max_abs_err']):.2e} | {float(r['speedup']):.2f}× |"
+                f"{ms:.4f} | {gbps:.1f} | {tf:.2f} | {err:.2e} | {sp:.2f}× |"
             )
     else:
         lines.append("*Pending Hardware — run `scripts/01_run_cuda_bench.sh` on A100 / GPU.*")
@@ -246,7 +271,12 @@ def main() -> None:
         lines.append("| GPU | Variant | Shape | ms/step | Speedup | Notes |")
         lines.append("| :--- | :--- | :--- | ---: | ---: | :--- |")
         for r in ab_rows:
-            lines.append(f"| {r['gpu']} | `{r['kernel']}` | `{r['input_shape']}` | {float(r['ms']):.4f} | {float(r['speedup']):.2f}× | {r['notes']} |")
+            ms, ok_m = safe_float(r.get("ms"))
+            sp, ok_s = safe_float(r.get("speedup"))
+            lines.append(
+                f"| {r['gpu']} | `{r['kernel']}` | `{r['input_shape']}` | "
+                f"{f'{ms:.4f}' if ok_m else 'INVALID'} | {f'{sp:.2f}×' if ok_s else 'INVALID'} | {r['notes']} |"
+            )
     else:
         lines.append("*Pending Hardware — populated by `build/llama_engine --backend verify`.*")
 

@@ -45,12 +45,14 @@ public:
     void reset();
     const char* backend_name() const noexcept { return backend_->name(); }
     const KVCachePool& kv_cache() const noexcept { return kv_; }
+    const Status& init_status() const noexcept { return init_status_; }
 
 private:
     TransformerConfig cfg_;
     ModelWeights weights_;
     std::unique_ptr<IBackend> backend_;
     KVCachePool kv_;
+    Status init_status_ = Status::Ok();
     std::unordered_map<int, std::string> decode_cache_;
 
     // Reusable scratch buffers (zero per-step heap allocation).

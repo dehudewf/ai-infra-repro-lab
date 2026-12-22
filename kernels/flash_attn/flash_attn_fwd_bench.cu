@@ -171,14 +171,15 @@ int main(int argc, char** argv) {
     int bh = 32, seq_len = 512, warmup = 5, repeats = 20;
     std::string summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
-        if (!std::strcmp(argv[i], "--bh") && i + 1 < argc) bh = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--seq") && i + 1 < argc) seq_len = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = std::atoi(argv[++i]);
+        if (!std::strcmp(argv[i], "--bh") && i + 1 < argc) bh = parse_pos_int(argv[++i], 1, 4096, "--bh");
+        else if (!std::strcmp(argv[i], "--seq") && i + 1 < argc) seq_len = parse_pos_int(argv[++i], 1, 32768, "--seq");
+        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
+        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
 
+    require_warp32("flash_attn_fwd");
     const size_t total = static_cast<size_t>(bh) * seq_len * HEAD_DIM;
     const float scale = 1.0f / std::sqrt(static_cast<float>(HEAD_DIM));
     std::mt19937 rng(2026);
@@ -224,13 +225,15 @@ int main(int argc, char** argv) {
         attn_v1_tiled_online_f16<<<g, b>>>(dQ, dK, dV, dO, seq_len, scale);
     };
 
-    launch_v0(); CUDA_CHECK(cudaDeviceSynchronize());
+    launch_v0(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e0 = check();
+    assert_finite_metrics(e0, "fa2_v0_naive_2pass");
     float ms0 = time_kernel_ms(launch_v0, warmup, repeats);
     double tflops0 = (flops / 1e12) / (ms0 / 1e3);
 
-    launch_v1(); CUDA_CHECK(cudaDeviceSynchronize());
+    launch_v1(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e1 = check();
+    assert_finite_metrics(e1, "fa2_v1_tiled_online");
     float ms1 = time_kernel_ms(launch_v1, warmup, repeats);
     double tflops1 = (flops / 1e12) / (ms1 / 1e3);
     double sp = ms0 / ms1;

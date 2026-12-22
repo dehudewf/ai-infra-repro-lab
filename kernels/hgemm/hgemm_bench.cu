@@ -37,9 +37,10 @@ __global__ void hgemm_v0_naive(const __half* __restrict__ A, const __half* __res
     if (row >= M || col >= N) return;
     float acc = 0.0f;
     for (int k = 0; k < K; ++k) {
-        acc += __half2float(A[row * K + k]) * __half2float(B[k * N + col]);
+        acc += __half2float(A[static_cast<size_t>(row) * K + k]) *
+               __half2float(B[static_cast<size_t>(k) * N + col]);
     }
-    C[row * N + col] = __float2half_rn(acc);
+    C[static_cast<size_t>(row) * N + col] = __float2half_rn(acc);
 }
 
 // V1: 32x32 SMEM tile with +1 inner padding
@@ -175,6 +176,7 @@ __global__ void hgemm_v3_double_buf_vec(const __half* __restrict__ A, const __ha
 // V4: Warp-tiled Tensor Core WMMA (16x16x16 FP16->FP32 acc), 4 warps/block, double buffered
 __global__ void hgemm_v4_wmma_tc(const __half* __restrict__ A, const __half* __restrict__ B,
                                  __half* __restrict__ C, int M, int N, int K) {
+#if !defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 700
     constexpr int BM = 64, BN = 64, BK = 16;
     constexpr int LDA_S = BK + 8;  // 24 (multiple of 8 halves for WMMA)
     constexpr int LDB_S = BN + 8;  // 72 (multiple of 8 halves for WMMA)
@@ -262,6 +264,7 @@ __global__ void hgemm_v4_wmma_tc(const __half* __restrict__ A, const __half* __r
             __syncwarp();
         }
     }
+#endif
 }
 
 void cpu_ref_small(const std::vector<__half>& A, const std::vector<__half>& B,
@@ -283,11 +286,11 @@ int main(int argc, char** argv) {
     int M = 4096, N = 4096, K = 4096, warmup = 10, repeats = 50;
     std::string summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
-        if (!std::strcmp(argv[i], "--m") && i + 1 < argc) M = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--n") && i + 1 < argc) N = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--k") && i + 1 < argc) K = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = std::atoi(argv[++i]);
+        if (!std::strcmp(argv[i], "--m") && i + 1 < argc) M = parse_pos_int(argv[++i], 1, 65536, "--m");
+        else if (!std::strcmp(argv[i], "--n") && i + 1 < argc) N = parse_pos_int(argv[++i], 1, 65536, "--n");
+        else if (!std::strcmp(argv[i], "--k") && i + 1 < argc) K = parse_pos_int(argv[++i], 1, 65536, "--k");
+        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
+        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
@@ -349,11 +352,13 @@ int main(int argc, char** argv) {
         int wup = std::min(warmup, std::max(2, rep / 4));
         CUDA_CHECK(cudaMemset(dC, 0, szC * sizeof(__half)));
         launch();
+        CUDA_CHECK(cudaGetLastError());
         CUDA_CHECK(cudaDeviceSynchronize());
         CUDA_CHECK(cudaMemcpy(hC.data(), dC, szC * sizeof(__half), cudaMemcpyDeviceToHost));
         std::vector<float> got_f32(szC);
         for (size_t i = 0; i < szC; ++i) got_f32[i] = __half2float(hC[i]);
         ErrMetrics err = compute_err(ref_f32, got_f32);
+        assert_finite_metrics(err, "hgemm_" + name);
         const float ms = time_kernel_ms(launch, wup, rep);
         const double tflops = (flops / 1e12) / (ms / 1e3);
         const double pct_cublas = 100.0 * tflops / cublas_tflops;
@@ -386,8 +391,14 @@ int main(int argc, char** argv) {
                 work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
         run_one("v3_double_buf_vec", [&] { hgemm_v3_double_buf_vec<<<g2, b2>>>(dA, dB, dC, M, N, K); },
                 work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
-        dim3 b4(128), g4(N / 64, M / 64);
-        run_one("v4_wmma_tc", [&] { hgemm_v4_wmma_tc<<<g4, b4>>>(dA, dB, dC, M, N, K); });
+        cudaDeviceProp prop{};
+        CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
+        if (prop.major >= 7) {
+            dim3 b4(128), g4(N / 64, M / 64);
+            run_one("v4_wmma_tc", [&] { hgemm_v4_wmma_tc<<<g4, b4>>>(dA, dB, dC, M, N, K); });
+        } else {
+            std::printf("[HGEMM fp16] v4_wmma_tc skipped (requires SM >= 7.0)\n");
+        }
     } else {
         std::printf("[HGEMM fp16] v2/v3/v4 skipped (requires M%%64==0, N%%64==0, K%%16==0)\n");
     }

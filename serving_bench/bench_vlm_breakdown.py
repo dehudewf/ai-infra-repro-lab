@@ -32,6 +32,7 @@ def main() -> None:
     ap.add_argument("--config", default="configs/serving_qwen3_vl_8b.json")
     ap.add_argument("--model", default=None)
     ap.add_argument("--load-format", default="dummy", choices=["dummy", "auto"])
+    ap.add_argument("--trust-remote-code", action="store_true")
     ap.add_argument("--gpu-name", default=os.environ.get("GPU_NAME", "unknown"))
     ap.add_argument("--out", default="benchmarks/serving/qwen3_vl_8b_breakdown.json")
     args = ap.parse_args()
@@ -52,7 +53,7 @@ def main() -> None:
         max_model_len=cfg["max_model_len"],
         gpu_memory_utilization=cfg["gpu_memory_utilization"],
         limit_mm_per_prompt={"image": 4},
-        trust_remote_code=True,
+        trust_remote_code=args.trust_remote_code,
     )
     sp = SamplingParams(temperature=0.0, max_tokens=cfg["output_len"], ignore_eos=True)
     sp_prefill_only = SamplingParams(temperature=0.0, max_tokens=1, ignore_eos=True)
@@ -63,8 +64,10 @@ def main() -> None:
     records = []
     for case in cfg["cases"]:
         name = case["name"]
-        num_imgs = case["num_images"]
-        w, h = case["image_size"]
+        num_imgs = int(case["num_images"])
+        w, h = int(case["image_size"][0]), int(case["image_size"][1])
+        if not (0 <= num_imgs <= 8) or (num_imgs > 0 and not (1 <= w <= 4096 and 1 <= h <= 4096)):
+            raise ValueError(f"invalid VLM case bounds: {case}")
         placeholders = "".join("<|vision_start|><|image_pad|><|vision_end|>" for _ in range(num_imgs))
         prompt = f"{placeholders}Summarize the visual layout and key details concisely."
         mm_imgs = [make_synthetic_image(w, h, i + 1) for i in range(num_imgs)]

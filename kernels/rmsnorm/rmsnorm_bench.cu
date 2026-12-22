@@ -287,6 +287,7 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
             }
         }
         ErrMetrics err = compute_err(ref_sub, got_sub);
+        assert_finite_metrics(err, "rmsnorm_" + name);
         const float ms = time_kernel_ms(launch, warmup, repeats);
         if (is_base) base_ms_out = ms;
         const double gbps = (bytes / 1e9) / (ms / 1e3);
@@ -308,6 +309,7 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
     const int naive_grid = (rows + 127) / 128;
     eval("v0_naive", [&] { rmsnorm_v0_naive<T><<<naive_grid, 128>>>(dx, dw, dy, rows, hidden); }, base_ms, true);
     eval("v1_smem", [&] { rmsnorm_v1_smem<T><<<rows, BLOCK_SIZE>>>(dx, dw, dy, hidden); }, base_ms, false);
+    require_warp32("rmsnorm_v2_v3");
     eval("v2_warp", [&] { rmsnorm_v2_warp<T><<<rows, BLOCK_SIZE>>>(dx, dw, dy, hidden); }, base_ms, false);
     eval("v3_vec_warp", [&] {
         if constexpr (std::is_same_v<T, float>)
@@ -327,10 +329,10 @@ int main(int argc, char** argv) {
     int rows = 512, hidden = 4096, warmup = 20, repeats = 100;
     std::string dtype = "both", summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
-        if (!std::strcmp(argv[i], "--rows") && i + 1 < argc) rows = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--hidden") && i + 1 < argc) hidden = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = std::atoi(argv[++i]);
+        if (!std::strcmp(argv[i], "--rows") && i + 1 < argc) rows = parse_pos_int(argv[++i], 1, 1048576, "--rows");
+        else if (!std::strcmp(argv[i], "--hidden") && i + 1 < argc) hidden = parse_pos_int(argv[++i], 1, 131072, "--hidden");
+        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
+        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
         else if (!std::strcmp(argv[i], "--dtype") && i + 1 < argc) dtype = argv[++i];
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];

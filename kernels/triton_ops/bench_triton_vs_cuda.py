@@ -55,7 +55,13 @@ def main() -> None:
         tl.store(Y + row * stride + cols, y.to(Y.dtype.element_ty), mask=mask)
 
     rows, hidden = args.rows, args.hidden
+    if not (1 <= rows <= 1048576 and 1 <= hidden <= 65536):
+        print(f"[ARG ERROR] rows={rows}, hidden={hidden} out of safe bounds", file=sys.stderr)
+        sys.exit(1)
     block_n = triton.next_power_of_2(hidden)
+    if block_n > 65536:
+        print(f"[ARG ERROR] BLOCK_N={block_n} exceeds 65536 cap", file=sys.stderr)
+        sys.exit(1)
     x = torch.randn((rows, hidden), device="cuda", dtype=torch.float16)
     w = torch.randn((hidden,), device="cuda", dtype=torch.float16)
     y = torch.empty_like(x)
@@ -63,11 +69,16 @@ def main() -> None:
     # Verify RMSNorm correctness against FP32 reference
     ref_rms = (x.float() * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + 1e-6) * w.float()).half()
     rmsnorm_fwd_kernel[(rows,)](x, w, y, x.stride(0), N=hidden, eps=1e-6, BLOCK_N=block_n)
+    if not torch.isfinite(y).all():
+        print("[NUMERICAL ERROR] Non-finite output in triton_rmsnorm", file=sys.stderr)
+        sys.exit(4)
     max_abs_rms = (y.float() - ref_rms.float()).abs().max().item()
 
-    # Verify Softmax correctness
     ref_sm = torch.softmax(x.float(), dim=-1).half()
     softmax_fwd_kernel[(rows,)](x, y, x.stride(0), N=hidden, BLOCK_N=block_n)
+    if not torch.isfinite(y).all():
+        print("[NUMERICAL ERROR] Non-finite output in triton_softmax", file=sys.stderr)
+        sys.exit(4)
     max_abs_sm = (y.float() - ref_sm.float()).abs().max().item()
 
     def bench_ms(fn) -> float:
@@ -83,7 +94,11 @@ def main() -> None:
     bytes_sm = (2 * rows * hidden) * 2
     gbps_triton_sm = (bytes_sm / 1e9) / (ms_triton_sm / 1e3)
 
-    gpu = torch.cuda.get_device_name(0).replace(",", ";")
+    def safe_cell(val: object) -> str:
+        s = str(val)
+        return ("'" + s) if s and s[0] in ("=", "+", "-", "@") else s
+
+    gpu = safe_cell(torch.cuda.get_device_name(0).replace(",", ";"))
     print(f"[Triton RMSNorm fp16] {rows}x{hidden}: eager={ms_eager_rms:.4f}ms triton={ms_triton_rms:.4f}ms ({gbps_triton_rms:.1f} GB/s, {ms_eager_rms/ms_triton_rms:.2f}x, max_abs={max_abs_rms:.2e})")
     print(f"[Triton Softmax fp16] {rows}x{hidden}: torch={ms_eager_sm:.4f}ms triton={ms_triton_sm:.4f}ms ({gbps_triton_sm:.1f} GB/s, {ms_eager_sm/ms_triton_sm:.2f}x, max_abs={max_abs_sm:.2e})")
 

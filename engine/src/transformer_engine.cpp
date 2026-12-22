@@ -58,14 +58,17 @@ LlamaEngine::LlamaEngine(TransformerConfig cfg, ModelWeights weights,
     up_.resize(inter);
     ffn_mid_.resize(inter);
     ffn_out_.resize(h);
-    kv_.init(cfg_.num_layers, cfg_.max_seq_len, kvd, cfg_.kv_block_size);
-    for (int i = 0; i < cfg_.vocab_size; ++i) decode_cache_[i] = "tok_" + std::to_string(i);
+    init_status_ = kv_.init(cfg_.num_layers, cfg_.max_seq_len, kvd, cfg_.kv_block_size);
+    if (init_status_.ok()) {
+        for (int i = 0; i < cfg_.vocab_size; ++i) decode_cache_[i] = "tok_" + std::to_string(i);
+    }
 }
 
 void LlamaEngine::reset() { kv_.reset_seq(); }
 
 Status LlamaEngine::forward_step(int token_id, int pos, std::vector<float>& logits_out,
                                  const AblationFlags& /*flags*/) {
+    ENGINE_TRY(init_status_);
     if (!cfg_.valid()) {
         return Status::Error(ErrorCode::INVALID_ARGUMENT, "Invalid TransformerConfig");
     }

@@ -118,3 +118,5 @@ python3 scripts/05_plot_and_report.py --benchmarks-dir benchmarks --out-dir resu
 python3 scripts/check_terms_contract.py --render-md
 ```
 生成的 `results/REPORT.md` 与 `results/figs/*.png` 可直接嵌入 `README.md` 与 `grape.mobi`（`ai-tech-blog`），并将 `ai-infra-repro-lab` 切换为 **Public + Pin**。
+
+> **Public 前隐私检查**：提交前检查 `benchmarks/env_*.json` 与 `benchmarks/serving/vllm_server.log` 不含云机公网/内网 IP、SSH 地址、Token 或任何公司内部信息。

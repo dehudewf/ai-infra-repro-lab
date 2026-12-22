@@ -42,16 +42,22 @@ public:
                                        : (this->coreLength - offset);
             const uint32_t alignedLen =
                 ((valid + this->alignElems - 1) / this->alignElems) * this->alignElems;
-            CopyIn(offset, alignedLen);
+            CopyIn(offset, valid, alignedLen);
             Compute(alignedLen);
             CopyOut(offset, valid);
         }
     }
 
 private:
-    __aicore__ inline void CopyIn(uint32_t offset, uint32_t alignedLen) {
+    __aicore__ inline void CopyIn(uint32_t offset, uint32_t validLen, uint32_t alignedLen) {
         LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
-        DataCopy(xLocal, xGm[offset], alignedLen);
+        if (validLen == alignedLen) {
+            DataCopy(xLocal, xGm[offset], alignedLen);
+        } else {
+            DataCopyExtParams copyParams{1, static_cast<uint32_t>(validLen * sizeof(T)), 0, 0, 0};
+            DataCopyPadExtParams<T> padParams{false, 0, 0, 0};
+            DataCopyPad(xLocal, xGm[offset], copyParams, padParams);
+        }
         inQueueX.EnQue(xLocal);
     }
 

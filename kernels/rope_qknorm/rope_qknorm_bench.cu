@@ -139,12 +139,12 @@ int main(int argc, char** argv) {
     int bs = 512, nq = 32, nkv = 8, hd = 128, warmup = 20, repeats = 100;
     std::string summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
-        if (!std::strcmp(argv[i], "--batch-seq") && i + 1 < argc) bs = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--nq") && i + 1 < argc) nq = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--nkv") && i + 1 < argc) nkv = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--head-dim") && i + 1 < argc) hd = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = std::atoi(argv[++i]);
-        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = std::atoi(argv[++i]);
+        if (!std::strcmp(argv[i], "--batch-seq") && i + 1 < argc) bs = parse_pos_int(argv[++i], 1, 131072, "--batch-seq");
+        else if (!std::strcmp(argv[i], "--nq") && i + 1 < argc) nq = parse_pos_int(argv[++i], 1, 256, "--nq");
+        else if (!std::strcmp(argv[i], "--nkv") && i + 1 < argc) nkv = parse_pos_int(argv[++i], 1, 256, "--nkv");
+        else if (!std::strcmp(argv[i], "--head-dim") && i + 1 < argc) hd = parse_pos_int(argv[++i], 2, 512, "--head-dim");
+        else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
+        else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
@@ -152,6 +152,7 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "Fast fused path expects head_dim=128 (got %d).\n", hd);
         return 1;
     }
+    require_warp32("qknorm_rope_fused");
 
     const size_t q_elems = static_cast<size_t>(bs) * nq * hd;
     const size_t k_elems = static_cast<size_t>(bs) * nkv * hd;
@@ -236,13 +237,15 @@ int main(int argc, char** argv) {
             dq, dk, dqw, dkw, dcos, dsin, dq_out, dk_out, nq, nkv);
     };
 
-    launch_unfused(); CUDA_CHECK(cudaDeviceSynchronize());
+    launch_unfused(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e0 = verify_q_k();
+    assert_finite_metrics(e0, "qknorm_rope_v0_unfused");
     float ms0 = time_kernel_ms(launch_unfused, warmup, repeats);
     double bw0 = (logical_bytes / 1e9) / (ms0 / 1e3);
 
-    launch_fused(); CUDA_CHECK(cudaDeviceSynchronize());
+    launch_fused(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e1 = verify_q_k();
+    assert_finite_metrics(e1, "qknorm_rope_v1_fused");
     float ms1 = time_kernel_ms(launch_fused, warmup, repeats);
     double bw1 = (logical_bytes / 1e9) / (ms1 / 1e3);
     double speedup = ms0 / ms1;
