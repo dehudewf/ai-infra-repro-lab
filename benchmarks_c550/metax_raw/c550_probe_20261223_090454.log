@@ -1,0 +1,135 @@
+=== Tool Probe ===
+FOUND: mx-smi -> /usr/bin/mx-smi
+FOUND: cucc -> /opt/maca/tools/cu-bridge/bin/cucc
+FOUND: nvcc -> /opt/maca/tools/cu-bridge/bin/nvcc
+MISSING: htcc
+FOUND: mxcc -> /opt/maca/mxgpu_llvm/bin/mxcc
+MISSING: hipcc
+MISSING: maca_info
+=== mx-smi ===
+mx-smi  version: 2.3.4
+
+=================== MetaX System Management Interface Log ===================
+Timestamp                                         : Wed Dec 23 17:04:54 2026
+
+Attached GPUs                                     : 1
++---------------------------------------------------------------------------------+
+| MX-SMI 2.3.4                       Kernel Mode Driver Version: 3.100.1          |
+| MACA Version: 3.9.0.31             BIOS Version: 1.38.5.0                       |
+|------------------+-----------------+---------------------+----------------------|
+| Board       Name | GPU   Persist-M | Bus-id              | GPU-Util      sGPU-M |
+| Pwr:Usage/Cap    | Temp       Perf | Memory-Usage        | GPU-State            |
+|==================+=================+=====================+======================|
+| 0     MetaX C550 | 0           Off | 0000:aa:00.0        | 0%          Disabled |
+| 93W / 450W       | 37C          P0 | 860/65536 MiB       | Available            |
++------------------+-----------------+---------------------+----------------------+
+
++---------------------------------------------------------------------------------+
+| Process:                                                                        |
+|  GPU                    PID         Process Name                 GPU Memory     |
+|                                                                  Usage(MiB)     |
+|=================================================================================|
+|  no process found                                                               |
++---------------------------------------------------------------------------------+
+
+End of Log
+MACA_PATH=/opt/maca CUCC_PATH=/opt/maca/tools/cu-bridge CUDA_PATH=/opt/maca/tools/cu-bridge
+=== CPU Reference Dual-Backend LLaMA2 Engine ===
+[ENGINE cpu] layers=2 hidden=128 q/kv=4/2 prompt=8 gen=8 prefill=2.18ms decode=0.24ms/tok kv_util=25.0%
+=== MetaX GPU Build (prefer cu-bridge cucc/nvcc over raw mxcc) ===
+[INFO] Selected compiler: cucc (/opt/maca/tools/cu-bridge/bin/cucc)
+mxcc version 1.0.0 (568b911cc9)
+Target: x86_64-unknown-linux-gnu
+Thread model: posix
+InstalledDir: /opt/maca-3.9.0/mxgpu_llvm/bin
+[WARN] hgemm_c550 build failed
+[RMSNorm fp16] v0_naive       shape=1x4096        0.8449 ms      0.0 GB/s   1.00x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v1_smem        shape=1x4096        0.0112 ms      2.2 GB/s  75.68x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v2_warp        shape=1x4096        0.0107 ms      2.3 GB/s  79.21x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v3_vec_warp    shape=1x4096        0.0061 ms      4.0 GB/s  138.56x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp32] v0_naive       shape=1x4096        0.2378 ms      0.2 GB/s   1.00x  max_abs=1.43e-06  max_rel=6.63e-07
+[RMSNorm fp32] v1_smem        shape=1x4096        0.0106 ms      4.6 GB/s  22.40x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v2_warp        shape=1x4096        0.0102 ms      4.8 GB/s  23.21x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v3_vec_warp    shape=1x4096        0.0064 ms      7.7 GB/s  37.29x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp16] v0_naive       shape=16x4096       1.1353 ms      0.2 GB/s   1.00x  max_abs=9.78e-04  max_rel=1.54e-02
+[RMSNorm fp16] v1_smem        shape=16x4096       0.0121 ms     22.4 GB/s  94.12x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v2_warp        shape=16x4096       0.0116 ms     23.4 GB/s  98.27x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v3_vec_warp    shape=16x4096       0.0067 ms     40.1 GB/s  168.44x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp32] v0_naive       shape=16x4096       0.3146 ms      1.7 GB/s   1.00x  max_abs=2.86e-06  max_rel=1.22e-06
+[RMSNorm fp32] v1_smem        shape=16x4096       0.0114 ms     47.4 GB/s  27.56x  max_abs=2.38e-07  max_rel=2.05e-07
+[RMSNorm fp32] v2_warp        shape=16x4096       0.0111 ms     48.7 GB/s  28.31x  max_abs=2.38e-07  max_rel=2.05e-07
+[RMSNorm fp32] v3_vec_warp    shape=16x4096       0.0071 ms     75.9 GB/s  44.17x  max_abs=2.38e-07  max_rel=1.90e-07
+[RMSNorm fp16] v0_naive       shape=512x3584      3.6414 ms      2.0 GB/s   1.00x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v1_smem        shape=512x3584      0.0219 ms    336.0 GB/s  166.52x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v2_warp        shape=512x3584      0.0217 ms    338.9 GB/s  167.96x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x3584      0.0142 ms    516.5 GB/s  255.97x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp32] v0_naive       shape=512x3584      0.8833 ms     16.6 GB/s   1.00x  max_abs=2.15e-06  max_rel=9.44e-07
+[RMSNorm fp32] v1_smem        shape=512x3584      0.0287 ms    512.4 GB/s  30.80x  max_abs=2.38e-07  max_rel=2.06e-07
+[RMSNorm fp32] v2_warp        shape=512x3584      0.0283 ms    518.9 GB/s  31.19x  max_abs=2.38e-07  max_rel=2.06e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x3584      0.0230 ms    638.3 GB/s  38.37x  max_abs=2.38e-07  max_rel=2.06e-07
+[RMSNorm fp16] v0_naive       shape=512x4096      4.1721 ms      2.0 GB/s   1.00x  max_abs=9.78e-04  max_rel=6.36e-03
+[RMSNorm fp16] v1_smem        shape=512x4096      0.0250 ms    335.3 GB/s  166.62x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v2_warp        shape=512x4096      0.0249 ms    337.6 GB/s  167.74x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x4096      0.0146 ms    573.7 GB/s  285.07x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp32] v0_naive       shape=512x4096      1.0081 ms     16.7 GB/s   1.00x  max_abs=2.86e-06  max_rel=1.21e-06
+[RMSNorm fp32] v1_smem        shape=512x4096      0.0313 ms    535.7 GB/s  32.16x  max_abs=2.38e-07  max_rel=2.19e-07
+[RMSNorm fp32] v2_warp        shape=512x4096      0.0307 ms    547.1 GB/s  32.84x  max_abs=2.38e-07  max_rel=2.19e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x4096      0.0251 ms    670.1 GB/s  40.23x  max_abs=2.38e-07  max_rel=1.97e-07
+[RMSNorm fp16] v0_naive       shape=2048x4096     4.2335 ms      7.9 GB/s   1.00x  max_abs=9.77e-04  max_rel=2.47e-03
+[RMSNorm fp16] v1_smem        shape=2048x4096     0.0684 ms    490.4 GB/s  61.86x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v2_warp        shape=2048x4096     0.0672 ms    499.5 GB/s  63.01x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v3_vec_warp    shape=2048x4096     0.0419 ms    801.7 GB/s  101.12x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp32] v0_naive       shape=2048x4096     1.0347 ms     64.9 GB/s   1.00x  max_abs=2.86e-06  max_rel=1.22e-06
+[RMSNorm fp32] v1_smem        shape=2048x4096     0.0878 ms    764.4 GB/s  11.78x  max_abs=4.77e-07  max_rel=2.33e-07
+[RMSNorm fp32] v2_warp        shape=2048x4096     0.0868 ms    773.2 GB/s  11.92x  max_abs=2.38e-07  max_rel=2.09e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x4096     0.0767 ms    874.8 GB/s  13.49x  max_abs=2.38e-07  max_rel=1.89e-07
+[RMSNorm fp16] v0_naive       shape=2048x8192     8.4866 ms      7.9 GB/s   1.00x  max_abs=9.80e-04  max_rel=1.77e-02
+[RMSNorm fp16] v1_smem        shape=2048x8192     0.1251 ms    536.4 GB/s  67.82x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v2_warp        shape=2048x8192     0.1241 ms    541.0 GB/s  68.40x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v3_vec_warp    shape=2048x8192     0.0771 ms    870.2 GB/s  110.02x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp32] v0_naive       shape=2048x8192     2.0863 ms     64.3 GB/s   1.00x  max_abs=3.10e-06  max_rel=1.35e-06
+[RMSNorm fp32] v1_smem        shape=2048x8192     0.1638 ms    819.6 GB/s  12.74x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v2_warp        shape=2048x8192     0.1630 ms    823.8 GB/s  12.80x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x8192     0.1457 ms    921.6 GB/s  14.32x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp16] v0_naive       shape=128x3075      1.7964 ms      0.9 GB/s   1.00x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v1_smem        shape=128x3075      0.0147 ms    107.8 GB/s  122.57x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v2_warp        shape=128x3075      0.0142 ms    111.3 GB/s  126.50x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v3_vec_warp    shape=128x3075      0.0145 ms    109.0 GB/s  123.91x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp32] v0_naive       shape=128x3075      0.4904 ms      6.4 GB/s   1.00x  max_abs=1.91e-06  max_rel=8.81e-07
+[RMSNorm fp32] v1_smem        shape=128x3075      0.0144 ms    218.9 GB/s  33.96x  max_abs=2.38e-07  max_rel=2.08e-07
+[RMSNorm fp32] v2_warp        shape=128x3075      0.0139 ms    226.8 GB/s  35.19x  max_abs=2.38e-07  max_rel=2.08e-07
+[RMSNorm fp32] v3_vec_warp    shape=128x3075      0.0140 ms    225.1 GB/s  34.92x  max_abs=2.38e-07  max_rel=2.08e-07
+[QK-Norm+RoPE fp16] v0_unfused  s1_q32_kv8_d128         0.0195 ms      1.1 GB/s (eff)  1.00x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v1_fused    s1_q32_kv8_d128         0.0044 ms      4.8 GB/s (eff)  4.45x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v0_unfused  s32_q32_kv8_d128        0.0179 ms     37.6 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s32_q32_kv8_d128        0.0045 ms    149.0 GB/s (eff)  3.96x  max_abs=9.71e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv8_d128       0.0650 ms    165.4 GB/s (eff)  1.00x  max_abs=1.69e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv8_d128       0.0319 ms    336.9 GB/s (eff)  2.04x  max_abs=9.75e-04
+[QK-Norm+RoPE fp16] v0_unfused  s2048_q32_kv8_d128      0.2254 ms    190.8 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s2048_q32_kv8_d128      0.1177 ms    365.3 GB/s (eff)  1.91x  max_abs=9.42e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv32_d128      0.0973 ms    175.1 GB/s (eff)  1.00x  max_abs=1.17e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv32_d128      0.0405 ms    420.6 GB/s (eff)  2.40x  max_abs=9.61e-04
+[ENGINE gpu_metax_maca] layers=2 hidden=128 q/kv=4/2 prefill=32.67ms decode=1.21ms/tok kv_util=25.0%
+[VERIFY CPU vs GPU] max_abs_logits=4.172e-07 tokens_match=YES
+[ABLATION ARGMAX+REUSE] vocab=32000 steps=256 naive=0.1034 ms/step opt=0.0780 ms/step speedup=1.33x (tok=12345)
+=== Python / PyTorch / vLLM-metax Check (with OpenMPI lib probe) ===
+[INFO] Adding OpenMPI lib dir: /opt/maca-3.9.0/ompi/lib
+-- Checking: python3
+  torch UNAVAILABLE: No module named 'torch'
+  vllm UNAVAILABLE: No module named 'vllm'
+  vllm_metax UNAVAILABLE: No module named 'vllm_metax'
+-- Checking: /opt/conda/bin/python3
+  torch 2.10.0+metax3.9.0.8
+INFO 12-23 17:05:27 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-23 17:05:27 [__init__.py:54] - metax -> vllm_metax:register
+INFO 12-23 17:05:27 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 17:05:27 [__init__.py:272] Platform plugin metax is activated
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_USE_FLASHINFER_SAMPLER default to False. Reason: controlled by VLLM_METAX_USE_FLASHINFER_SAMPLER; disabled by default
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_ENGINE_READY_TIMEOUT_S default to 7200. Reason: set timeout to 7200s for model loading
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_FLOAT32_MATMUL_PRECISION default to high. Reason: set float32 matmul precision to high for better performance on Maca platform
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_USE_DEEP_GEMM_E8M0 default to False. Reason: USE_DEEP_GEMM_E8M0 default to false on Maca platform
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_DEEP_GEMM_WARMUP default to skip. Reason: Skip deep gemm warmup on Maca platform to avoid potential issues with some models
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_DISABLE_SHARED_EXPERTS_STREAM default to True. Reason: Disabling MoE shared_experts cuda stream on Maca
+INFO 12-23 17:05:27 [envs.py:172] vllm-metax would try to sets VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS default to False. Reason: disable CUDA graph memory estimate in the KV cache budget on Maca platform
+  vllm 0.30.0
+  vllm_metax 0.30.0+gfa7ea7.d20261121

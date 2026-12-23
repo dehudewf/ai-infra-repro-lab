@@ -32,7 +32,7 @@
 | **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | ✅ **RTX 5090** (`Triton Softmax 1641.05 GB/s`, `91.6%` peak) |
 | **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | ✅ **RTX 5090** (`load_format=dummy`: `1692.2 tok/s`, `APC 4.59×`) |
 | **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | ✅ **RTX 5090** (`load_format=dummy`: `13→805` tokens) |
-| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ Argmax **RTX 5090** (`1.27×`) · C550 `Pending Hardware` |
+| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ **MetaX C550** (`CPU/GPU 4.17e-7`, `Argmax 1.33×`, `mcBLAS 271.38 TFLOPS`) |
 | **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | `Pending Hardware` (Ascend 310B / 910B2) |
 | **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
 
@@ -66,6 +66,26 @@
 <p align="center">
   <img src="results/figs/vllm_concurrency.png" width="49%" alt="vLLM Qwen2.5-7B Concurrency Sweep" />
   <img src="results/figs/vllm_apc_ttft.png" width="49%" alt="vLLM APC TTFT Reduction" />
+</p>
+
+---
+
+## Standalone MetaX C550 Results (`64 GB HBM2e`, `450W`, `MACA 3.9.0.31`, `xcore1002`, `warp=64`)
+
+> Kept **strictly separate** from RTX 5090 tables: [`results/c550/REPORT.md`](results/c550/REPORT.md) · [`benchmarks_c550/env_metax_c550.json`](benchmarks_c550/env_metax_c550.json)  
+> Roofline sanity warnings: **`0`**. `hgemm_v4_wmma_tc` and `flash_attn` (32-lane CUDA intrinsics) are intentionally skipped on `warpSize=64`. `vllm_metax 0.30.0` was detected cleanly in `/opt/conda/bin/python3` after locating `/opt/maca-3.9.0/ompi/lib`.
+
+| Benchmark (MetaX C550 Only) | Config / Shape | Measured Result | Engineering Note |
+| :--- | :--- | :--- | :--- |
+| **Dual-Backend LLaMA2 (`CPU vs GPU`)** | `2L, h=128, q/kv=4/2` FP32 | `max_abs_logits = 4.172e-07`, **`tokens_match = YES`** | Pure `__shared__` tree reduction (no `warp=32` assumption) |
+| **GPU Argmax + buffer reuse** | `vocab=32000, steps=256` | `0.1034 → 0.0780 ms/step` (**`1.33×`**) | Eliminates per-step `malloc` + full logits D2H |
+| **`RMSNorm` (`wave64`, `v0→v3`)** | `2048×8192` FP16 / FP32 | FP16: `8.4866 → 0.0771 ms` (**`870.2 GB/s`, `110.02×`**)<br>FP32: `2.0863 → 0.1457 ms` (**`921.6 GB/s`, `14.32×`**) | Native 64-lane shuffle + 128-bit `uint4/float4`; `128×3075` tail OK |
+| **`QK-Norm + RoPE` fused (`wave64`)** | `s1` / `s32` / `s512` / `s2048` / `kv32` FP16 | `s1`: **`4.45×`** · `s32`: **`3.96×`** · `s512`: **`2.04×`** · `s2048`: **`1.92×`** · `kv32`: **`2.40×`** (`420.6 GB/s`) | Register-resident `(t, t+64)` pair per lane |
+| **`HGEMM` vs `mcBLAS` (`cu-bridge`)** | `4096³` FP16→FP32 acc | `v1`: `2.45` → `v2`: `6.92` → `v3`: **`10.28 TFLOPS`** (`4.2× vs v1`) → **`v5 mcBLAS`: `271.38 TFLOPS`** | `96.9%` of C550 `280 TFLOPS` nominal dense peak; `256³` CPU ref `max_abs=1.94e-3` |
+
+<p align="center">
+  <img src="results/c550/figs/roofline_measured.png" width="49%" alt="MetaX C550 Measured Roofline" />
+  <img src="results/c550/figs/hgemm_ladder.png" width="49%" alt="MetaX C550 HGEMM Ladder" />
 </p>
 
 ---
