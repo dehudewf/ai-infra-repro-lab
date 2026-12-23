@@ -38,6 +38,7 @@ def main() -> None:
             "nsys": bool(shutil.which("nsys")),
             "mx_smi": bool(shutil.which("mx-smi")),
             "mxcc": bool(shutil.which("mxcc") or shutil.which("htcc")),
+            "cucc": bool(shutil.which("cucc")),
             "npu_smi": bool(shutil.which("npu-smi")),
             "cmake": bool(shutil.which("cmake")),
             "clangpp": bool(shutil.which("clang++")),
