@@ -57,24 +57,32 @@ LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
   if [[ -n "$GPU_CC" ]]; then
     echo "[INFO] Selected compiler: $GPU_CC ($(command -v "$GPU_CC"))"
     $GPU_CC --version 2>&1 | head -n 5 || true
-    $GPU_CC -O3 -std=c++17 kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_c550 || echo "[WARN] rmsnorm_c550 build failed"
-    $GPU_CC -O3 -std=c++17 kernels/rope_qknorm/rope_qknorm_bench.cu -o build/rope_qknorm_c550 || echo "[WARN] rope_qknorm_c550 build failed"
+    $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_c550 || echo "[WARN] rmsnorm_c550 build failed"
+    $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/rope_qknorm/rope_qknorm_bench.cu -o build/rope_qknorm_c550 || echo "[WARN] rope_qknorm_c550 build failed"
+    $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/hgemm/hgemm_bench.cu -lcublas -o build/hgemm_c550 || echo "[WARN] hgemm_c550 build failed"
     $GPU_CC -O3 -std=c++17 -DENGINE_USE_MACA -Iengine/include \
       engine/src/main.cpp engine/src/cpu_backend.cpp engine/src/transformer_engine.cpp engine/src/gpu_backend.cu \
       -o build/llama_engine_c550 || echo "[WARN] llama_engine_c550 build failed"
 
     if [[ -x build/rmsnorm_c550 ]]; then
-      for spec in "512 4096" "2048 4096" "2048 8192" "128 3075"; do
+      for spec in "1 4096" "16 4096" "512 3584" "512 4096" "2048 4096" "2048 8192" "128 3075"; do
         read -r r h <<< "$spec"
         ./build/rmsnorm_c550 --rows "$r" --hidden "$h" --warmup 20 --repeats 100 \
-          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv || echo "[WARN] rmsnorm_c550 exited $? (check warpSize)"
+          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv || echo "[WARN] rmsnorm_c550 exited $?"
       done
     fi
     if [[ -x build/rope_qknorm_c550 ]]; then
-      for spec in "1 32 8 128" "32 32 8 128" "512 32 8 128" "2048 32 8 128"; do
+      for spec in "1 32 8 128" "32 32 8 128" "512 32 8 128" "2048 32 8 128" "512 32 32 128"; do
         read -r bs nq nkv hd <<< "$spec"
         ./build/rope_qknorm_c550 --batch-seq "$bs" --nq "$nq" --nkv "$nkv" --head-dim "$hd" \
-          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv || echo "[WARN] rope_qknorm_c550 exited $? (check warpSize)"
+          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv || echo "[WARN] rope_qknorm_c550 exited $?"
+      done
+    fi
+    if [[ -x build/hgemm_c550 ]]; then
+      for spec in "256 256 256" "512 4096 4096" "1024 11008 4096" "2048 2048 2048" "4096 4096 4096"; do
+        read -r m n k <<< "$spec"
+        ./build/hgemm_c550 --m "$m" --n "$n" --k "$k" --warmup 10 --repeats 30 \
+          --summary-csv benchmarks/summary.csv --ext-csv benchmarks/summary_extended.csv || echo "[WARN] hgemm_c550 exited $?"
       done
     fi
     if [[ -x build/llama_engine_c550 ]]; then
@@ -87,7 +95,12 @@ LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
     echo "[INFO] No MACA/CUDA compiler found in PATH (Python/API-only container)."
   fi
 
-  echo "=== Python / PyTorch / vLLM-metax Check ==="
+  echo "=== Python / PyTorch / vLLM-metax Check (with OpenMPI lib probe) ==="
+  MPI_LIB="$(find /usr /opt -name 'libmpi.so.40' -printf '%h\n' 2>/dev/null | head -n1 || true)"
+  if [[ -n "$MPI_LIB" ]]; then
+    echo "[INFO] Adding OpenMPI lib dir: $MPI_LIB"
+    export LD_LIBRARY_PATH="${MPI_LIB}:${LD_LIBRARY_PATH:-}"
+  fi
   for py in python3 /opt/conda/bin/python3 /opt/conda/envs/*/bin/python /opt/venv/bin/python /usr/local/bin/python3; do
     if [[ -x "$py" ]] || command -v "$py" >/dev/null 2>&1; then
       echo "-- Checking: $py"

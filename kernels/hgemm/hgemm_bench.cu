@@ -10,7 +10,9 @@
 #include "../common/cuda_utils.cuh"
 
 #include <cublas_v2.h>
+#if !defined(ENGINE_WAVE64)
 #include <mma.h>
+#endif
 
 #include <cstring>
 #include <random>
@@ -176,7 +178,7 @@ __global__ void hgemm_v3_double_buf_vec(const __half* __restrict__ A, const __ha
 // V4: Warp-tiled Tensor Core WMMA (16x16x16 FP16->FP32 acc), 4 warps/block, double buffered
 __global__ void hgemm_v4_wmma_tc(const __half* __restrict__ A, const __half* __restrict__ B,
                                  __half* __restrict__ C, int M, int N, int K) {
-#if !defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 700
+#if !defined(ENGINE_WAVE64) && (!defined(__CUDA_ARCH__) || __CUDA_ARCH__ >= 700)
     constexpr int BM = 64, BN = 64, BK = 16;
     constexpr int LDA_S = BK + 8;  // 24 (multiple of 8 halves for WMMA)
     constexpr int LDB_S = BN + 8;  // 72 (multiple of 8 halves for WMMA)
@@ -393,11 +395,12 @@ int main(int argc, char** argv) {
                 work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
         cudaDeviceProp prop{};
         CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
-        if (prop.major >= 7) {
+        if (prop.major >= 7 && prop.warpSize == 32) {
             dim3 b4(128), g4(N / 64, M / 64);
             run_one("v4_wmma_tc", [&] { hgemm_v4_wmma_tc<<<g4, b4>>>(dA, dB, dC, M, N, K); });
         } else {
-            std::printf("[HGEMM fp16] v4_wmma_tc skipped (requires SM >= 7.0)\n");
+            std::printf("[HGEMM fp16] v4_wmma_tc skipped (requires SM >= 7.0 && warpSize == 32; got %d.%d warp=%d)\n",
+                        prop.major, prop.minor, prop.warpSize);
         }
     } else {
         std::printf("[HGEMM fp16] v2/v3/v4 skipped (requires M%%64==0, N%%64==0, K%%16==0)\n");

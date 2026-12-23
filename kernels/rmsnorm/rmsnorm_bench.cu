@@ -16,22 +16,34 @@ namespace {
 constexpr int BLOCK_SIZE = 256;
 constexpr float RMS_EPS = 1e-6f;
 
+#ifdef ENGINE_WAVE64
+constexpr int kWave = 64;
 __device__ __forceinline__ float warp_reduce_sum(float val) {
     #pragma unroll
-    for (int offset = 16; offset > 0; offset >>= 1) {
-        val += __shfl_down_sync(0xffffffff, val, offset);
+    for (int offset = 32; offset > 0; offset >>= 1) {
+        val += __shfl_down_sync(0xffffffffffffffffULL, val, offset);
     }
     return val;
 }
+#else
+constexpr int kWave = 32;
+__device__ __forceinline__ float warp_reduce_sum(float val) {
+    #pragma unroll
+    for (int offset = 16; offset > 0; offset >>= 1) {
+        val += __shfl_down_sync(0xffffffffu, val, offset);
+    }
+    return val;
+}
+#endif
 
 __device__ __forceinline__ float block_reduce_sum(float val) {
-    __shared__ float smem[32];
-    const int lane = threadIdx.x & 31;
-    const int wid = threadIdx.x >> 5;
+    __shared__ float smem[BLOCK_SIZE / kWave];
+    const int lane = threadIdx.x & (kWave - 1);
+    const int wid = threadIdx.x / kWave;
     val = warp_reduce_sum(val);
     if (lane == 0) smem[wid] = val;
     __syncthreads();
-    const int num_warps = blockDim.x >> 5;
+    const int num_warps = blockDim.x / kWave;
     val = (threadIdx.x < num_warps) ? smem[lane] : 0.0f;
     if (wid == 0) val = warp_reduce_sum(val);
     if (threadIdx.x == 0) smem[0] = val;
@@ -309,7 +321,13 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
     const int naive_grid = (rows + 127) / 128;
     eval("v0_naive", [&] { rmsnorm_v0_naive<T><<<naive_grid, 128>>>(dx, dw, dy, rows, hidden); }, base_ms, true);
     eval("v1_smem", [&] { rmsnorm_v1_smem<T><<<rows, BLOCK_SIZE>>>(dx, dw, dy, hidden); }, base_ms, false);
-    require_warp32("rmsnorm_v2_v3");
+    cudaDeviceProp prop{};
+    CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
+    if (prop.warpSize != kWave) {
+        std::fprintf(stderr, "[UNSUPPORTED] rmsnorm_v2_v3 built for wave=%d (got warpSize=%d)\n",
+                     kWave, prop.warpSize);
+        std::exit(6);
+    }
     eval("v2_warp", [&] { rmsnorm_v2_warp<T><<<rows, BLOCK_SIZE>>>(dx, dw, dy, hidden); }, base_ms, false);
     eval("v3_vec_warp", [&] {
         if constexpr (std::is_same_v<T, float>)

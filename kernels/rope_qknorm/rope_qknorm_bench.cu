@@ -12,11 +12,27 @@ namespace {
 
 constexpr float RMS_EPS = 1e-6f;
 
-__device__ __forceinline__ float warp_sum(float v) {
+#ifdef ENGINE_WAVE64
+constexpr int kWave = 64;
+__device__ __forceinline__ float wave_sum(float v) {
     #pragma unroll
-    for (int off = 16; off > 0; off >>= 1) v += __shfl_down_sync(0xffffffff, v, off);
+    for (int off = 32; off > 0; off >>= 1) v += __shfl_down_sync(0xffffffffffffffffULL, v, off);
     return v;
 }
+__device__ __forceinline__ float wave_bcast0(float v) {
+    return __shfl_sync(0xffffffffffffffffULL, v, 0);
+}
+#else
+constexpr int kWave = 32;
+__device__ __forceinline__ float wave_sum(float v) {
+    #pragma unroll
+    for (int off = 16; off > 0; off >>= 1) v += __shfl_down_sync(0xffffffffu, v, off);
+    return v;
+}
+__device__ __forceinline__ float wave_bcast0(float v) {
+    return __shfl_sync(0xffffffffu, v, 0);
+}
+#endif
 
 // Q/K layout: [batch_seq, num_heads, head_dim]
 // cos/sin layout: [batch_seq, half_d] where half_d = head_dim / 2 (rotate_half convention)
@@ -28,13 +44,13 @@ __global__ void qk_rmsnorm_only_f16(const __half* __restrict__ x, const __half* 
     __half* yr = out + static_cast<size_t>(head_global) * head_dim;
 
     float sq = 0.0f;
-    for (int d = threadIdx.x; d < head_dim; d += 32) {
+    for (int d = threadIdx.x; d < head_dim; d += kWave) {
         float v = __half2float(xr[d]);
         sq += v * v;
     }
-    const float total = __shfl_sync(0xffffffff, warp_sum(sq), 0);
+    const float total = wave_bcast0(wave_sum(sq));
     const float inv = rsqrtf(total / static_cast<float>(head_dim) + RMS_EPS);
-    for (int d = threadIdx.x; d < head_dim; d += 32) {
+    for (int d = threadIdx.x; d < head_dim; d += kWave) {
         yr[d] = __float2half_rn(__half2float(xr[d]) * inv * __half2float(w[d]));
     }
     (void)h;
@@ -51,7 +67,7 @@ __global__ void rope_only_f16(const __half* __restrict__ x, const float* __restr
     const float* c_ptr = cos_tab + static_cast<size_t>(seq_idx) * half_d;
     const float* s_ptr = sin_tab + static_cast<size_t>(seq_idx) * half_d;
 
-    for (int d = threadIdx.x; d < half_d; d += 32) {
+    for (int d = threadIdx.x; d < half_d; d += kWave) {
         float x1 = __half2float(xr[d]);
         float x2 = __half2float(xr[d + half_d]);
         float c = c_ptr[d];
@@ -61,8 +77,10 @@ __global__ void rope_only_f16(const __half* __restrict__ x, const float* __restr
     }
 }
 
-// Fast fused path for head_dim == 128: lane t owns (t, t+32, t+64, t+96),
-// so rotate_half pairs (t, t+64) and (t+32, t+96) stay purely in registers!
+// Fast fused path for head_dim == 128:
+//   wave=32: lane t owns (t, t+32, t+64, t+96)
+//   wave=64: lane t owns (t, t+64)
+// rotate_half pairs stay purely in registers in both cases!
 __global__ void fused_qknorm_rope_hd128_f16(const __half* __restrict__ q_in,
                                             const __half* __restrict__ k_in,
                                             const __half* __restrict__ q_w,
@@ -87,13 +105,26 @@ __global__ void fused_qknorm_rope_hd128_f16(const __half* __restrict__ q_in,
     const __half* w_ptr = is_q ? q_w : k_w;
 
     const int t = threadIdx.x;
+    const float* c_ptr = cos_tab + static_cast<size_t>(seq_idx) * 64;
+    const float* s_ptr = sin_tab + static_cast<size_t>(seq_idx) * 64;
+#ifdef ENGINE_WAVE64
+    const float v0 = __half2float(in_ptr[t]);
+    const float v2 = __half2float(in_ptr[t + 64]);
+    const float total = wave_bcast0(wave_sum(v0 * v0 + v2 * v2));
+    const float inv = rsqrtf(total / 128.0f + RMS_EPS);
+    const float n0 = v0 * inv * __half2float(w_ptr[t]);
+    const float n2 = v2 * inv * __half2float(w_ptr[t + 64]);
+    const float c0 = c_ptr[t], s0 = s_ptr[t];
+    out_ptr[t]      = __float2half_rn(n0 * c0 - n2 * s0);
+    out_ptr[t + 64] = __float2half_rn(n2 * c0 + n0 * s0);
+#else
     const float v0 = __half2float(in_ptr[t]);
     const float v1 = __half2float(in_ptr[t + 32]);
     const float v2 = __half2float(in_ptr[t + 64]);
     const float v3 = __half2float(in_ptr[t + 96]);
 
     const float sq = v0 * v0 + v1 * v1 + v2 * v2 + v3 * v3;
-    const float total = __shfl_sync(0xffffffff, warp_sum(sq), 0);
+    const float total = wave_bcast0(wave_sum(sq));
     const float inv = rsqrtf(total / 128.0f + RMS_EPS);
 
     const float n0 = v0 * inv * __half2float(w_ptr[t]);
@@ -101,8 +132,6 @@ __global__ void fused_qknorm_rope_hd128_f16(const __half* __restrict__ q_in,
     const float n2 = v2 * inv * __half2float(w_ptr[t + 64]);
     const float n3 = v3 * inv * __half2float(w_ptr[t + 96]);
 
-    const float* c_ptr = cos_tab + static_cast<size_t>(seq_idx) * 64;
-    const float* s_ptr = sin_tab + static_cast<size_t>(seq_idx) * 64;
     const float c0 = c_ptr[t], s0 = s_ptr[t];
     const float c1 = c_ptr[t + 32], s1 = s_ptr[t + 32];
 
@@ -110,6 +139,7 @@ __global__ void fused_qknorm_rope_hd128_f16(const __half* __restrict__ q_in,
     out_ptr[t + 64] = __float2half_rn(n2 * c0 + n0 * s0);
     out_ptr[t + 32] = __float2half_rn(n1 * c1 - n3 * s1);
     out_ptr[t + 96] = __float2half_rn(n3 * c1 + n1 * s1);
+#endif
 }
 
 void cpu_ref(const std::vector<float>& x, const std::vector<float>& w,
@@ -152,7 +182,13 @@ int main(int argc, char** argv) {
         std::fprintf(stderr, "Fast fused path expects head_dim=128 (got %d).\n", hd);
         return 1;
     }
-    require_warp32("qknorm_rope_fused");
+    cudaDeviceProp prop{};
+    CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
+    if (prop.warpSize != kWave) {
+        std::fprintf(stderr, "[UNSUPPORTED] qknorm_rope_fused built for wave=%d (got warpSize=%d)\n",
+                     kWave, prop.warpSize);
+        return 6;
+    }
 
     const size_t q_elems = static_cast<size_t>(bs) * nq * hd;
     const size_t k_elems = static_cast<size_t>(bs) * nkv * hd;
@@ -227,13 +263,13 @@ int main(int argc, char** argv) {
     };
 
     auto launch_unfused = [&] {
-        qk_rmsnorm_only_f16<<<bs * nq, 32>>>(dq, dqw, dq_mid, nq, hd);
-        qk_rmsnorm_only_f16<<<bs * nkv, 32>>>(dk, dkw, dk_mid, nkv, hd);
-        rope_only_f16<<<bs * nq, 32>>>(dq_mid, dcos, dsin, dq_out, nq, hd);
-        rope_only_f16<<<bs * nkv, 32>>>(dk_mid, dcos, dsin, dk_out, nkv, hd);
+        qk_rmsnorm_only_f16<<<bs * nq, kWave>>>(dq, dqw, dq_mid, nq, hd);
+        qk_rmsnorm_only_f16<<<bs * nkv, kWave>>>(dk, dkw, dk_mid, nkv, hd);
+        rope_only_f16<<<bs * nq, kWave>>>(dq_mid, dcos, dsin, dq_out, nq, hd);
+        rope_only_f16<<<bs * nkv, kWave>>>(dk_mid, dcos, dsin, dk_out, nkv, hd);
     };
     auto launch_fused = [&] {
-        fused_qknorm_rope_hd128_f16<<<bs * (nq + nkv), 32>>>(
+        fused_qknorm_rope_hd128_f16<<<bs * (nq + nkv), kWave>>>(
             dq, dk, dqw, dkw, dcos, dsin, dq_out, dk_out, nq, nkv);
     };
 
