@@ -17,7 +17,9 @@
 #include <cstring>
 #include <random>
 
+#if !defined(ENGINE_WAVE64)
 using namespace nvcuda;
+#endif
 
 #define CUBLAS_CHECK(expr)                                                                \
     do {                                                                                  \
@@ -117,8 +119,8 @@ __global__ void hgemm_v2_reg_block_2d(const __half* __restrict__ A, const __half
 __global__ void hgemm_v3_double_buf_vec(const __half* __restrict__ A, const __half* __restrict__ B,
                                         __half* __restrict__ C, int M, int N, int K) {
     constexpr int BM = 64, BN = 64, BK = 16;
-    __shared__ alignas(16) __half As[2][BM][BK + 8];
-    __shared__ alignas(16) __half Bs[2][BK][BN + 8];
+    alignas(16) __shared__ __half As[2][BM][BK + 8];
+    alignas(16) __shared__ __half Bs[2][BK][BN + 8];
 
     const int tid = threadIdx.y * blockDim.x + threadIdx.x;  // 0..255
     const int tx = threadIdx.x, ty = threadIdx.y;            // 0..15
@@ -183,8 +185,8 @@ __global__ void hgemm_v4_wmma_tc(const __half* __restrict__ A, const __half* __r
     constexpr int LDA_S = BK + 8;  // 24 (multiple of 8 halves for WMMA)
     constexpr int LDB_S = BN + 8;  // 72 (multiple of 8 halves for WMMA)
 
-    __shared__ alignas(16) __half As[2][BM][LDA_S];
-    __shared__ alignas(16) __half Bs[2][BK][LDB_S];
+    alignas(16) __shared__ __half As[2][BM][LDA_S];
+    alignas(16) __shared__ __half Bs[2][BK][LDB_S];
     __shared__ alignas(16) float Cs[4][256];
 
     const int tid = threadIdx.x;        // 0..127 (4 warps)
