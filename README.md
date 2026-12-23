@@ -28,13 +28,45 @@
 
 | Resume Experience / Skill | Module & Implementation | Verified Locally (Mac M5) | GPU / NPU Run |
 | :--- | :--- | :--- | :--- |
-| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | `Pending Hardware` (C550 SSH / A100) |
-| **CUDA 算子阶梯** (`RMSNorm`, `QK-Norm+RoPE`, `HGEMM` V0→V5 vs `cuBLAS`) | [`kernels/README.md`](kernels/README.md) | ✅ Roofline / config / schema | `Pending Hardware` (A100 80GB) |
-| **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | `Pending Hardware` (A100 80GB) |
-| **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | `Pending Hardware` (A100 80GB) |
-| **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | `Pending Hardware` (A100 80GB) |
-| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | `Pending Hardware` (Ascend 310B) |
+| **CUDA 算子阶梯** (`RMSNorm`, `QK-Norm+RoPE`, `HGEMM` V0→V5 vs `cuBLAS`) | [`kernels/README.md`](kernels/README.md) | ✅ Roofline / config / schema | ✅ **RTX 5090** (`WMMA 160.18 TFLOPS` / `72% cuBLAS`) |
+| **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | ✅ **RTX 5090** (`Triton Softmax 1641.05 GB/s`, `91.6%` peak) |
+| **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | ✅ **RTX 5090** (`load_format=dummy`: `1692.2 tok/s`, `APC 4.59×`) |
+| **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | ✅ **RTX 5090** (`load_format=dummy`: `13→805` tokens) |
+| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ Argmax **RTX 5090** (`1.27×`) · C550 `Pending Hardware` |
+| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | `Pending Hardware` (Ascend 310B / 910B2) |
 | **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
+
+---
+
+## Measured Highlights (`NVIDIA GeForce RTX 5090`, 32 GB GDDR7, CUDA 13.0, vLLM 0.32.0)
+
+> Full deduplicated tables, Roofline sanity checks, and environment snapshot: [`results/REPORT.md`](results/REPORT.md) · [`benchmarks/env_nvidia_geforce_rtx_5090.json`](benchmarks/env_nvidia_geforce_rtx_5090.json)  
+> **Transparency notes**:
+> - vLLM runs use `--load-format dummy` (systems/scheduling/KV-pool/APC benchmarks; not generation quality).
+> - In `qwen3_vl_8b_breakdown.json`, `peak_torch_mem_mb=0.0` because vLLM V1 isolates GPU memory inside the `EngineCore` subprocess (`17.1 + 2.62 + 0.18 + 8.53 = 28.43 GiB` per server log).
+> - `flash_attn_fwd_bench` is a non-Tensor-Core educational Online Softmax baseline (validating elimination of `O(N²)` HBM score materialization, not production FlashAttention throughput).
+> - `ncu` / `nsys` were not installed in this cloud container image.
+
+| Benchmark | Config / Shape | Measured Result | Engineering Note |
+| :--- | :--- | :--- | :--- |
+| **`RMSNorm` (`v3_vec_warp`)** | `2048×8192` FP16 / FP32 | FP16: `0.0152 ms` (`4424.61 GB/s`) · FP32: `0.0757 ms` (**`1774.63 GB/s`**) | **96 MB L2 cache cliff**: 32 MB FP16 fits in L2 (`4.4 TB/s`); 64 MB FP32 spills to GDDR7 (`99.1%` of `1792 GB/s`) |
+| **`QK-Norm + RoPE` fused** | `s2048_q32_kv8_d128` FP16 | `0.0805 → 0.0393 ms` (**`2.05×`**, `1094.44 GB/s`) | Decode `s1/s32` speedup: `4.09×` / `4.05×` |
+| **`HGEMM` ladder vs `cuBLAS`** | `4096³` FP16→FP32 acc | `v1`: `6.52` → `v2`: `36.77` → `v3`: `43.96` → **`v4 WMMA`: `160.18 TFLOPS` (`0.723×`, err `0.00`)** → `v5`: `221.38 TFLOPS` | `8192³` `cuBLAS`: `224.60 TFLOPS` |
+| **`FlashAttention-2` (teaching)** | `bh16, s2048, d128` FP16 | `3.7383 → 3.5464 ms` (**`1.05×`**, err `1.22e-4`) | Online Softmax, no `O(N²)` HBM score matrix |
+| **`Triton` vs PyTorch** | `2048×4096` FP16 | `rmsnorm`: `1529.19 GB/s` (`6.44×`) · `softmax`: **`1641.05 GB/s`** (`91.6%` peak, `1.68×`) | Same-GPU PyTorch eager baseline |
+| **GPU Argmax + buffer reuse** | `vocab=32000` | `0.0461 → 0.0363 ms/step` (**`1.27×`**) | Eliminates per-step `malloc` + full D2H |
+| **`vLLM Qwen2.5-7B` (`dummy`)** | `conc 1→32`, `512/128`, `0` fail | `102.4 → 1692.2 tok/s` · `TTFT P50`: `46.1 → 389.1 ms` | `conc=1` MBU `~85.7%`; **`conc=16` tail-latency knee**: `ITL P99` jumps `10.68 → 108.74 ms` |
+| **`vLLM APC` (`dummy`)** | `2048 tok`, `block=16`, `0` fail | `0%`: `-0.6%` (`1.01×`) · `50%`: **`-43.9%`** · `80%`: **`-68.1%`** · `90%`: **`-78.2%` (`4.59×`)** | Exact block-aligned token IDs & clean negative control |
+| **`Qwen3-VL-8B` (`dummy`)** | `text` / `1×448` / `4×448` / `1×896` | `prompt_tokens`: `13 → 211 → 805 / 799` · `prefill+ViT`: `16.51 → 22.95 ms` | Deterministic local synthetic PNGs |
+
+<p align="center">
+  <img src="results/figs/roofline_measured.png" width="49%" alt="Measured Roofline (RTX 5090)" />
+  <img src="results/figs/hgemm_ladder.png" width="49%" alt="HGEMM Optimization Ladder (RTX 5090)" />
+</p>
+<p align="center">
+  <img src="results/figs/vllm_concurrency.png" width="49%" alt="vLLM Qwen2.5-7B Concurrency Sweep" />
+  <img src="results/figs/vllm_apc_ttft.png" width="49%" alt="vLLM APC TTFT Reduction" />
+</p>
 
 ---
 

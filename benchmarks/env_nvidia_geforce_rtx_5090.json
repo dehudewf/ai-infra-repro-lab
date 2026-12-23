@@ -1,0 +1,30 @@
+{
+  "tag": "nvidia_geforce_rtx_5090",
+  "timestamp_utc": "2026-12-23T03:58:26.088711+00:00",
+  "os": "Linux-5.15.0-187-generic-x86_64-with-glibc2.39",
+  "arch": "x86_64",
+  "python": "3.12.3",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": false,
+    "mxcc": false,
+    "npu_smi": false,
+    "cmake": false,
+    "clangpp": false
+  },
+  "nvidia_smi": "NVIDIA GeForce RTX 5090, 610.43.02, 32607 MiB, 12.0",
+  "mx_smi_summary": null,
+  "mac_cpu": null,
+  "torch": {
+    "version": "2.13.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "mps_available": false,
+    "device_name": "NVIDIA GeForce RTX 5090"
+  },
+  "vllm_version": "0.32.0",
+  "ncu_permission": "UNAVAILABLE"
+}

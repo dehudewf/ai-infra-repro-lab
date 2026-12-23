@@ -1,0 +1,136 @@
+{
+  "config": {
+    "model": "Qwen/Qwen3-VL-8B-Instruct",
+    "modelscope_id": "Qwen/Qwen3-VL-8B-Instruct",
+    "dtype": "bfloat16",
+    "max_model_len": 8192,
+    "gpu_memory_utilization": 0.9,
+    "image_size": [
+      448,
+      448
+    ],
+    "hi_res_image_size": [
+      896,
+      896
+    ],
+    "output_len": 64,
+    "cases": [
+      {
+        "name": "text_only",
+        "num_images": 0,
+        "image_size": [
+          0,
+          0
+        ]
+      },
+      {
+        "name": "single_448",
+        "num_images": 1,
+        "image_size": [
+          448,
+          448
+        ]
+      },
+      {
+        "name": "multi_4x448",
+        "num_images": 4,
+        "image_size": [
+          448,
+          448
+        ]
+      },
+      {
+        "name": "single_896",
+        "num_images": 1,
+        "image_size": [
+          896,
+          896
+        ]
+      }
+    ],
+    "warmup": 2,
+    "repeats": 5
+  },
+  "records": [
+    {
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "dtype": "bfloat16",
+      "load_format": "dummy",
+      "case": "text_only",
+      "num_images": 0,
+      "image_size": [
+        0,
+        0
+      ],
+      "prompt_tokens": 13,
+      "output_len": 64,
+      "prefill_plus_vit_ms": 16.51,
+      "e2e_ms": 654.04,
+      "decode_est_ms": 637.53,
+      "prefill_share_pct": 2.5,
+      "tpot_est_ms": 10.12,
+      "peak_torch_mem_mb": 0.0
+    },
+    {
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "dtype": "bfloat16",
+      "load_format": "dummy",
+      "case": "single_448",
+      "num_images": 1,
+      "image_size": [
+        448,
+        448
+      ],
+      "prompt_tokens": 211,
+      "output_len": 64,
+      "prefill_plus_vit_ms": 19.28,
+      "e2e_ms": 656.28,
+      "decode_est_ms": 637.0,
+      "prefill_share_pct": 2.9,
+      "tpot_est_ms": 10.11,
+      "peak_torch_mem_mb": 0.0
+    },
+    {
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "dtype": "bfloat16",
+      "load_format": "dummy",
+      "case": "multi_4x448",
+      "num_images": 4,
+      "image_size": [
+        448,
+        448
+      ],
+      "prompt_tokens": 805,
+      "output_len": 64,
+      "prefill_plus_vit_ms": 22.95,
+      "e2e_ms": 663.03,
+      "decode_est_ms": 640.08,
+      "prefill_share_pct": 3.5,
+      "tpot_est_ms": 10.16,
+      "peak_torch_mem_mb": 0.0
+    },
+    {
+      "model": "Qwen/Qwen3-VL-8B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "dtype": "bfloat16",
+      "load_format": "dummy",
+      "case": "single_896",
+      "num_images": 1,
+      "image_size": [
+        896,
+        896
+      ],
+      "prompt_tokens": 799,
+      "output_len": 64,
+      "prefill_plus_vit_ms": 22.68,
+      "e2e_ms": 662.94,
+      "decode_est_ms": 640.26,
+      "prefill_share_pct": 3.4,
+      "tpot_est_ms": 10.16,
+      "peak_torch_mem_mb": 0.0
+    }
+  ]
+}

@@ -1,0 +1,122 @@
+=== 1. RMSNorm ===
+[RMSNorm fp16] v0_naive       shape=1x4096        0.1049 ms      0.2 GB/s   1.00x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v1_smem        shape=1x4096        0.0056 ms      4.4 GB/s  18.71x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v2_warp        shape=1x4096        0.0054 ms      4.5 GB/s  19.27x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v3_vec_warp    shape=1x4096        0.0021 ms     11.9 GB/s  50.89x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp32] v0_naive       shape=1x4096        0.1227 ms      0.4 GB/s   1.00x  max_abs=1.43e-06  max_rel=6.63e-07
+[RMSNorm fp32] v1_smem        shape=1x4096        0.0055 ms      9.0 GB/s  22.44x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v2_warp        shape=1x4096        0.0053 ms      9.3 GB/s  23.25x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v3_vec_warp    shape=1x4096        0.0021 ms     23.7 GB/s  59.10x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp16] v0_naive       shape=16x4096       0.2183 ms      1.2 GB/s   1.00x  max_abs=9.78e-04  max_rel=1.54e-02
+[RMSNorm fp16] v1_smem        shape=16x4096       0.0058 ms     46.4 GB/s  37.46x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v2_warp        shape=16x4096       0.0057 ms     47.8 GB/s  38.56x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v3_vec_warp    shape=16x4096       0.0020 ms    132.9 GB/s  107.30x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp32] v0_naive       shape=16x4096       0.2073 ms      2.6 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.15e-06
+[RMSNorm fp32] v1_smem        shape=16x4096       0.0057 ms     94.5 GB/s  36.22x  max_abs=2.38e-07  max_rel=1.83e-07
+[RMSNorm fp32] v2_warp        shape=16x4096       0.0055 ms     97.5 GB/s  37.37x  max_abs=2.38e-07  max_rel=2.16e-07
+[RMSNorm fp32] v3_vec_warp    shape=16x4096       0.0022 ms    249.7 GB/s  95.72x  max_abs=2.38e-07  max_rel=1.83e-07
+[RMSNorm fp16] v0_naive       shape=512x3584      0.7960 ms      9.2 GB/s   1.00x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v1_smem        shape=512x3584      0.0059 ms   1246.3 GB/s  135.03x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v2_warp        shape=512x3584      0.0056 ms   1303.1 GB/s  141.18x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x3584      0.0031 ms   2366.3 GB/s  256.37x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp32] v0_naive       shape=512x3584      0.5959 ms     24.7 GB/s   1.00x  max_abs=2.15e-06  max_rel=9.44e-07
+[RMSNorm fp32] v1_smem        shape=512x3584      0.0062 ms   2360.0 GB/s  95.70x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp32] v2_warp        shape=512x3584      0.0060 ms   2448.8 GB/s  99.31x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x3584      0.0047 ms   3130.2 GB/s  126.94x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp16] v0_naive       shape=512x4096      0.9079 ms      9.2 GB/s   1.00x  max_abs=9.78e-04  max_rel=6.36e-03
+[RMSNorm fp16] v1_smem        shape=512x4096      0.0064 ms   1303.0 GB/s  140.89x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v2_warp        shape=512x4096      0.0062 ms   1358.1 GB/s  146.85x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x4096      0.0032 ms   2588.5 GB/s  279.90x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp32] v0_naive       shape=512x4096      0.7224 ms     23.2 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.15e-06
+[RMSNorm fp32] v1_smem        shape=512x4096      0.0069 ms   2434.6 GB/s  104.72x  max_abs=2.38e-07  max_rel=1.97e-07
+[RMSNorm fp32] v2_warp        shape=512x4096      0.0066 ms   2530.9 GB/s  108.86x  max_abs=2.38e-07  max_rel=2.31e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x4096      0.0048 ms   3465.6 GB/s  149.07x  max_abs=2.38e-07  max_rel=1.97e-07
+[RMSNorm fp16] v0_naive       shape=2048x4096     0.9089 ms     36.9 GB/s   1.00x  max_abs=9.77e-04  max_rel=2.47e-03
+[RMSNorm fp16] v1_smem        shape=2048x4096     0.0146 ms   2294.7 GB/s  62.14x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v2_warp        shape=2048x4096     0.0135 ms   2491.1 GB/s  67.46x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v3_vec_warp    shape=2048x4096     0.0079 ms   4222.9 GB/s  114.36x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp32] v0_naive       shape=2048x4096     0.7417 ms     90.5 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.14e-06
+[RMSNorm fp32] v1_smem        shape=2048x4096     0.0197 ms   3409.9 GB/s  37.68x  max_abs=2.38e-07  max_rel=1.89e-07
+[RMSNorm fp32] v2_warp        shape=2048x4096     0.0182 ms   3689.5 GB/s  40.77x  max_abs=2.38e-07  max_rel=2.10e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x4096     0.0150 ms   4463.5 GB/s  49.32x  max_abs=2.38e-07  max_rel=1.89e-07
+[RMSNorm fp16] v0_naive       shape=2048x8192     1.8167 ms     36.9 GB/s   1.00x  max_abs=9.80e-04  max_rel=1.77e-02
+[RMSNorm fp16] v1_smem        shape=2048x8192     0.0300 ms   2235.9 GB/s  60.51x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v2_warp        shape=2048x8192     0.0284 ms   2363.9 GB/s  63.98x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v3_vec_warp    shape=2048x8192     0.0152 ms   4424.6 GB/s  119.75x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp32] v0_naive       shape=2048x8192     1.4187 ms     94.6 GB/s   1.00x  max_abs=3.10e-06  max_rel=1.35e-06
+[RMSNorm fp32] v1_smem        shape=2048x8192     0.0847 ms   1585.7 GB/s  16.76x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v2_warp        shape=2048x8192     0.0867 ms   1548.8 GB/s  16.37x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x8192     0.0756 ms   1774.6 GB/s  18.75x  max_abs=2.38e-07  max_rel=2.23e-07
+[RMSNorm fp16] v0_naive       shape=128x3075      0.3999 ms      4.0 GB/s   1.00x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v1_smem        shape=128x3075      0.0050 ms    313.4 GB/s  79.31x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v2_warp        shape=128x3075      0.0049 ms    325.4 GB/s  82.32x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v3_vec_warp    shape=128x3075      0.0049 ms    323.6 GB/s  81.89x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp32] v0_naive       shape=128x3075      0.2568 ms     12.3 GB/s   1.00x  max_abs=1.91e-06  max_rel=8.81e-07
+[RMSNorm fp32] v1_smem        shape=128x3075      0.0048 ms    652.6 GB/s  53.01x  max_abs=2.38e-07  max_rel=2.02e-07
+[RMSNorm fp32] v2_warp        shape=128x3075      0.0047 ms    676.8 GB/s  54.98x  max_abs=2.38e-07  max_rel=2.02e-07
+[RMSNorm fp32] v3_vec_warp    shape=128x3075      0.0047 ms    674.9 GB/s  54.82x  max_abs=2.38e-07  max_rel=2.02e-07
+=== 2. QK-Norm + RoPE (Qwen3 / LLaMA2) ===
+[QK-Norm+RoPE fp16] v0_unfused  s1_q32_kv8_d128         0.0084 ms      2.5 GB/s (eff)  1.00x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v1_fused    s1_q32_kv8_d128         0.0021 ms     10.2 GB/s (eff)  4.09x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v0_unfused  s32_q32_kv8_d128        0.0083 ms     80.8 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s32_q32_kv8_d128        0.0021 ms    327.2 GB/s (eff)  4.05x  max_abs=9.71e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv8_d128       0.0228 ms    472.0 GB/s (eff)  1.00x  max_abs=1.69e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv8_d128       0.0104 ms   1031.3 GB/s (eff)  2.19x  max_abs=9.75e-04
+[QK-Norm+RoPE fp16] v0_unfused  s2048_q32_kv8_d128      0.0805 ms    534.2 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s2048_q32_kv8_d128      0.0393 ms   1094.4 GB/s (eff)  2.05x  max_abs=9.42e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv32_d128      0.0343 ms    496.9 GB/s (eff)  1.00x  max_abs=1.17e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv32_d128      0.0162 ms   1054.7 GB/s (eff)  2.12x  max_abs=9.61e-04
+=== 3. HGEMM (FP16 -> FP32 acc vs cuBLAS) ===
+[VERIFY] cuBLAS vs CPU FP32 ref (256x256x256): max_abs=1.941e-03 max_rel=8.485e-03
+[HGEMM fp16] v0_naive           256x256x256        0.0082 ms     4.09 TFLOPS   56.0% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v1_smem_tile       256x256x256        0.0141 ms     2.37 TFLOPS   32.5% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v2_reg_block_2d    256x256x256        0.0128 ms     2.63 TFLOPS   36.0% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v3_double_buf_vec  256x256x256        0.0089 ms     3.76 TFLOPS   51.6% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v4_wmma_tc         256x256x256        0.0059 ms     5.73 TFLOPS   78.5% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       256x256x256        0.0046 ms     7.37 TFLOPS  100.9% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           512x4096x4096      2.2755 ms     7.55 TFLOPS    4.1% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v1_smem_tile       512x4096x4096      2.7295 ms     6.29 TFLOPS    3.4% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    512x4096x4096      0.5528 ms    31.08 TFLOPS   16.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  512x4096x4096      0.4944 ms    34.75 TFLOPS   18.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         512x4096x4096      0.1305 ms   131.61 TFLOPS   71.5% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       512x4096x4096      0.0947 ms   181.47 TFLOPS   98.6% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           1024x11008x4096  SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       1024x11008x4096   14.7709 ms     6.25 TFLOPS    3.0% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    1024x11008x4096    2.2978 ms    40.19 TFLOPS   19.0% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  1024x11008x4096    2.0955 ms    44.07 TFLOPS   20.8% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         1024x11008x4096    0.6221 ms   148.44 TFLOPS   70.1% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       1024x11008x4096    0.4372 ms   211.23 TFLOPS   99.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           2048x2048x2048     2.2444 ms     7.65 TFLOPS    4.3% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v1_smem_tile       2048x2048x2048     2.6319 ms     6.53 TFLOPS    3.6% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v2_reg_block_2d    2048x2048x2048     0.4615 ms    37.22 TFLOPS   20.7% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v3_double_buf_vec  2048x2048x2048     0.4116 ms    41.74 TFLOPS   23.3% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v4_wmma_tc         2048x2048x2048     0.1265 ms   135.83 TFLOPS   75.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       2048x2048x2048     0.0958 ms   179.34 TFLOPS  100.0% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           4096x4096x4096   SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       4096x4096x4096    21.0881 ms     6.52 TFLOPS    2.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    4096x4096x4096     3.7380 ms    36.77 TFLOPS   16.6% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  4096x4096x4096     3.1263 ms    43.96 TFLOPS   19.8% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         4096x4096x4096     0.8580 ms   160.18 TFLOPS   72.3% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       4096x4096x4096     0.6208 ms   221.38 TFLOPS   99.9% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           8192x8192x8192   SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       8192x8192x8192   186.5122 ms     5.90 TFLOPS    2.6% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v2_reg_block_2d    8192x8192x8192    29.5264 ms    37.24 TFLOPS   16.5% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v3_double_buf_vec  8192x8192x8192    26.5423 ms    41.42 TFLOPS   18.4% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v4_wmma_tc         8192x8192x8192     7.4276 ms   148.03 TFLOPS   65.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       8192x8192x8192     4.8954 ms   224.60 TFLOPS   99.7% cuBLAS  max_abs=0.00e+00
+=== 4. FlashAttention-2 Forward (Causal, Online Softmax) ===
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s137_d128       0.0423 ms   1.82 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s137_d128       0.0442 ms   1.74 TFLOPS 0.96x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s512_d128       0.3114 ms   3.45 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s512_d128       0.3031 ms   3.54 TFLOPS 1.03x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s1024_d128      1.0397 ms   4.13 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s1024_d128      0.9874 ms   4.35 TFLOPS 1.05x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s2048_d128      3.7383 ms   4.60 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s2048_d128      3.5464 ms   4.84 TFLOPS 1.05x max_abs=1.22e-04
+=== 5. Triton vs PyTorch (same GPU/shape) ===
+[Triton RMSNorm fp16] 2048x4096: eager=0.1413ms triton=0.0219ms (1529.2 GB/s, 6.44x, max_abs=3.91e-03)
+[Triton Softmax fp16] 2048x4096: torch=0.0343ms triton=0.0204ms (1641.0 GB/s, 1.68x, max_abs=7.63e-06)
+=== 6. Dual-Backend LLaMA2 Engine Verify + GPU Argmax/Reuse Ablation ===
+[ENGINE gpu_nvidia_cuda] layers=2 hidden=128 q/kv=4/2 prefill=217.15ms decode=0.53ms/tok kv_util=25.0%
+[VERIFY CPU vs GPU] max_abs_logits=4.172e-07 tokens_match=YES
+[ABLATION ARGMAX+REUSE] vocab=32000 steps=256 naive=0.0461 ms/step opt=0.0363 ms/step speedup=1.27x (tok=12345)

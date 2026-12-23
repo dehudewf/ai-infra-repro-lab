@@ -1,0 +1,287 @@
+=== START Wed Dec 23 03:58:25 UTC 2026 ===
+name, compute_cap, memory.total [MiB], driver_version
+NVIDIA GeForce RTX 5090, 12.0, 32607 MiB, 610.43.02
+nvcc: NVIDIA (R) Cuda compiler driver
+Copyright (c) 2005-2025 NVIDIA Corporation
+Built on Wed_Aug_20_01:58:59_PM_PDT_2025
+Cuda compilation tools, release 13.0, V13.0.88
+Build cuda_13.0.r13.0/compiler.36424714_0
+=== 00 ENV ===
+{
+  "tag": "nvidia_geforce_rtx_5090",
+  "timestamp_utc": "2026-12-23T03:58:26.088711+00:00",
+  "os": "Linux-5.15.0-187-generic-x86_64-with-glibc2.39",
+  "arch": "x86_64",
+  "python": "3.12.3",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": "Build cuda_13.0.r13.0/compiler.36424714_0",
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": false,
+    "mxcc": false,
+    "npu_smi": false,
+    "cmake": false,
+    "clangpp": false
+  },
+  "nvidia_smi": "NVIDIA GeForce RTX 5090, 610.43.02, 32607 MiB, 12.0",
+  "mx_smi_summary": null,
+  "mac_cpu": null,
+  "torch": {
+    "version": "2.13.0+cu130",
+    "cuda_available": true,
+    "cuda_version": "13.0",
+    "mps_available": false,
+    "device_name": "NVIDIA GeForce RTX 5090"
+  },
+  "vllm_version": "0.32.0",
+  "ncu_permission": "UNAVAILABLE"
+}
+[SAVED] benchmarks/env_nvidia_geforce_rtx_5090.json
+=== 01 CUDA BENCH ===
+[INFO] Compiling CUDA targets with -arch=sm_120 (gpu=NVIDIA GeForce RTX 5090, driver=610.43.02)
+[INFO] Running benchmarks -> benchmarks/cuda_raw/cuda_bench_20261223_035829.log
+=== 1. RMSNorm ===
+[RMSNorm fp16] v0_naive       shape=1x4096        0.1049 ms      0.2 GB/s   1.00x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v1_smem        shape=1x4096        0.0056 ms      4.4 GB/s  18.71x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v2_warp        shape=1x4096        0.0054 ms      4.5 GB/s  19.27x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp16] v3_vec_warp    shape=1x4096        0.0021 ms     11.9 GB/s  50.89x  max_abs=9.57e-04  max_rel=4.81e-04
+[RMSNorm fp32] v0_naive       shape=1x4096        0.1227 ms      0.4 GB/s   1.00x  max_abs=1.43e-06  max_rel=6.63e-07
+[RMSNorm fp32] v1_smem        shape=1x4096        0.0055 ms      9.0 GB/s  22.44x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v2_warp        shape=1x4096        0.0053 ms      9.3 GB/s  23.25x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp32] v3_vec_warp    shape=1x4096        0.0021 ms     23.7 GB/s  59.10x  max_abs=2.38e-07  max_rel=1.57e-07
+[RMSNorm fp16] v0_naive       shape=16x4096       0.2183 ms      1.2 GB/s   1.00x  max_abs=9.78e-04  max_rel=1.54e-02
+[RMSNorm fp16] v1_smem        shape=16x4096       0.0058 ms     46.4 GB/s  37.46x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v2_warp        shape=16x4096       0.0057 ms     47.8 GB/s  38.56x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp16] v3_vec_warp    shape=16x4096       0.0020 ms    132.9 GB/s  107.30x  max_abs=9.76e-04  max_rel=1.54e-02
+[RMSNorm fp32] v0_naive       shape=16x4096       0.2073 ms      2.6 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.15e-06
+[RMSNorm fp32] v1_smem        shape=16x4096       0.0057 ms     94.5 GB/s  36.22x  max_abs=2.38e-07  max_rel=1.83e-07
+[RMSNorm fp32] v2_warp        shape=16x4096       0.0055 ms     97.5 GB/s  37.37x  max_abs=2.38e-07  max_rel=2.16e-07
+[RMSNorm fp32] v3_vec_warp    shape=16x4096       0.0022 ms    249.7 GB/s  95.72x  max_abs=2.38e-07  max_rel=1.83e-07
+[RMSNorm fp16] v0_naive       shape=512x3584      0.7960 ms      9.2 GB/s   1.00x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v1_smem        shape=512x3584      0.0059 ms   1246.3 GB/s  135.03x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v2_warp        shape=512x3584      0.0056 ms   1303.1 GB/s  141.18x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x3584      0.0031 ms   2366.3 GB/s  256.37x  max_abs=9.76e-04  max_rel=8.91e-03
+[RMSNorm fp32] v0_naive       shape=512x3584      0.5959 ms     24.7 GB/s   1.00x  max_abs=2.15e-06  max_rel=9.44e-07
+[RMSNorm fp32] v1_smem        shape=512x3584      0.0062 ms   2360.0 GB/s  95.70x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp32] v2_warp        shape=512x3584      0.0060 ms   2448.8 GB/s  99.31x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x3584      0.0047 ms   3130.2 GB/s  126.94x  max_abs=4.77e-07  max_rel=2.31e-07
+[RMSNorm fp16] v0_naive       shape=512x4096      0.9079 ms      9.2 GB/s   1.00x  max_abs=9.78e-04  max_rel=6.36e-03
+[RMSNorm fp16] v1_smem        shape=512x4096      0.0064 ms   1303.0 GB/s  140.89x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v2_warp        shape=512x4096      0.0062 ms   1358.1 GB/s  146.85x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp16] v3_vec_warp    shape=512x4096      0.0032 ms   2588.5 GB/s  279.90x  max_abs=9.76e-04  max_rel=6.36e-03
+[RMSNorm fp32] v0_naive       shape=512x4096      0.7224 ms     23.2 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.15e-06
+[RMSNorm fp32] v1_smem        shape=512x4096      0.0069 ms   2434.6 GB/s  104.72x  max_abs=2.38e-07  max_rel=1.97e-07
+[RMSNorm fp32] v2_warp        shape=512x4096      0.0066 ms   2530.9 GB/s  108.86x  max_abs=2.38e-07  max_rel=2.31e-07
+[RMSNorm fp32] v3_vec_warp    shape=512x4096      0.0048 ms   3465.6 GB/s  149.07x  max_abs=2.38e-07  max_rel=1.97e-07
+[RMSNorm fp16] v0_naive       shape=2048x4096     0.9089 ms     36.9 GB/s   1.00x  max_abs=9.77e-04  max_rel=2.47e-03
+[RMSNorm fp16] v1_smem        shape=2048x4096     0.0146 ms   2294.7 GB/s  62.14x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v2_warp        shape=2048x4096     0.0135 ms   2491.1 GB/s  67.46x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp16] v3_vec_warp    shape=2048x4096     0.0079 ms   4222.9 GB/s  114.36x  max_abs=9.76e-04  max_rel=2.47e-03
+[RMSNorm fp32] v0_naive       shape=2048x4096     0.7417 ms     90.5 GB/s   1.00x  max_abs=2.62e-06  max_rel=1.14e-06
+[RMSNorm fp32] v1_smem        shape=2048x4096     0.0197 ms   3409.9 GB/s  37.68x  max_abs=2.38e-07  max_rel=1.89e-07
+[RMSNorm fp32] v2_warp        shape=2048x4096     0.0182 ms   3689.5 GB/s  40.77x  max_abs=2.38e-07  max_rel=2.10e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x4096     0.0150 ms   4463.5 GB/s  49.32x  max_abs=2.38e-07  max_rel=1.89e-07
+[RMSNorm fp16] v0_naive       shape=2048x8192     1.8167 ms     36.9 GB/s   1.00x  max_abs=9.80e-04  max_rel=1.77e-02
+[RMSNorm fp16] v1_smem        shape=2048x8192     0.0300 ms   2235.9 GB/s  60.51x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v2_warp        shape=2048x8192     0.0284 ms   2363.9 GB/s  63.98x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp16] v3_vec_warp    shape=2048x8192     0.0152 ms   4424.6 GB/s  119.75x  max_abs=9.76e-04  max_rel=1.77e-02
+[RMSNorm fp32] v0_naive       shape=2048x8192     1.4187 ms     94.6 GB/s   1.00x  max_abs=3.10e-06  max_rel=1.35e-06
+[RMSNorm fp32] v1_smem        shape=2048x8192     0.0847 ms   1585.7 GB/s  16.76x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v2_warp        shape=2048x8192     0.0867 ms   1548.8 GB/s  16.37x  max_abs=4.77e-07  max_rel=2.38e-07
+[RMSNorm fp32] v3_vec_warp    shape=2048x8192     0.0756 ms   1774.6 GB/s  18.75x  max_abs=2.38e-07  max_rel=2.23e-07
+[RMSNorm fp16] v0_naive       shape=128x3075      0.3999 ms      4.0 GB/s   1.00x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v1_smem        shape=128x3075      0.0050 ms    313.4 GB/s  79.31x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v2_warp        shape=128x3075      0.0049 ms    325.4 GB/s  82.32x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp16] v3_vec_warp    shape=128x3075      0.0049 ms    323.6 GB/s  81.89x  max_abs=9.75e-04  max_rel=2.45e-02
+[RMSNorm fp32] v0_naive       shape=128x3075      0.2568 ms     12.3 GB/s   1.00x  max_abs=1.91e-06  max_rel=8.81e-07
+[RMSNorm fp32] v1_smem        shape=128x3075      0.0048 ms    652.6 GB/s  53.01x  max_abs=2.38e-07  max_rel=2.02e-07
+[RMSNorm fp32] v2_warp        shape=128x3075      0.0047 ms    676.8 GB/s  54.98x  max_abs=2.38e-07  max_rel=2.02e-07
+[RMSNorm fp32] v3_vec_warp    shape=128x3075      0.0047 ms    674.9 GB/s  54.82x  max_abs=2.38e-07  max_rel=2.02e-07
+=== 2. QK-Norm + RoPE (Qwen3 / LLaMA2) ===
+[QK-Norm+RoPE fp16] v0_unfused  s1_q32_kv8_d128         0.0084 ms      2.5 GB/s (eff)  1.00x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v1_fused    s1_q32_kv8_d128         0.0021 ms     10.2 GB/s (eff)  4.09x  max_abs=4.88e-04
+[QK-Norm+RoPE fp16] v0_unfused  s32_q32_kv8_d128        0.0083 ms     80.8 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s32_q32_kv8_d128        0.0021 ms    327.2 GB/s (eff)  4.05x  max_abs=9.71e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv8_d128       0.0228 ms    472.0 GB/s (eff)  1.00x  max_abs=1.69e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv8_d128       0.0104 ms   1031.3 GB/s (eff)  2.19x  max_abs=9.75e-04
+[QK-Norm+RoPE fp16] v0_unfused  s2048_q32_kv8_d128      0.0805 ms    534.2 GB/s (eff)  1.00x  max_abs=1.28e-03
+[QK-Norm+RoPE fp16] v1_fused    s2048_q32_kv8_d128      0.0393 ms   1094.4 GB/s (eff)  2.05x  max_abs=9.42e-04
+[QK-Norm+RoPE fp16] v0_unfused  s512_q32_kv32_d128      0.0343 ms    496.9 GB/s (eff)  1.00x  max_abs=1.17e-03
+[QK-Norm+RoPE fp16] v1_fused    s512_q32_kv32_d128      0.0162 ms   1054.7 GB/s (eff)  2.12x  max_abs=9.61e-04
+=== 3. HGEMM (FP16 -> FP32 acc vs cuBLAS) ===
+[VERIFY] cuBLAS vs CPU FP32 ref (256x256x256): max_abs=1.941e-03 max_rel=8.485e-03
+[HGEMM fp16] v0_naive           256x256x256        0.0082 ms     4.09 TFLOPS   56.0% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v1_smem_tile       256x256x256        0.0141 ms     2.37 TFLOPS   32.5% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v2_reg_block_2d    256x256x256        0.0128 ms     2.63 TFLOPS   36.0% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v3_double_buf_vec  256x256x256        0.0089 ms     3.76 TFLOPS   51.6% cuBLAS  max_abs=1.95e-03
+[HGEMM fp16] v4_wmma_tc         256x256x256        0.0059 ms     5.73 TFLOPS   78.5% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       256x256x256        0.0046 ms     7.37 TFLOPS  100.9% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           512x4096x4096      2.2755 ms     7.55 TFLOPS    4.1% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v1_smem_tile       512x4096x4096      2.7295 ms     6.29 TFLOPS    3.4% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    512x4096x4096      0.5528 ms    31.08 TFLOPS   16.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  512x4096x4096      0.4944 ms    34.75 TFLOPS   18.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         512x4096x4096      0.1305 ms   131.61 TFLOPS   71.5% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       512x4096x4096      0.0947 ms   181.47 TFLOPS   98.6% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           1024x11008x4096  SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       1024x11008x4096   14.7709 ms     6.25 TFLOPS    3.0% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    1024x11008x4096    2.2978 ms    40.19 TFLOPS   19.0% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  1024x11008x4096    2.0955 ms    44.07 TFLOPS   20.8% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         1024x11008x4096    0.6221 ms   148.44 TFLOPS   70.1% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       1024x11008x4096    0.4372 ms   211.23 TFLOPS   99.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           2048x2048x2048     2.2444 ms     7.65 TFLOPS    4.3% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v1_smem_tile       2048x2048x2048     2.6319 ms     6.53 TFLOPS    3.6% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v2_reg_block_2d    2048x2048x2048     0.4615 ms    37.22 TFLOPS   20.7% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v3_double_buf_vec  2048x2048x2048     0.4116 ms    41.74 TFLOPS   23.3% cuBLAS  max_abs=7.81e-03
+[HGEMM fp16] v4_wmma_tc         2048x2048x2048     0.1265 ms   135.83 TFLOPS   75.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       2048x2048x2048     0.0958 ms   179.34 TFLOPS  100.0% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           4096x4096x4096   SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       4096x4096x4096    21.0881 ms     6.52 TFLOPS    2.9% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v2_reg_block_2d    4096x4096x4096     3.7380 ms    36.77 TFLOPS   16.6% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v3_double_buf_vec  4096x4096x4096     3.1263 ms    43.96 TFLOPS   19.8% cuBLAS  max_abs=1.56e-02
+[HGEMM fp16] v4_wmma_tc         4096x4096x4096     0.8580 ms   160.18 TFLOPS   72.3% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       4096x4096x4096     0.6208 ms   221.38 TFLOPS   99.9% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v0_naive           8192x8192x8192   SKIPPED (work>2048^3)
+[HGEMM fp16] v1_smem_tile       8192x8192x8192   186.5122 ms     5.90 TFLOPS    2.6% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v2_reg_block_2d    8192x8192x8192    29.5264 ms    37.24 TFLOPS   16.5% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v3_double_buf_vec  8192x8192x8192    26.5423 ms    41.42 TFLOPS   18.4% cuBLAS  max_abs=3.12e-02
+[HGEMM fp16] v4_wmma_tc         8192x8192x8192     7.4276 ms   148.03 TFLOPS   65.7% cuBLAS  max_abs=0.00e+00
+[HGEMM fp16] v5_cublas_tc       8192x8192x8192     4.8954 ms   224.60 TFLOPS   99.7% cuBLAS  max_abs=0.00e+00
+=== 4. FlashAttention-2 Forward (Causal, Online Softmax) ===
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s137_d128       0.0423 ms   1.82 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s137_d128       0.0442 ms   1.74 TFLOPS 0.96x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s512_d128       0.3114 ms   3.45 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s512_d128       0.3031 ms   3.54 TFLOPS 1.03x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s1024_d128      1.0397 ms   4.13 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s1024_d128      0.9874 ms   4.35 TFLOPS 1.05x max_abs=1.22e-04
+[FlashAttn2 fp16] v0_naive_2pass   bh16_s2048_d128      3.7383 ms   4.60 TFLOPS 1.00x max_abs=1.22e-04
+[FlashAttn2 fp16] v1_tiled_online  bh16_s2048_d128      3.5464 ms   4.84 TFLOPS 1.05x max_abs=1.22e-04
+=== 5. Triton vs PyTorch (same GPU/shape) ===
+[Triton RMSNorm fp16] 2048x4096: eager=0.1413ms triton=0.0219ms (1529.2 GB/s, 6.44x, max_abs=3.91e-03)
+[Triton Softmax fp16] 2048x4096: torch=0.0343ms triton=0.0204ms (1641.0 GB/s, 1.68x, max_abs=7.63e-06)
+=== 6. Dual-Backend LLaMA2 Engine Verify + GPU Argmax/Reuse Ablation ===
+[ENGINE gpu_nvidia_cuda] layers=2 hidden=128 q/kv=4/2 prefill=217.15ms decode=0.53ms/tok kv_util=25.0%
+[VERIFY CPU vs GPU] max_abs_logits=4.172e-07 tokens_match=YES
+[ABLATION ARGMAX+REUSE] vocab=32000 steps=256 naive=0.0461 ms/step opt=0.0363 ms/step speedup=1.27x (tok=12345)
+[DONE] Logs: benchmarks/cuda_raw/cuda_bench_20261223_035829.log | Summary: benchmarks/summary.csv | Extended: benchmarks/summary_extended.csv
+=== 02 PROFILE ===
+[INFO] ncu not found; skipping.
+[INFO] nsys not found; skipping.
+=== 03 VLLM SERVING ===
+[INFO] Starting vLLM server on 127.0.0.1:8000 for Qwen/Qwen2.5-7B-Instruct (load_format=dummy)...
+[INFO] Server ready (41s).
+[API conc= 1 ok=16/16 load=dummy] out=  102.4 tok/s | goodput=0.80 req/s | TTFT p50=  46.1ms p99=  49.0ms | TPOT= 9.47ms ITL p99= 9.75ms
+[API conc= 2 ok=16/16 load=dummy] out=  193.8 tok/s | goodput=1.51 req/s | TTFT p50=  64.5ms p99=  82.3ms | TPOT= 9.89ms ITL p99=10.15ms
+[API conc= 4 ok=16/16 load=dummy] out=  369.2 tok/s | goodput=2.88 req/s | TTFT p50= 142.9ms p99= 151.4ms | TPOT= 9.96ms ITL p99=10.25ms
+[API conc= 8 ok=16/16 load=dummy] out=  670.7 tok/s | goodput=5.24 req/s | TTFT p50= 215.0ms p99= 280.8ms | TPOT=10.37ms ITL p99=10.68ms
+[API conc=16 ok=32/32 load=dummy] out= 1079.9 tok/s | goodput=7.38 req/s | TTFT p50= 354.6ms p99= 538.6ms | TPOT=12.25ms ITL p99=108.74ms
+[API conc=32 ok=64/64 load=dummy] out= 1692.2 tok/s | goodput=8.26 req/s | TTFT p50= 389.1ms p99=1060.2ms | TPOT=14.99ms ITL p99=128.73ms
+[SAVED] benchmarks/serving/qwen25_7b_sweep.json
+[APC ratio=0% shared=   0 ptoks=2048 load=dummy] cold= 139.0ms -> warm= 138.2ms ( +0.6%, 1.01x)
+[APC ratio=50% shared=1024 ptoks=2048 load=dummy] cold= 138.3ms -> warm=  77.6ms (+43.9%, 1.78x)
+[APC ratio=80% shared=1632 ptoks=2048 load=dummy] cold= 138.6ms -> warm=  44.2ms (+68.1%, 3.14x)
+[APC ratio=90% shared=1840 ptoks=2048 load=dummy] cold= 138.9ms -> warm=  30.3ms (+78.2%, 4.59x)
+[SAVED] benchmarks/serving/qwen25_7b_apc.json
+[INFO] Stopping vLLM server tree (pid=1062)...
+[INFO] Running Qwen3-VL-8B modality breakdown (load_format=dummy)...
+(MainProcess pid=1832) INFO 12-23 04:01:17 [api_utils.py:286] non-default args: {'load_format': 'dummy', 'dtype': 'bfloat16', 'max_model_len': 8192, 'gpu_memory_utilization': 0.9, 'disable_log_stats': True, 'limit_mm_per_prompt': {'image': 4}, 'model': 'Qwen/Qwen3-VL-8B-Instruct'}
+(MainProcess pid=1832) INFO 12-23 04:01:20 [model.py:733] Resolved architecture: Qwen3VLForConditionalGeneration
+(MainProcess pid=1832) INFO 12-23 04:01:20 [model.py:2152] Using max model len 8192
+Fetching 12 files:   0%|          | 0/12 [00:00<?, ?it/s]Fetching 12 files: 100%|██████████| 12/12 [00:00<00:00, 1564.26it/s]
+(MainProcess pid=1832) INFO 12-23 04:01:21 [scheduler.py:307] Chunked prefill is enabled with max_num_batched_tokens=8192.
+(MainProcess pid=1832) INFO 12-23 04:01:21 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=2058) INFO 12-23 04:01:27 [core.py:133] Initializing a V1 LLM engine (v0.32.0) with config: model='Qwen/Qwen3-VL-8B-Instruct', speculative_config=None, tokenizer='Qwen/Qwen3-VL-8B-Instruct', skip_tokenizer_init=False, tokenizer_mode=auto, revision=main, tokenizer_revision=main, trust_remote_code=False, dtype=torch.bfloat16, max_seq_len=8192, download_dir=None, load_format=dummy, tensor_parallel_size=1, pipeline_parallel_size=1, data_parallel_size=1, decode_context_parallel_size=1, dcp_comm_backend=ag_rs, disable_custom_all_reduce=False, quantization=None, quantization_config=None, enforce_eager=False, aux_output_config=AuxOutputConfig(enable_return_routed_experts=False, max_bytes=None), kv_cache_dtype=auto, device_config=cuda, structured_outputs_config=StructuredOutputsConfig(backend='auto', disable_any_whitespace=False, disable_additional_properties=False, reasoning_parser='', reasoning_parser_plugin='', enable_in_reasoning=False), observability_config=ObservabilityConfig(show_hidden_metrics_for_version=None, otlp_traces_endpoint=None, collect_detailed_traces=None, per_request_spec_decode_metrics='none', kv_cache_metrics=False, kv_cache_metrics_sample=0.01, custom_histogram_buckets=None, cudagraph_metrics=False, enable_layerwise_nvtx_tracing=False, enable_mfu_metrics=False, enable_mm_processor_stats=False, enable_logging_iteration_details=False, jit_monitor_mode='warn', jit_monitor_verbose=False), seed=0, served_model_name=Qwen/Qwen3-VL-8B-Instruct, enable_prefix_caching=True, enable_chunked_prefill=True, pooler_config=None, compilation_config={'mode': <CompilationMode.VLLM_COMPILE: 3>, 'debug_dump_path': None, 'cache_dir': '', 'compile_cache_save_format': 'binary', 'backend': 'inductor', 'custom_ops': ['none'], 'ir_enable_torch_wrap': True, 'splitting_ops': ['vllm::unified_attention_with_output', 'vllm::unified_mla_attention_with_output', 'vllm::mamba_mixer2', 'vllm::mamba_mixer', 'vllm::short_conv', 'vllm::qwen4_exp_ple_short_conv', 'vllm::qwen4_exp_qsa_with_output', 'vllm::qwen4_exp_qsa_prepare_with_output', 'vllm::linear_attention', 'vllm::qwen_gdn_attention_core', 'vllm::qwen_gdn_attention_core_fused_norm_packed', 'vllm::gdn_attention_core_xpu', 'vllm::olmo_hybrid_gdn_full_forward', 'vllm::sparse_attn_indexer', 'vllm::rocm_aiter_sparse_attn_indexer', 'vllm::deepseek_v4_attention', 'vllm::hpc_rope_norm_forward', 'vllm::unified_kv_cache_update', 'vllm::unified_mla_kv_cache_update'], 'compile_mm_encoder': False, 'cudagraph_mm_encoder': False, 'encoder_cudagraph_token_budgets': [], 'encoder_cudagraph_max_vision_items_per_batch': 0, 'encoder_cudagraph_max_frames_per_batch': None, 'cudagraph_decoder_replay': True, 'decoder_replay_cudagraph_capture_sizes': [], 'decoder_replay_trim_threshold': 768, 'compile_sizes': [], 'compile_ranges_endpoints': [8192], 'inductor_compile_config': {'enable_auto_functionalized_v2': False, 'combo_kernels': True, 'benchmark_combo_kernel': True}, 'inductor_passes': {}, 'cudagraph_mode': <CUDAGraphMode.FULL_AND_PIECEWISE: (2, 1)>, 'cudagraph_num_of_warmups': 1, 'cudagraph_capture_sizes': [1, 2, 4, 8, 16, 24, 32, 40, 48, 56, 64, 72, 80, 88, 96, 104, 112, 120, 128, 136, 144, 152, 160, 168, 176, 184, 192, 200, 208, 216, 224, 232, 240, 248, 256, 272, 288, 304, 320, 336, 352, 368, 384, 400, 416, 432, 448, 464, 480, 496, 512], 'cudagraph_copy_inputs': False, 'cudagraph_specialize_lora': True, 'use_inductor_graph_partition': False, 'pass_config': {'fuse_norm_quant': False, 'fuse_act_quant': False, 'fuse_attn_quant': False, 'fuse_allreduce_rms': False, 'enable_qk_norm_rope_fusion': False, 'fuse_rope_kvcache_cat_mla': False, 'fuse_act_padding': False, 'fuse_qk_norm_rope_kvcache': False}, 'max_cudagraph_capture_size': 512, 'dynamic_shapes_config': {'type': <DynamicShapesType.BACKED: 'backed'>, 'evaluate_guards': False, 'assume_32_bit_indexing': False}, 'local_cache_dir': None, 'fast_moe_cold_start': False, 'static_all_moe_layers': []}, kernel_config=KernelConfig(ir_op_priority=IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native']), enable_flashinfer_autotune=True, enable_rocm_segmented_attn_autotune=False, enable_cutedsl_warmup=True, enable_jit_warmup=True, moe_backend='auto', sparse_indexer_topk_backend='auto', linear_backend='auto', linear_backend_per_quant=None)
+(EngineCore pid=2058) INFO 12-23 04:01:28 [parallel_state.py:1906] world_size=1 rank=0 local_rank=0 distributed_init_method=file:///tmp/vllm_dist_e512b39a047544bd8b18e8c28b82af0f backend=nccl
+(EngineCore pid=2058) INFO 12-23 04:01:29 [parallel_state.py:2350] rank 0 in world size 1 is assigned as DP rank 0, PP rank 0, PCP rank 0, TP rank 0, ETP rank 0, EP rank N/A, EPLB rank N/A
+(EngineCore pid=2058) INFO 12-23 04:01:29 [gpu_worker.py:518] Using V2 Model Runner
+(EngineCore pid=2058) INFO 12-23 04:01:30 [model_runner.py:392] Loading model from scratch...
+(EngineCore pid=2058) INFO 12-23 04:01:30 [cuda.py:565] Using backend AttentionBackendEnum.FLASH_ATTN for vit attention
+(EngineCore pid=2058) INFO 12-23 04:01:30 [mm_encoder_attention.py:372] Using AttentionBackendEnum.FLASH_ATTN for MMEncoderAttention.
+(EngineCore pid=2058) INFO 12-23 04:01:30 [cuda.py:506] Using FLASH_ATTN attention backend out of potential backends: ['FLASH_ATTN', 'FLASHINFER', 'TRITON_ATTN', 'FLEX_ATTENTION'].
+(EngineCore pid=2058) INFO 12-23 04:01:30 [flash_attn.py:1117] Using FlashAttention version 2
+(EngineCore pid=2058) INFO 12-23 04:01:31 [base_loader.py:82] Initializing model took 1.093863 seconds
+(EngineCore pid=2058) INFO 12-23 04:01:32 [model_runner.py:424] Model loading took 16.63 GiB memory and 3.083175 seconds
+(EngineCore pid=2058) INFO 12-23 04:01:32 [topk_topp_sampler.py:124] Using FlashInfer for top-p & top-k sampling.
+(EngineCore pid=2058) INFO 12-23 04:01:32 [torch_utils.py:295] Reducing Torch threads from 25 to 1 for serving. Set OMP_NUM_THREADS in the external environment to override.
+(EngineCore pid=2058) INFO 12-23 04:01:32 [utils.py:347] Using LBNHC KV cache layout.
+(EngineCore pid=2058) INFO 12-23 04:01:33 [encoder_runner.py:131] Encoder cache will be initialized with a budget of 16384 tokens, and profiled with 1 image items of the maximum feature size.
+[transformers] Qwen3VL video processing does not apply the per-frame pixel cap the reference implementation (qwen-vl-utils) applies, so some videos cost far more tokens than they would there. In v5.22 the capped behavior will become the default and `cap_pixels_per_frame` will be removed. Pass `cap_pixels_per_frame=True` to adopt the reference behavior now, or `False` to keep the current behavior and silence this warning.
+(MainProcess pid=1832) INFO 12-23 04:01:35 [base.py:280] Multi-modal warmup completed in 8.293s
+(EngineCore pid=2058) INFO 12-23 04:01:37 [caching.py:342] reconstructed serializable fn from standalone compile artifacts. num_artifacts=5 num_submods=37
+(EngineCore pid=2058) INFO 12-23 04:01:37 [decorators.py:319] [backbone] Directly load AOT compilation from path /root/.cache/vllm/torch_compile_cache/torch_aot_compile/810ef81c199536c47bd30797c17bf8db0976853745215d645e5865291099172f/rank_0_0/model
+(EngineCore pid=2058) INFO 12-23 04:01:37 [monitor.py:62] [backbone] torch.compile took 0.27 s in total
+(EngineCore pid=2058) INFO 12-23 04:01:38 [monitor.py:91] [backbone] Initial profiling/warmup run took 0.02 s
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   2%|▏         | 1/51 [00:00<00:13,  3.76it/s]Capturing CUDA graphs (PIECEWISE):   6%|▌         | 3/51 [00:00<00:06,  7.76it/s]Capturing CUDA graphs (PIECEWISE):  10%|▉         | 5/51 [00:00<00:04,  9.79it/s]Capturing CUDA graphs (PIECEWISE):  14%|█▎        | 7/51 [00:00<00:03, 11.30it/s]Capturing CUDA graphs (PIECEWISE):  18%|█▊        | 9/51 [00:00<00:03, 12.42it/s]Capturing CUDA graphs (PIECEWISE):  22%|██▏       | 11/51 [00:00<00:03, 13.14it/s]Capturing CUDA graphs (PIECEWISE):  25%|██▌       | 13/51 [00:01<00:02, 13.77it/s]Capturing CUDA graphs (PIECEWISE):  29%|██▉       | 15/51 [00:01<00:02, 14.37it/s]Capturing CUDA graphs (PIECEWISE):  33%|███▎      | 17/51 [00:01<00:02, 13.54it/s]Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:01<00:01, 15.62it/s]Capturing CUDA graphs (PIECEWISE):  45%|████▌     | 23/51 [00:01<00:01, 17.07it/s]Capturing CUDA graphs (PIECEWISE):  51%|█████     | 26/51 [00:01<00:01, 18.20it/s]Capturing CUDA graphs (PIECEWISE):  57%|█████▋    | 29/51 [00:01<00:01, 19.18it/s]Capturing CUDA graphs (PIECEWISE):  63%|██████▎   | 32/51 [00:02<00:00, 19.89it/s]Capturing CUDA graphs (PIECEWISE):  67%|██████▋   | 34/51 [00:02<00:00, 19.42it/s]Capturing CUDA graphs (PIECEWISE):  73%|███████▎  | 37/51 [00:02<00:00, 20.36it/s]Capturing CUDA graphs (PIECEWISE):  78%|███████▊  | 40/51 [00:02<00:00, 19.83it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 16.92it/s]Capturing CUDA graphs (PIECEWISE):  86%|████████▋ | 44/51 [00:02<00:00, 16.72it/s]Capturing CUDA graphs (PIECEWISE):  92%|█████████▏| 47/51 [00:02<00:00, 18.66it/s]Capturing CUDA graphs (PIECEWISE):  98%|█████████▊| 50/51 [00:03<00:00, 20.33it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:03<00:00, 16.25it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/2 [00:00<?, ?it/s]Capturing CUDA graphs (FULL): 100%|██████████| 2/2 [00:00<00:00, 29.14it/s]
+(EngineCore pid=2058) INFO 12-23 04:01:43 [model_runner.py:1127] Graph capturing finished in 4 secs, took 0.35 GiB
+(EngineCore pid=2058) INFO 12-23 04:01:44 [gpu_worker.py:759] Available KV cache memory: 8.53 GiB
+(EngineCore pid=2058) INFO 12-23 04:01:44 [gpu_worker.py:774] CUDA graph memory profiling is enabled (default since v0.21.0). The current --gpu-memory-utilization=0.9000 is equivalent to --gpu-memory-utilization=0.8869 without CUDA graph memory profiling. To maintain the same effective KV cache size as before, increase --gpu-memory-utilization to 0.9131. To disable, set VLLM_MEMORY_PROFILER_ESTIMATE_CUDAGRAPHS=0.
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kv_cache_utils.py:2327] GPU KV cache size: 62,128 tokens, Maximum concurrency for 8,192 tokens per request: 7.58x
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kernel_warmup.py:176] JIT kernel warmup starting.
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kernel_warmup.py:189] JIT kernel warmup finished in 0.00s.
+(EngineCore pid=2058) INFO 12-23 04:01:44 [qwen_vl_triton_warmup.py:57] Warmed position embedding and vision rotary kernels on grids=[(1, 16, 16), (1, 16, 2), (1, 2, 16), (1, 2, 2)].
+(EngineCore pid=2058) INFO 12-23 04:01:44 [qwen_vl_triton_warmup.py:102] Warmed M-RoPE Triton kernels.
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kernel_warmup.py:460] Using FlashInfer autotune cache file: /root/.cache/vllm/flashinfer_autotune_cache/0.7.0.post1/120f/8bb61c3a456f6f155efda7d4bc54a2bfccca08ea94e7569aeca8ada748508bcc/autotune_configs_dp0_rank0.json
+2026-12-23 04:01:44,535 - INFO - autotuner.py:1046 - flashinfer.jit: [Autotuner]: Autotuning process starts ...
+(EngineCore pid=2058) INFO 12-23 04:01:44 [kernel_warmup.py:367] Running FlashInfer autotune with 8192 tokens and token buckets (1, 2, 4, 8, 16, 32, 64, 128, 256, 512, 768, 1024, 1280, 1536, 1792, 2048, 2560, 3072, 3584, 4096, 8192).
+2026-12-23 04:01:44,551 - INFO - autotuner.py:1069 - flashinfer.jit: [Autotuner]: Autotuning process ends
+Capturing CUDA graphs (PIECEWISE):   0%|          | 0/51 [00:00<?, ?it/s]Capturing CUDA graphs (PIECEWISE):   4%|▍         | 2/51 [00:00<00:04, 11.85it/s]Capturing CUDA graphs (PIECEWISE):   8%|▊         | 4/51 [00:00<00:03, 12.40it/s]Capturing CUDA graphs (PIECEWISE):  12%|█▏        | 6/51 [00:00<00:03, 13.06it/s]Capturing CUDA graphs (PIECEWISE):  16%|█▌        | 8/51 [00:00<00:03, 13.45it/s]Capturing CUDA graphs (PIECEWISE):  20%|█▉        | 10/51 [00:00<00:02, 13.77it/s]Capturing CUDA graphs (PIECEWISE):  24%|██▎       | 12/51 [00:00<00:02, 14.09it/s]Capturing CUDA graphs (PIECEWISE):  27%|██▋       | 14/51 [00:01<00:02, 14.61it/s]Capturing CUDA graphs (PIECEWISE):  31%|███▏      | 16/51 [00:01<00:02, 15.00it/s]Capturing CUDA graphs (PIECEWISE):  35%|███▌      | 18/51 [00:01<00:02, 16.18it/s]Capturing CUDA graphs (PIECEWISE):  39%|███▉      | 20/51 [00:01<00:01, 17.09it/s]Capturing CUDA graphs (PIECEWISE):  43%|████▎     | 22/51 [00:01<00:01, 17.80it/s]Capturing CUDA graphs (PIECEWISE):  47%|████▋     | 24/51 [00:01<00:01, 18.38it/s]Capturing CUDA graphs (PIECEWISE):  53%|█████▎    | 27/51 [00:01<00:01, 19.55it/s]Capturing CUDA graphs (PIECEWISE):  59%|█████▉    | 30/51 [00:01<00:01, 19.97it/s]Capturing CUDA graphs (PIECEWISE):  65%|██████▍   | 33/51 [00:01<00:00, 20.06it/s]Capturing CUDA graphs (PIECEWISE):  71%|███████   | 36/51 [00:02<00:00, 20.95it/s]Capturing CUDA graphs (PIECEWISE):  76%|███████▋  | 39/51 [00:02<00:00, 21.56it/s]Capturing CUDA graphs (PIECEWISE):  82%|████████▏ | 42/51 [00:02<00:00, 20.87it/s]Capturing CUDA graphs (PIECEWISE):  88%|████████▊ | 45/51 [00:02<00:00, 21.72it/s]Capturing CUDA graphs (PIECEWISE):  94%|█████████▍| 48/51 [00:02<00:00, 22.58it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 23.22it/s]Capturing CUDA graphs (PIECEWISE): 100%|██████████| 51/51 [00:02<00:00, 18.50it/s]
+Capturing CUDA graphs (FULL):   0%|          | 0/35 [00:00<?, ?it/s]Capturing CUDA graphs (FULL):   9%|▊         | 3/35 [00:00<00:01, 29.23it/s]Capturing CUDA graphs (FULL):  17%|█▋        | 6/35 [00:00<00:00, 29.65it/s]Capturing CUDA graphs (FULL):  29%|██▊       | 10/35 [00:00<00:00, 30.84it/s]Capturing CUDA graphs (FULL):  40%|████      | 14/35 [00:00<00:00, 32.48it/s]Capturing CUDA graphs (FULL):  51%|█████▏    | 18/35 [00:00<00:00, 34.08it/s]Capturing CUDA graphs (FULL):  63%|██████▎   | 22/35 [00:00<00:00, 35.52it/s]Capturing CUDA graphs (FULL):  77%|███████▋  | 27/35 [00:00<00:00, 37.38it/s]Capturing CUDA graphs (FULL):  89%|████████▊ | 31/35 [00:00<00:00, 30.42it/s]Capturing CUDA graphs (FULL): 100%|██████████| 35/35 [00:01<00:00, 33.48it/s]
+(EngineCore pid=2058) INFO 12-23 04:01:50 [model_runner.py:1127] Graph capturing finished in 5 secs, took 0.18 GiB
+(EngineCore pid=2058) INFO 12-23 04:01:50 [gpu_worker.py:971] CUDA graph pool memory: 0.18 GiB (actual), 0.41 GiB (estimated), difference: 0.24 GiB (134.4%).
+(EngineCore pid=2058) INFO 12-23 04:01:50 [gpu_worker.py:1034] Free memory on device (30.9/31.4 GiB) on startup. Desired GPU memory utilization is (0.9, 28.26 GiB). Actual usage is 17.1 GiB for consumed memory (weights + non-torch), 2.62 GiB for peak activation, and 0.18 GiB for CUDAGraph memory. Replace gpu_memory_utilization config with `--kv-cache-memory=8816249549` (8.21 GiB) to fit into requested memory, or `--kv-cache-memory=11655511552` (10.86 GiB) to fully utilize gpu memory. Current kv cache memory in use is 8.53 GiB.
+(EngineCore pid=2058) INFO 12-23 04:01:50 [jit_monitor.py:84] Kernel JIT monitor activated; monitored JIT compilations during inference will use mode=warn.
+(EngineCore pid=2058) INFO 12-23 04:01:51 [core.py:395] init engine (profile, create kv cache, warmup model) took 18.33 s (compilation: 0.27 s)
+(EngineCore pid=2058) INFO 12-23 04:01:51 [kernel.py:467] Final IR op priority after setting platform defaults: IrOpPriorityConfig(rms_norm=['native'], fused_add_rms_norm=['native'], gelu_and_mul_sparse=['triton', 'native'])
+(MainProcess pid=1832) INFO 12-23 04:01:51 [hf.py:648] Detected the chat template content format to be 'openai'. You can set `--chat-template-content-format` to override this.
+[VLM text_only    load=dummy] ptoks=  13 | prefill+ViT=  16.5ms ( 2.5%) | decode_est= 637.5ms | mem=    0.0 MB
+[VLM single_448   load=dummy] ptoks= 211 | prefill+ViT=  19.3ms ( 2.9%) | decode_est= 637.0ms | mem=    0.0 MB
+[VLM multi_4x448  load=dummy] ptoks= 805 | prefill+ViT=  22.9ms ( 3.5%) | decode_est= 640.1ms | mem=    0.0 MB
+[VLM single_896   load=dummy] ptoks= 799 | prefill+ViT=  22.7ms ( 3.4%) | decode_est= 640.3ms | mem=    0.0 MB
+[SAVED] benchmarks/serving/qwen3_vl_8b_breakdown.json
+(MainProcess pid=1832) INFO 12-23 04:02:05 [utils.py:628] [shutdown] Process manager: send sigterm to process EngineCore
+(EngineCore pid=2058) INFO 12-23 04:02:05 [core.py:1454] [shutdown] EngineCore: trigger received signal=SIGTERM
+(EngineCore pid=2058) INFO 12-23 04:02:05 [core.py:1635] [shutdown] EngineCore: start mode=abort timeout=0s
+(EngineCore pid=2058) INFO 12-23 04:02:05 [core.py:1666] [shutdown] EngineCore: request processing complete; starting resource teardown
+(EngineCore pid=2058) INFO 12-23 04:02:05 [core.py:1499] [shutdown] EngineCore: exiting busy loop
+[DONE] Serving benchmarks complete -> benchmarks/serving/
+=== 05 REPORT ===
+[INFO] matplotlib unavailable; skipping PNG generation (REPORT.md still generated).
+[SAVED] results/REPORT.md (figs=0, warnings=38)
+=== OUTPUT CHECK ===
+benchmarks/:
+total 84K
+drwxr-xr-x 1 root root   95 Dec 23 03:58 cuda_raw
+-rw-r--r-- 1  501 staff 642 Dec 22 08:57 env_mac_m5_local.json
+-rw-r--r-- 1 root root  817 Dec 23 03:58 env_nvidia_geforce_rtx_5090.json
+drwxr-xr-x 2 root root   10 Dec 23 03:18 ncu
+drwxr-xr-x 2 root root   10 Dec 23 03:18 nsys
+drwxr-xr-x 1 root root  137 Dec 23 04:01 serving
+-rw-r--r-- 1  501 staff 37K Dec 23 03:59 summary.csv
+-rw-r--r-- 1 root root  36K Dec 23 03:59 summary_extended.csv
+
+benchmarks/cuda_raw/:
+total 72K
+-rw-r--r-- 1 root root 13K Dec 23 03:18 cuda_bench_20261223_031727.log
+-rw-r--r-- 1 root root 13K Dec 23 03:59 cuda_bench_20261223_035829.log
+-rw-r--r-- 1 root root 35K Dec 23 04:02 full_run.log
+-rw-r--r-- 1 root root   4 Dec 23 03:58 run.pid
+
+benchmarks/nsys/:
+total 0
+
+benchmarks/serving/:
+total 56K
+-rw-r--r-- 1 root root 2.7K Dec 23 04:01 qwen25_7b_apc.json
+-rw-r--r-- 1 root root 4.7K Dec 23 04:00 qwen25_7b_sweep.json
+-rw-r--r-- 1 root root 2.9K Dec 23 04:02 qwen3_vl_8b_breakdown.json
+-rw-r--r-- 1 root root  38K Dec 23 04:01 vllm_server.log
+
+results/:
+total 36K
+-rw-r--r-- 1 root root 34K Dec 23 04:02 REPORT.md
+  215 benchmarks/summary.csv
+  223 benchmarks/summary_extended.csv
+  438 total
+=== [ALL DONE] Wed Dec 23 04:02:09 UTC 2026 ===

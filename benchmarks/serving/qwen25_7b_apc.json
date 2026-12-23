@@ -1,0 +1,120 @@
+{
+  "config": {
+    "prompt_len": 2048,
+    "output_len": 64,
+    "overlap_ratios": [
+      0.0,
+      0.5,
+      0.8,
+      0.9
+    ],
+    "repeats_per_ratio": 8,
+    "block_size": 16
+  },
+  "records": [
+    {
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "load_format": "dummy",
+      "block_size": 16,
+      "prompt_tokens_target": 2048,
+      "prompt_tokens_actual": 2048,
+      "block_aligned": true,
+      "shared_tokens_aligned": 0,
+      "overlap_ratio": 0.0,
+      "failed_requests": 0,
+      "cold_ttft_ms": 139.03,
+      "warm_ttft_median_ms": 138.24,
+      "warm_ttft_all_ms": [
+        137.91,
+        137.8,
+        145.48,
+        139.45,
+        138.31,
+        138.17,
+        138.18,
+        138.3
+      ],
+      "ttft_reduction_pct": 0.6,
+      "prefill_speedup_x": 1.01
+    },
+    {
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "load_format": "dummy",
+      "block_size": 16,
+      "prompt_tokens_target": 2048,
+      "prompt_tokens_actual": 2048,
+      "block_aligned": true,
+      "shared_tokens_aligned": 1024,
+      "overlap_ratio": 0.5,
+      "failed_requests": 0,
+      "cold_ttft_ms": 138.31,
+      "warm_ttft_median_ms": 77.56,
+      "warm_ttft_all_ms": [
+        77.63,
+        77.48,
+        77.43,
+        77.79,
+        77.85,
+        77.55,
+        77.57,
+        77.49
+      ],
+      "ttft_reduction_pct": 43.9,
+      "prefill_speedup_x": 1.78
+    },
+    {
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "load_format": "dummy",
+      "block_size": 16,
+      "prompt_tokens_target": 2048,
+      "prompt_tokens_actual": 2048,
+      "block_aligned": true,
+      "shared_tokens_aligned": 1632,
+      "overlap_ratio": 0.8,
+      "failed_requests": 0,
+      "cold_ttft_ms": 138.62,
+      "warm_ttft_median_ms": 44.21,
+      "warm_ttft_all_ms": [
+        44.54,
+        44.19,
+        44.16,
+        44.19,
+        44.28,
+        45.18,
+        44.24,
+        44.19
+      ],
+      "ttft_reduction_pct": 68.1,
+      "prefill_speedup_x": 3.14
+    },
+    {
+      "model": "Qwen/Qwen2.5-7B-Instruct",
+      "gpu_name": "NVIDIA GeForce RTX 5090",
+      "load_format": "dummy",
+      "block_size": 16,
+      "prompt_tokens_target": 2048,
+      "prompt_tokens_actual": 2048,
+      "block_aligned": true,
+      "shared_tokens_aligned": 1840,
+      "overlap_ratio": 0.9,
+      "failed_requests": 0,
+      "cold_ttft_ms": 138.88,
+      "warm_ttft_median_ms": 30.27,
+      "warm_ttft_all_ms": [
+        30.5,
+        31.15,
+        30.25,
+        30.29,
+        30.21,
+        30.23,
+        31.27,
+        29.86
+      ],
+      "ttft_reduction_pct": 78.2,
+      "prefill_speedup_x": 4.59
+    }
+  ]
+}
