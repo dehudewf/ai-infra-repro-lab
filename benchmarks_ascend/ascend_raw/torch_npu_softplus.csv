@@ -1,0 +1,13 @@
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,notes
+Ascend_910B2C,torch_npu_softplus,fp16,1024,0.003621,1.13,7.790e-03,2.916e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,16384,0.005083,12.89,7.811e-03,3.273e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,1048576,0.020045,209.25,7.812e-03,3.279e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,4194304,0.071846,233.52,7.812e-03,3.278e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,16777216,0.280491,239.26,7.812e-03,3.279e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,100003,0.005099,78.46,7.812e-03,3.277e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,1024,0.005041,1.63,1.907e-06,1.981e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,16384,0.004914,26.67,1.907e-06,2.361e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,1048576,0.019444,431.42,1.907e-06,3.390e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,4194304,0.069745,481.10,1.907e-06,3.414e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,16777216,0.273002,491.64,1.907e-06,3.515e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,100003,0.007252,110.32,1.907e-06,3.010e-07,CANN_9.2.1_baseline_not_310B

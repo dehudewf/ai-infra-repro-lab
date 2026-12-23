@@ -1,0 +1,191 @@
+=== FULL TORCH_NPU BASELINE CSV ===
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,notes
+Ascend_910B2C,torch_npu_softplus,fp16,1024,0.003621,1.13,7.790e-03,2.916e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,16384,0.005083,12.89,7.811e-03,3.273e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,1048576,0.020045,209.25,7.812e-03,3.279e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,4194304,0.071846,233.52,7.812e-03,3.278e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,16777216,0.280491,239.26,7.812e-03,3.279e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp16,100003,0.005099,78.46,7.812e-03,3.277e-02,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,1024,0.005041,1.63,1.907e-06,1.981e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,16384,0.004914,26.67,1.907e-06,2.361e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,1048576,0.019444,431.42,1.907e-06,3.390e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,4194304,0.069745,481.10,1.907e-06,3.414e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,16777216,0.273002,491.64,1.907e-06,3.515e-07,CANN_9.2.1_baseline_not_310B
+Ascend_910B2C,torch_npu_softplus,fp32,100003,0.007252,110.32,1.907e-06,3.010e-07,CANN_9.2.1_baseline_not_310B
+=== SAVE ORIGINAL MSOPGEN TEMPLATES ===
+=== WRITE ASCENDC SOFTPLUS (32B ALIGN + DATACOPYPAD + SINGLE/DOUBLE BUFFER) ===
+=== COMPILE VIA MSOPGEN ===
+usage: msopgen compile [-h] -i DIR [-c DIR] [-q]
+msopgen compile: error: the following arguments are required: -i/--input
+-- The C compiler identification is GNU 12.3.1
+-- The CXX compiler identification is GNU 12.3.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/tmp/ascend_work/softplus_proj/build/
+INFO target name: cust_tf_parsers
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_opapi
+INFO target name: cust_op_proto
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1290 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1343 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1352 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1412 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1421 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+INFO target name: ascendc_kernels
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1681 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1690 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+-- Build files have been written to: /tmp/ascend_work/softplus_proj/build
+[  7%] Generating scripts/install.sh, scripts/upgrade.sh, scripts/uninstall.sh
+[ 23%] Building CXX object framework/tf_plugin/CMakeFiles/cust_tf_parsers.dir/tensorflow_softplus_custom_plugin.cc.o
+[ 23%] Building CXX object op_host/CMakeFiles/cust_opapi.dir/__/autogen/aclnn_softplus_custom.cpp.o
+[ 38%] Building CXX object op_host/CMakeFiles/cust_optiling.dir/softplus_custom.cpp.o
+[ 53%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 53%] Generating ../autogen/copy_kernel_src.timestamp
+[ 53%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/softplus_custom.cpp.o
+[ 53%] Built target gen_version_info
+/tmp/ascend_work/softplus_proj/build/autogen /tmp/ascend_work/softplus_proj/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core
+[ 61%] Building CXX object op_host/CMakeFiles/cust_op_proto.dir/__/autogen/op_proto.cc.o
+[ 61%] Built target modify_vendor
+[INFO] Succeeded generated /tmp/ascend_work/softplus_proj/build/op_kernel/ascendc_kernels/tbe/op_info_cfg/ai_core/npu_supported_ops.json
+[ 61%] Built target customize_npu_supported_ops
+[ 61%] Built target customize_update_so_names
+[ 61%] Built target ascendc_kernels_copy_kernel_srcs
+[ 69%] Generating ascendc_kernels/tbe/op_info_cfg/ai_core/ascend910b/aic-ascend910b-ops-info.json
+
+
+==============check valid for ops info start==============
+==============check valid for ops info end================
+
+
+Compile op info cfg successfully.
+[ 69%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 69%] Built target cust_opapi
+[ 76%] Linking CXX shared library libcust_opapi.so
+[ 76%] Built target customize_ascendc_cust_opapi
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/continuous_vector.h:20,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/runtime_attrs.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/infer_shape_context.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_impl_registry.h:19,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_def.h:19,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_def_registry.h:14,
+                 from /tmp/ascend_work/softplus_proj/op_host/softplus_custom.cpp:2:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_error_codes.h:15:122: note: '#pragma message: Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include "graph/error_codes.h" instead.'
+   15 |     "Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include \"graph/error_codes.h\" instead.")
+      |                                                                                                                          ^
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:17:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_api_types.h:15:122: note: '#pragma message: Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include "ge_common_api_types.h" instead.'
+   15 |     "Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include \"ge_common_api_types.h\" instead.")
+      |                                                                                                                          ^
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/continuous_vector.h:20,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/runtime_attrs.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/infer_shape_context.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_impl_registry.h:19,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_def.h:19,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_def_registry.h:14,
+                 from /tmp/ascend_work/softplus_proj/op_host/softplus_custom.cpp:2:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_error_codes.h:15:122: note: '#pragma message: Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include "graph/error_codes.h" instead.'
+   15 |     "Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include \"graph/error_codes.h\" instead.")
+      |                                                                                                                          ^
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:17:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_api_types.h:15:122: note: '#pragma message: Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include "ge_common_api_types.h" instead.'
+   15 |     "Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include \"ge_common_api_types.h\" instead.")
+      |                                                                                                                          ^
+[ 84%] Linking CXX shared library libcust_tf_parsers.so
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/continuous_vector.h:20,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/runtime_attrs.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/exe_graph/runtime/infer_shape_context.h:16,
+                 from /usr/local/Ascend/cann-9.2.1/include/register/op_impl_registry.h:19,
+                 from /tmp/ascend_work/softplus_proj/build/autogen/op_proto.h:5,
+                 from /tmp/ascend_work/softplus_proj/build/autogen/op_proto.cc:1:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_error_codes.h:15:122: note: '#pragma message: Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include "graph/error_codes.h" instead.'
+   15 |     "Warning: ge_error_codes.h is deprecated and will be removed after 2027-06. Include \"graph/error_codes.h\" instead.")
+      |                                                                                                                          ^
+In file included from /usr/local/Ascend/cann-9.2.1/include/external/ge_common/api_error_codes.h:17:
+/usr/local/Ascend/cann-9.2.1/include/external/ge_common/ge_api_types.h:15:122: note: '#pragma message: Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include "ge_common_api_types.h" instead.'
+   15 |     "Warning: ge_api_types.h is deprecated and will be removed after 2027-06. Include \"ge_common_api_types.h\" instead.")
+      |                                                                                                                          ^
+[ 84%] Built target cust_tf_parsers
+[ 84%] Built target cust_op_proto
+[ 92%] Linking CXX shared library libcust_opsproto_rt2.0.so
+[ 92%] Built target cust_optiling
+[100%] Linking CXX shared library libcust_opmaster_rt2.0.so
+[100%] Built target customize_ascendc_cust_op_proto
+[100%] Built target customize_ascendc_cust_optiling
+[100%] Built target optiling_compat
+=== BUILD OUT ===
+/tmp/ascend_work/softplus_proj/build/autogen/aclnn_softplus_custom.h
+/tmp/ascend_work/softplus_proj/build/op_host/libcust_opapi.so
+=== COMPILE & RUN ACLNN RUNNER + MSPROF ===
+[WARN] custom opp headers/libs not found after build (check compile output above)
+=== [STEP 2 DONE] Wed Dec 23 09:27:56 UTC 2026 ===

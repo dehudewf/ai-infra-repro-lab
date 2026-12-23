@@ -13,6 +13,7 @@ benchmarks/**/*.ncu-rep
 benchmarks/**/*.nsys-rep
 benchmarks/**/*.sqlite
 benchmarks/**/*.qdrep
+benchmarks_*/**/msprof_out/
 
 # Python & caches
 __pycache__/

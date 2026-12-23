@@ -1,0 +1,164 @@
+=== START Wed Dec 23 09:18:18 UTC 2026 ===
+=== OS / MEM / DISK ===
+Linux 5.15.0-113-generic x86_64
+128
+               total        used        free      shared  buff/cache   available
+Mem:            64Gi       6.4Gi        57Gi          0B          0B        57Gi
+Swap:             0B          0B          0B
+Filesystem      Size  Used Avail Use% Mounted on
+overlay          30G  647M   30G   3% /
+overlay          30G  647M   30G   3% /
+=== DEV DAVINCI & NPU-SMI ===
+crw-rw---- 1 root root 511, 1 Dec 23 09:14 /dev/davinci1
+crw------- 1 root root 234, 0 Dec 23 09:14 /dev/davinci_manager
+/usr/local/sbin/npu-smi
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |
+| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |
++===========================+===============+======================================================================+
+| 1     910B2C              | OK            | 89.4                 32                      0    / 0                |
+| 0                         | 0000:19:00.0  | 0                    0    / 0                3489 / 65536            |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| No running processes found in NPU 1                                                                              |
++===========================+===============+======================================================================+
+=== CANN TOOLKIT DIRS ===
+/usr/local/Ascend/ascend-toolkit
+/usr/local/Ascend/ascend-toolkit/latest
+/usr/local/Ascend/ascend-toolkit/set_env.sh
+/usr/local/Ascend/cann
+/usr/local/Ascend/cann-9.2.1
+/usr/local/Ascend/driver
+/usr/local/Ascend/nnal
+[SOURCE] /usr/local/Ascend/ascend-toolkit/set_env.sh
+[SOURCE] /usr/local/Ascend/ascend-toolkit/latest/set_env.sh
+[SOURCE] /usr/local/Ascend/nnal/atb/set_env.sh
+ASCEND_HOME_PATH=/usr/local/Ascend/cann-9.2.1 ASCEND_TOOLKIT_HOME=/usr/local/Ascend/cann-9.2.1
+Version=9.2.1
+version_dir=cann
+required_package_runtime_version="9.2"
+required_package_ge-executor_version="9.2"
+required_package_metadef_version="9.2"
+required_package_bisheng-compiler_version="9.2"
+required_package_tbe-tik_version="9.2"
+timestamp=20261026_000125081
+=== TOOL PROBE ===
+FOUND: npu-smi -> /usr/local/sbin/npu-smi
+FOUND: msopgen -> /usr/local/Ascend/cann-9.2.1/bin/msopgen
+FOUND: msprof -> /usr/local/Ascend/cann-9.2.1/bin/msprof
+FOUND: bisheng -> /usr/local/Ascend/cann-9.2.1/bin/bisheng
+FOUND: ccec -> /usr/local/Ascend/cann-9.2.1/bin/ccec
+FOUND: cmake -> /usr/local/python3.12.16/bin/cmake
+FOUND: g++ -> /usr/bin/g++
+FOUND: clang++ -> /usr/bin/clang++
+FOUND: atc -> /usr/local/Ascend/cann-9.2.1/bin/atc
+=== ENV SNAPSHOT ===
+INFO 12-23 09:18:26 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-23 09:18:26 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-23 09:18:26 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:13: FutureWarning: triton.language.extra.cann.extension.atan2 is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.atan2 instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.atan2")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:35: FutureWarning: triton.language.extra.cann.extension.isfinited is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.isfinited instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.isfinited")
+/usr/local/python3.12.16/lib/python3.12/site-packages/triton/language/extra/cann/extension/math_ops.py:49: FutureWarning: triton.language.extra.cann.extension.finitef is deprecated and will be removed in the next release; use triton.language.extra.cann.libdevice.finitef instead.
+  @_deprecated(replacement="triton.language.extra.cann.libdevice.finitef")
+INFO 12-23 09:18:26 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-23 09:18:26 [platform.py:74] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+{
+  "tag": "ascend_910b2c",
+  "timestamp_utc": "2026-12-23T09:18:23.974413+00:00",
+  "os": "Linux-5.15.0-113-generic-x86_64-with-glibc2.38",
+  "arch": "x86_64",
+  "python": "3.12.16",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": null,
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": false,
+    "mxcc": false,
+    "cucc": false,
+    "npu_smi": true,
+    "cmake": true,
+    "clangpp": true
+  },
+  "nvidia_smi": null,
+  "mx_smi_summary": null,
+  "mac_cpu": null,
+  "torch": {
+    "version": "2.10.0+cpu",
+    "cuda_available": false,
+    "cuda_version": null,
+    "mps_available": false,
+    "device_name": null
+  },
+  "vllm_version": "0.30.0",
+  "ncu_permission": "UNAVAILABLE"
+}
+[SAVED] benchmarks/env_ascend_910b2c.json
+=== PYTHON / TORCH_NPU PROBE ===
+-- Checking: python3
+  torch 2.10.0+cpu  npu_avail=True
+  torch_npu 2.10.0.post7 
+INFO 12-23 09:18:30 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-23 09:18:30 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-23 09:18:30 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 09:18:30 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-23 09:18:30 [platform.py:74] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+  vllm 0.30.0 
+  vllm_ascend installed 
+-- Checking: /usr/local/python3.12.16/bin/python3
+  torch 2.10.0+cpu  npu_avail=True
+  torch_npu 2.10.0.post7 
+INFO 12-23 09:18:34 [__init__.py:52] Available plugins for group vllm.platform_plugins:
+INFO 12-23 09:18:34 [__init__.py:54] - ascend -> vllm_ascend:register
+INFO 12-23 09:18:34 [__init__.py:57] All plugins in this group will be loaded. Set `VLLM_PLUGINS` to control which plugins to load.
+INFO 12-23 09:18:34 [__init__.py:272] Platform plugin ascend is activated
+INFO 12-23 09:18:34 [platform.py:74] Breakable CUDAGraph on Ascend is opt-in; using VLLM_USE_BREAKABLE_CUDAGRAPH=0.
+  vllm 0.30.0 
+  vllm_ascend installed 
+=== ASCENDC TILING & NUMERICAL REF TESTS ===
+[PASS] AscendC tiling invariants: 36 valid + 4 boundary rejections OK
+[PASS] Softplus numerical stability: FP32 max_abs=2.98e-08, FP16 max_abs=1.10e-03
+[INFO] NPU hardware execution: Pending Hardware (requires Atlas 200I DK A2 / Ascend 310B)
+=== CHECK MSOPGEN OP_TEMPLATE ===
+Description:
+  Generate, extend, and compile Ascend custom operator projects, and parse
+  simulator pipeline dump data.
+
+Usage:
+  msopgen <command> [options]
+
+Required arguments:
+  <command>                 Command to run.
+    gen                     Generate or extend an operator project.
+    compile                 Compile an operator project.
+    sim                     Parse simulator pipeline dump data.
+
+Optional arguments:
+  -h, --help                Show this help message.
+  -V, --version             Show version information.
+
+Examples:
+  msopgen gen -i ./op.json -c ai_core-ascend910B4 -lan cpp -out ./MyOp
+  msopgen compile -i ./MyOp
+  msopgen sim -c core0 -d ./dump -out ./trace
+
+Output:
+  Results are written according to the selected command and its output path.
+
+Troubleshooting:
+  Run 'msopgen <command> -h' for command-specific options, and check required
+  arguments and input paths when a command fails.
+=== CHECK ASCENDC HEADERS ===
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/asc/include/kernel_operator.h
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/ascendc/include/basic_api/kernel_operator.h
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/include/ascendc/basic_api/kernel_operator.h
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/include/register/asc/op_def_registry.h
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/include/register/op_def_registry.h
+/usr/local/Ascend/cann-9.2.1/x86_64-linux/tikcpp/tikcfw/kernel_operator.h
+=== [PROBE DONE] Wed Dec 23 09:18:38 UTC 2026 ===

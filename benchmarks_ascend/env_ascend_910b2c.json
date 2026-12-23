@@ -1,0 +1,31 @@
+{
+  "tag": "ascend_910b2c",
+  "timestamp_utc": "2026-12-23T09:18:23.974413+00:00",
+  "os": "Linux-5.15.0-113-generic-x86_64-with-glibc2.38",
+  "arch": "x86_64",
+  "python": "3.12.16",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": null,
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": false,
+    "mxcc": false,
+    "cucc": false,
+    "npu_smi": true,
+    "cmake": true,
+    "clangpp": true
+  },
+  "nvidia_smi": null,
+  "mx_smi_summary": null,
+  "mac_cpu": null,
+  "torch": {
+    "version": "2.10.0+cpu",
+    "cuda_available": false,
+    "cuda_version": null,
+    "mps_available": false,
+    "device_name": null
+  },
+  "vllm_version": "0.30.0",
+  "ncu_permission": "UNAVAILABLE"
+}

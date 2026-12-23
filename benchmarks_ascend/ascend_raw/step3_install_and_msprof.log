@@ -1,0 +1,78 @@
+=== INSTALL CUSTOM OPP ===
+[  7%] Built target customize_npu_supported_ops
+[ 15%] Built target ascendc_kernels_copy_kernel_srcs
+[ 23%] Built target cust_opapi
+[ 38%] Built target cust_tf_parsers
+[ 46%] Built target cust_optiling
+[ 46%] Built target gen_version_info
+[ 61%] Built target cust_op_proto
+[ 69%] Built target modify_vendor
+[ 76%] Built target ascendc_kernels_ops_info_gen_ascend910b
+[ 84%] Built target customize_ascendc_cust_opapi
+[ 92%] Built target customize_ascendc_cust_optiling
+[100%] Built target customize_ascendc_cust_op_proto
+[100%] Built target customize_update_so_names
+[100%] Built target optiling_compat
+Install the project...
+-- Install configuration: ""
+-- Up-to-date: /tmp/ascend_work/softplus_proj/build
+-- Installing: /tmp/ascend_work/softplus_proj/build/help.info
+-- Installing: /tmp/ascend_work/softplus_proj/build/install.sh
+-- Installing: /tmp/ascend_work/softplus_proj/build/uninstall.sh
+-- Installing: /tmp/ascend_work/softplus_proj/build/upgrade.sh
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/version.info
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/framework/tensorflow/libcust_tf_parsers.so
+-- Set non-toolchain portion of runtime path of "/tmp/ascend_work/softplus_proj/build/packages/vendors/customize/framework/tensorflow/libcust_tf_parsers.so" to ""
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64/libcust_opmaster_rt2.0.so
+-- Set non-toolchain portion of runtime path of "/tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/op_tiling/lib/linux/x86_64/libcust_opmaster_rt2.0.so" to ""
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/op_tiling/liboptiling.so
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_proto/lib/linux/x86_64/libcust_opsproto_rt2.0.so
+-- Set non-toolchain portion of runtime path of "/tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_proto/lib/linux/x86_64/libcust_opsproto_rt2.0.so" to ""
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_proto/inc/op_proto.h
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_api/lib/libcust_opapi.so
+-- Set non-toolchain portion of runtime path of "/tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_api/lib/libcust_opapi.so" to ""
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_api/include/aclnn_softplus_custom.h
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/customize_impl/dynamic/
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/customize_impl/dynamic//softplus_custom_tiling.h
+-- Installing: /tmp/ascend_work/softplus_proj/build/packages/vendors/customize/op_impl/ai_core/tbe/customize_impl/dynamic//softplus_custom.cpp
+CMake Error at op_kernel/cmake_install.cmake:50 (file):
+  file INSTALL cannot find
+  "/tmp/ascend_work/softplus_proj/build/op_kernel/ascendc_kernels/binary/ascend910b":
+  No such file or directory.
+Call Stack (most recent call first):
+  cmake_install.cmake:69 (include)
+
+
+make: *** [Makefile:120: install] Error 1
+=== LOCATE INSTALLED / BUILD OPP ===
+OP_INC=/tmp/ascend_work/softplus_proj/build/autogen
+OP_LIB=/tmp/ascend_work/softplus_proj/build/op_host
+OPP_DIR=/tmp/ascend_work/softplus_proj/build/packages/vendors/customize
+=== RUN ACLNN_BENCH + MSPROF ===
+[INFO] Start profiling....
+[ERR] GetWorkspaceSize n=1024 st=161001
+[ERR] GetWorkspaceSize n=16384 st=161001
+[ERR] GetWorkspaceSize n=1048576 st=161001
+[ERR] GetWorkspaceSize n=4194304 st=161001
+[ERR] GetWorkspaceSize n=16777216 st=161001
+[ERR] GetWorkspaceSize n=100003 st=161001
+[INFO] Start export data in PROF_000001_20261223093055482_00004351JEGPNOJE.
+Wed 23 Dec 2026 09:31:01 [WARNING] [MSVP] [4391] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Wed 23 Dec 2026 09:31:01 [INFO] [MSVP] [4391] msprof_cpp_pipeline.py: Run full C pipeline.
+Wed 23 Dec 2026 09:31:01 [INFO] [MSVP] [4391] msprof_cpp_pipeline.py: Full C pipeline completed.
+Wed 23 Dec 2026 09:31:02 [WARNING] [MSVP] [4463] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Wed 23 Dec 2026 09:31:02 [INFO] [MSVP] [4463] msprof_cpp_pipeline.py: Run full C pipeline.
+Wed 23 Dec 2026 09:31:02 [INFO] [MSVP] [4463] msprof_cpp_pipeline.py: Full C pipeline completed.
+[INFO] Export all data in PROF_000001_20261223093055482_00004351JEGPNOJE done.
+[INFO] Start query data in PROF_000001_20261223093055482_00004351JEGPNOJE.
+Wed 23 Dec 2026 09:31:03 [WARNING] [MSVP] [4477] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Job Info	Device ID	Dir Name	Collection Time           	Model ID	Iteration Number	Top Time Iteration	Rank ID	
+
+NA      	         	host    	2026-12-23 09:30:56.172896	N/A     	N/A             	N/A               	-1     	
+
+NA      	0        	device_0	2026-12-23 09:30:56.174654	N/A     	N/A             	N/A               	-1     	
+
+[INFO] Query all data in PROF_000001_20261223093055482_00004351JEGPNOJE done.
+[INFO] Profiling finished.
+[INFO] Process profiling data complete. Data is saved in /root/ai-infra-repro-lab/benchmarks/ascend_raw/msprof_out/PROF_000001_20261223093055482_00004351JEGPNOJE
+=== [STEP 3 DONE] Wed Dec 23 09:31:04 UTC 2026 ===

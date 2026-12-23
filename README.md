@@ -33,7 +33,7 @@
 | **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | ✅ **RTX 5090** (`load_format=dummy`: `1692.2 tok/s`, `APC 4.59×`) |
 | **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | ✅ **RTX 5090** (`load_format=dummy`: `13→805` tokens) |
 | **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ **MetaX C550** (`CPU/GPU 4.17e-7`, `Argmax 1.33×`, `mcBLAS 271.38 TFLOPS`) |
-| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | `Pending Hardware` (Ascend 310B / 910B2) |
+| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | 🟡 **Ascend 910B2C** (`torch_npu 491.64 GB/s` + `CANN 9.2.1` Host 编译 100%) · device `.o` & 310B `Pending` |
 | **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
 
 ---
@@ -87,6 +87,28 @@
   <img src="results/c550/figs/roofline_measured.png" width="49%" alt="MetaX C550 Measured Roofline" />
   <img src="results/c550/figs/hgemm_ladder.png" width="49%" alt="MetaX C550 HGEMM Ladder" />
 </p>
+
+---
+
+## Standalone Ascend 910B2C Verification (`64 GB HBM2e`, `CANN 9.2.1`, `NOT Ascend 310B`)
+
+> Kept **strictly separate** from RTX 5090 and MetaX C550: [`benchmarks_ascend/env_ascend_910b2c.json`](benchmarks_ascend/env_ascend_910b2c.json) · [`benchmarks_ascend/ascend_raw/torch_npu_softplus.csv`](benchmarks_ascend/ascend_raw/torch_npu_softplus.csv)  
+> **Hardware honesty note**: Ascend 910B2C is a data-center HBM2e NPU (`cube_core_num=24`, `vector_core_num=48`, `L2=192MB`), **NOT** the edge `Ascend 310B (Atlas 200I DK A2, LPDDR4X 25.6–51.2 GB/s)` board.  
+> **Status transparency**:
+> - ✅ `torch_npu 2.10.0.post7` `F.softplus` baseline (`FP16` + `FP32`, 6 shapes incl. `100003` odd tail) measured on real NPU via `torch.npu.Event`.
+> - ✅ `msopgen` + `CANN 9.2.1` Host libraries (`libcust_opapi.so`, `libcust_opsproto_rt2.0.so`, `libcust_opmaster_rt2.0.so`, `aclnn_softplus_custom.h`) built cleanly to `100%`.
+> - ⏳ Custom device kernel `.o` binary (`binary/ascend910b` target) was not yet built before session ended (`aclnnSoftplusCustomGetWorkspaceSize` returned `161001`); `Ascend 310B` remains `Pending Hardware`.
+
+| `torch_npu` Softplus (`Ascend 910B2C`, `CANN 9.2.1`) | `n` | Latency (ms) | Effective BW (GB/s) | Max Abs Err |
+| :--- | ---: | ---: | ---: | ---: |
+| `fp16` | `1,048,576` | `0.0200` | `209.25` | `7.81e-03` |
+| `fp16` | `4,194,304` | `0.0718` | `233.52` | `7.81e-03` |
+| `fp16` | `16,777,216` | `0.2805` | `239.26` | `7.81e-03` |
+| `fp16` (odd tail) | `100,003` | `0.0051` | `78.46` | `7.81e-03` |
+| `fp32` | `1,048,576` | `0.0194` | `431.42` | `1.91e-06` |
+| `fp32` | `4,194,304` | `0.0697` | `481.10` | `1.91e-06` |
+| `fp32` | `16,777,216` | `0.2730` | **`491.64`** | `1.91e-06` |
+| `fp32` (odd tail) | `100,003` | `0.0073` | `110.32` | `1.91e-06` |
 
 ---
 
