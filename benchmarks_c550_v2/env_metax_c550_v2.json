@@ -1,0 +1,25 @@
+{
+  "tag": "metax_c550_v2",
+  "timestamp_utc": "2026-12-26T09:02:30.251403+00:00",
+  "os": "Linux-5.15.0-119-generic-x86_64-with-glibc2.39",
+  "arch": "x86_64",
+  "python": "3.12.3",
+  "git_commit": "UNAVAILABLE (CalledProcessError)",
+  "tools": {
+    "nvcc": "InstalledDir: /opt/maca-3.9.0/mxgpu_llvm/bin",
+    "ncu": false,
+    "nsys": false,
+    "mx_smi": true,
+    "mxcc": true,
+    "cucc": true,
+    "npu_smi": false,
+    "cmake": false,
+    "clangpp": false
+  },
+  "nvidia_smi": null,
+  "mx_smi_summary": "mx-smi  version: 2.3.4\n\n=================== MetaX System Management Interface Log ===================\nTimestamp                                         : Sat Dec 26 17:02:30 2026\n\nAttached GPUs                                     : 1\n+---------------------------------------------------------------------------------+\n| MX-SMI 2.3.4                       Kernel Mode Driver Version: 3.100.1          |\n| MACA Version: 3.9.0.31             BIOS Version: 1.38.5.0                       |\n|------------------+-----------------+---------------------+----------------------|\n| Board       Name | GPU   Persist-M | Bus-id              | GPU-Util      sGPU-M |\n| Pwr:Usage/Cap    | Temp       Perf | Memory-Usage        | GPU-State            |\n|==================+=================+=====================+======================|\n| 0     MetaX C550 | 0           Off | 0000:5c:00.0        | 0%          Disabled |\n| 98W / 450W       | 37C          P0 | 860/65536 MiB       | Available            |\n+------------------+-----------------+---------------------+----------------------+\n\n+---------------------------------------------------------------------------------+\n| Process:                                                                        |\n|  GPU                    PID         Process Name                 GPU Memory     |\n|                                                                  Usage(MiB)     |\n|=================================================================================|\n|  no process found                                                               |\n+---------------------------------------------------------------------------------+\n\nEnd of Log",
+  "mac_cpu": null,
+  "torch": null,
+  "vllm_version": null,
+  "ncu_permission": "UNAVAILABLE"
+}

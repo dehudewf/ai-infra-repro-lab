@@ -1,0 +1,3 @@
+date,gpu,cuda,kernel,dtype,input_shape,ms,gbps,tflops,max_abs_err,max_rel_err,speedup,notes
+2026-12-26,MetaX_C550,see_env_json,argmax_naive_d2h,fp32,vocab32000,0.112202,0,0,0,0,1.0,malloc_per_step+full_d2h+cpu_argmax
+2026-12-26,MetaX_C550,see_env_json,argmax_gpu_reuse,fp32,vocab32000,0.085726,0,0,0,0,1.30884,reused_buf+gpu_argmax+4B_d2h

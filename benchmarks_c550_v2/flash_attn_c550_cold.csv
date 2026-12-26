@@ -1,0 +1,4 @@
+date,gpu,cuda,kernel,dtype,input_shape,ms,gbps,tflops,max_abs_err,max_rel_err,speedup,notes
+2026-12-26,MetaX C550,11.6,fa2_v0_naive_2pass,fp16,bh16_s1024_d128,7.193702,0.00,0.5970,1.218e-04,2.486e-03,1.000,baseline_2pass
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online,fp16,bh16_s1024_d128,6.428800,0.00,0.6681,1.218e-04,2.486e-03,1.119,speedup=1.12x;max_abs=1.22e-04;causal=1;l2=cold
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online_pad8,fp16,bh16_s1024_d128,6.906982,0.00,0.6218,1.218e-04,2.486e-03,1.042,speedup=1.04x;max_abs=1.22e-04;smem_pad=8;l2=cold

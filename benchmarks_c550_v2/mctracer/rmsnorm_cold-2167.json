@@ -1,0 +1,6106 @@
+{
+   "traceEvents" : [
+      {
+         "args" : {
+            "name" : "C500",
+            "version" : "0.0.1"
+         },
+         "cat" : "__metadata",
+         "name" : "process_name",
+         "ph" : "M",
+         "pid" : 2
+      },
+      {
+         "args" : {
+            "co_id" : 1,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 48318,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828081009993
+      },
+      {
+         "args" : {
+            "bytes" : 8192,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 2,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 24320,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828083991808
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777218,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828083991808
+      },
+      {
+         "args" : {
+            "co_id" : 2,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2975544,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828081066713
+      },
+      {
+         "args" : {
+            "co_id" : 3,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 27432,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828084044713
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 30063464,
+            "co_id" : 4,
+            "copy_kind" : 1,
+            "device_id" : 0,
+            "dst_kind" : 3,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 2,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 413696,
+         "name" : "memcpy HTOD(pinned,device)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828085961472
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777220,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828085961472
+      },
+      {
+         "args" : {
+            "co_id" : 4,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3356056,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828084087636
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777220,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828084087636
+      },
+      {
+         "args" : {
+            "bytes" : 8192,
+            "chnl_id" : 0,
+            "chnl_type" : 6,
+            "co_id" : 5,
+            "copy_kind" : 1,
+            "device_id" : 0,
+            "dst_kind" : 3,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 2,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 3584,
+         "name" : "memcpy HTOD(pinned,device)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828087493120
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777221,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828087493120
+      },
+      {
+         "args" : {
+            "co_id" : 5,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 58532,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087445492
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777221,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087445492
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 6,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 63488,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828087534336
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777222,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828087534336
+      },
+      {
+         "args" : {
+            "co_id" : 6,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 20454,
+         "name" : "mcMemset",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087510569
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777222,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087510569
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 7,
+            "complete_ts" : 1798275828093499831,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828088518910,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828088519261
+         },
+         "cat" : "0",
+         "dur" : 4921088,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828088537088
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777223,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828088537088
+      },
+      {
+         "args" : {
+            "co_id" : 7,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 990602,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087541300
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777223,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828087541300
+      },
+      {
+         "args" : {
+            "co_id" : 8,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4968946,
+         "name" : "mcDeviceSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828088534650
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 4,
+            "co_id" : 9,
+            "copy_kind" : 2,
+            "device_id" : 0,
+            "dst_kind" : 1,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 3,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 293120,
+         "name" : "memcpy DTOH(device,pageable)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828095278080
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777225,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828095278080
+      },
+      {
+         "args" : {
+            "co_id" : 9,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3092812,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828093504774
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777225,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828093504774
+      },
+      {
+         "args" : {
+            "co_id" : 10,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 35103,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097175495
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 11,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 119552,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828097239808
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777227,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828097239808
+      },
+      {
+         "args" : {
+            "co_id" : 11,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 16328,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097219813
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777227,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097219813
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 12,
+            "complete_ts" : 1798275828101609539,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828097246401,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828097246650
+         },
+         "cat" : "0",
+         "dur" : 4205568,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828097365248
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777228,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828097365248
+      },
+      {
+         "args" : {
+            "co_id" : 12,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 17191,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097237658
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777228,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097237658
+      },
+      {
+         "args" : {
+            "co_id" : 13,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "streamId" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4354469,
+         "name" : "mcStreamSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828097263804
+      },
+      {
+         "args" : {
+            "co_id" : 14,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1612,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101620639
+      },
+      {
+         "args" : {
+            "co_id" : 15,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 314,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101622821
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 16,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 1
+         },
+         "cat" : "0",
+         "dur" : 113664,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828101634304
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777232,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828101634304
+      },
+      {
+         "args" : {
+            "co_id" : 16,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7950,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101623609
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777232,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101623609
+      },
+      {
+         "args" : {
+            "co_id" : 17,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8834,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101639403
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 18,
+            "complete_ts" : 1798275828106040428,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828101653420,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828101653636
+         },
+         "cat" : "0",
+         "dur" : 4242688,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828101757184
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777234,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828101757184
+      },
+      {
+         "args" : {
+            "co_id" : 18,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10340,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101649337
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777234,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101649337
+      },
+      {
+         "args" : {
+            "co_id" : 19,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 6683,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101660202
+      },
+      {
+         "args" : {
+            "co_id" : 20,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4375755,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828101668958
+      },
+      {
+         "args" : {
+            "co_id" : 21,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1341,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106053912
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 22,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 2
+         },
+         "cat" : "0",
+         "dur" : 112384,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828106067200
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777238,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828106067200
+      },
+      {
+         "args" : {
+            "co_id" : 22,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8427,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106055850
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777238,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106055850
+      },
+      {
+         "args" : {
+            "co_id" : 23,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5078,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106064689
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 24,
+            "complete_ts" : 1798275828110462694,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828106072989,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828106073303
+         },
+         "cat" : "0",
+         "dur" : 4240384,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828106188544
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777240,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828106188544
+      },
+      {
+         "args" : {
+            "co_id" : 24,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10814,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106070240
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777240,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106070240
+      },
+      {
+         "args" : {
+            "co_id" : 25,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4394,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106081376
+      },
+      {
+         "args" : {
+            "co_id" : 26,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4379439,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828106086250
+      },
+      {
+         "args" : {
+            "co_id" : 27,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 827,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110466801
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 28,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 3
+         },
+         "cat" : "0",
+         "dur" : 118016,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828110480640
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777244,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828110480640
+      },
+      {
+         "args" : {
+            "co_id" : 28,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 9849,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110468043
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777244,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110468043
+      },
+      {
+         "args" : {
+            "co_id" : 29,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4967,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110478329
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 30,
+            "complete_ts" : 1798275828114884616,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828110486472,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828110486674
+         },
+         "cat" : "0",
+         "dur" : 4242688,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828110607872
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777246,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828110607872
+      },
+      {
+         "args" : {
+            "co_id" : 30,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10554,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110483853
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777246,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110483853
+      },
+      {
+         "args" : {
+            "co_id" : 31,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3909,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110494767
+      },
+      {
+         "args" : {
+            "co_id" : 32,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4388786,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828110499041
+      },
+      {
+         "args" : {
+            "co_id" : 33,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 900,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114888334
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 34,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 4
+         },
+         "cat" : "0",
+         "dur" : 114432,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828114900224
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777250,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828114900224
+      },
+      {
+         "args" : {
+            "co_id" : 34,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7693,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114889543
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777250,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114889543
+      },
+      {
+         "args" : {
+            "co_id" : 35,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3869,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114897561
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 36,
+            "complete_ts" : 1798275828119300904,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828114904379,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828114904560
+         },
+         "cat" : "0",
+         "dur" : 4242176,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828115023872
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777252,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828115023872
+      },
+      {
+         "args" : {
+            "co_id" : 36,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 11801,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114901795
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777252,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114901795
+      },
+      {
+         "args" : {
+            "co_id" : 37,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3801,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114913888
+      },
+      {
+         "args" : {
+            "co_id" : 38,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4386051,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828114918002
+      },
+      {
+         "args" : {
+            "co_id" : 39,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 717,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119304649
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 40,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 5
+         },
+         "cat" : "0",
+         "dur" : 120576,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828119316224
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777256,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828119316224
+      },
+      {
+         "args" : {
+            "co_id" : 40,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7669,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119305657
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777256,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119305657
+      },
+      {
+         "args" : {
+            "co_id" : 41,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8999,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119313663
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 128,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 42,
+            "complete_ts" : 1798275828123655520,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 16,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 12,
+               "static_shared" : 0
+            },
+            "mtreg_occupancy(%)" : 2,
+            "name" : "_ZN12_GLOBAL__N_116rmsnorm_v0_naiveI6__halfEEvPKT_S4_PS2_ii",
+            "queue_ts" : 1798275828119325108,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828119325348
+         },
+         "cat" : "0",
+         "dur" : 4174080,
+         "name" : "void (anonymous namespace)::rmsnorm_v0_naive<__half>(__half const*, __half const*, __half*, int, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828119446016
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777258,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828119446016
+      },
+      {
+         "args" : {
+            "co_id" : 42,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7861,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119323019
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777258,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119323019
+      },
+      {
+         "args" : {
+            "co_id" : 43,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3952,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119331175
+      },
+      {
+         "args" : {
+            "co_id" : 44,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4323220,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828119335435
+      },
+      {
+         "args" : {
+            "co_id" : 45,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 780,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123659412
+      },
+      {
+         "args" : {
+            "co_id" : 46,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2060,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123667982
+      },
+      {
+         "args" : {
+            "co_id" : 47,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 520,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123670592
+      },
+      {
+         "args" : {
+            "co_id" : 48,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 27894,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123678473
+      },
+      {
+         "args" : {
+            "co_id" : 49,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 884,
+         "name" : "mcGetDeviceProperties",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123760258
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 50,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 40704,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828123821568
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777266,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828123821568
+      },
+      {
+         "args" : {
+            "co_id" : 50,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7472,
+         "name" : "mcMemset",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123811289
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777266,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123811289
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 51,
+            "complete_ts" : 1798275828123951579,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828123843492,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828123843706
+         },
+         "cat" : "0",
+         "dur" : 69888,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828123868416
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777267,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828123868416
+      },
+      {
+         "args" : {
+            "co_id" : 51,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 31332,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123819467
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777267,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123819467
+      },
+      {
+         "args" : {
+            "co_id" : 52,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 102359,
+         "name" : "mcDeviceSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123851485
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 26,
+            "co_id" : 53,
+            "copy_kind" : 2,
+            "device_id" : 0,
+            "dst_kind" : 1,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 3,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 294656,
+         "name" : "memcpy DTOH(device,pageable)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828125659904
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777269,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828125659904
+      },
+      {
+         "args" : {
+            "co_id" : 53,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2229101,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123954701
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777269,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828123954701
+      },
+      {
+         "args" : {
+            "co_id" : 54,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 31024,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126713012
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 55,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 115456,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126761472
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777271,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126761472
+      },
+      {
+         "args" : {
+            "co_id" : 55,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 12323,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126745328
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777271,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126745328
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 56,
+            "complete_ts" : 1798275828126968129,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828126765377,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828126765597
+         },
+         "cat" : "0",
+         "dur" : 72960,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126883328
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777272,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126883328
+      },
+      {
+         "args" : {
+            "co_id" : 56,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 13806,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126758660
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777272,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126758660
+      },
+      {
+         "args" : {
+            "co_id" : 57,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "streamId" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 199186,
+         "name" : "mcStreamSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126773564
+      },
+      {
+         "args" : {
+            "co_id" : 58,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 794,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126973676
+      },
+      {
+         "args" : {
+            "co_id" : 59,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 274,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126975006
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 60,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 1
+         },
+         "cat" : "0",
+         "dur" : 122624,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126984704
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777276,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828126984704
+      },
+      {
+         "args" : {
+            "co_id" : 60,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 6333,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126975595
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777276,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126975595
+      },
+      {
+         "args" : {
+            "co_id" : 61,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10295,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126982601
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 62,
+            "complete_ts" : 1798275828127200607,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828126996251,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828126996468
+         },
+         "cat" : "0",
+         "dur" : 75776,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127116288
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777278,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127116288
+      },
+      {
+         "args" : {
+            "co_id" : 62,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8218,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126993683
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777278,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828126993683
+      },
+      {
+         "args" : {
+            "co_id" : 63,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7938,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127002225
+      },
+      {
+         "args" : {
+            "co_id" : 64,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 192438,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127010858
+      },
+      {
+         "args" : {
+            "co_id" : 65,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1086,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127204131
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 66,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 2
+         },
+         "cat" : "0",
+         "dur" : 115200,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127217152
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777282,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127217152
+      },
+      {
+         "args" : {
+            "co_id" : 66,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8583,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127205674
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777282,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127205674
+      },
+      {
+         "args" : {
+            "co_id" : 67,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4027,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127214605
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 68,
+            "complete_ts" : 1798275828127423414,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828127221263,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828127221444
+         },
+         "cat" : "0",
+         "dur" : 73728,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127341568
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777284,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127341568
+      },
+      {
+         "args" : {
+            "co_id" : 68,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7524,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127219020
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777284,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127219020
+      },
+      {
+         "args" : {
+            "co_id" : 69,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3829,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127226828
+      },
+      {
+         "args" : {
+            "co_id" : 70,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 194962,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127230996
+      },
+      {
+         "args" : {
+            "co_id" : 71,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 615,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127426503
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 72,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 3
+         },
+         "cat" : "0",
+         "dur" : 115200,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127439104
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777288,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127439104
+      },
+      {
+         "args" : {
+            "co_id" : 72,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8730,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127427422
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777288,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127427422
+      },
+      {
+         "args" : {
+            "co_id" : 73,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4290,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127436476
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 74,
+            "complete_ts" : 1798275828127644265,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828127443321,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828127443569
+         },
+         "cat" : "0",
+         "dur" : 72448,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127563520
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777290,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127563520
+      },
+      {
+         "args" : {
+            "co_id" : 74,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8085,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127441111
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777290,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127441111
+      },
+      {
+         "args" : {
+            "co_id" : 75,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3995,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127449479
+      },
+      {
+         "args" : {
+            "co_id" : 76,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 192446,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127453784
+      },
+      {
+         "args" : {
+            "co_id" : 77,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 758,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127646845
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 78,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 4
+         },
+         "cat" : "0",
+         "dur" : 114688,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127660032
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777294,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127660032
+      },
+      {
+         "args" : {
+            "co_id" : 78,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 9281,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127647858
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777294,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127647858
+      },
+      {
+         "args" : {
+            "co_id" : 79,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5327,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127657455
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 80,
+            "complete_ts" : 1798275828127863233,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828127667501,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828127667683
+         },
+         "cat" : "0",
+         "dur" : 70656,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127784192
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777296,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127784192
+      },
+      {
+         "args" : {
+            "co_id" : 80,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10273,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127663190
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777296,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127663190
+      },
+      {
+         "args" : {
+            "co_id" : 81,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4139,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127673750
+      },
+      {
+         "args" : {
+            "co_id" : 82,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 188049,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127678190
+      },
+      {
+         "args" : {
+            "co_id" : 83,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 585,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127866894
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 84,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 5
+         },
+         "cat" : "0",
+         "dur" : 115968,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127880192
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777300,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828127880192
+      },
+      {
+         "args" : {
+            "co_id" : 84,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 9732,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127867788
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777300,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127867788
+      },
+      {
+         "args" : {
+            "co_id" : 85,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4102,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127877841
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 86,
+            "complete_ts" : 1798275828128086189,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 18,
+               "static_shared" : 1024
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v1_smemI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828127884647,
+            "shared_memeory_occupancy(%)" : 1,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828127884862
+         },
+         "cat" : "0",
+         "dur" : 72704,
+         "name" : "void (anonymous namespace)::rmsnorm_v1_smem<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128005120
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777302,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128005120
+      },
+      {
+         "args" : {
+            "co_id" : 86,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7932,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127882391
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777302,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127882391
+      },
+      {
+         "args" : {
+            "co_id" : 87,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4146,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127890604
+      },
+      {
+         "args" : {
+            "co_id" : 88,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 194253,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828127895057
+      },
+      {
+         "args" : {
+            "co_id" : 89,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 647,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128089915
+      },
+      {
+         "args" : {
+            "co_id" : 90,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1962,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128091261
+      },
+      {
+         "args" : {
+            "co_id" : 91,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 575,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128093723
+      },
+      {
+         "args" : {
+            "co_id" : 92,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 16616,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128095066
+      },
+      {
+         "args" : {
+            "co_id" : 93,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 677,
+         "name" : "mcGetDeviceProperties",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128122078
+      },
+      {
+         "args" : {
+            "co_id" : 94,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 222,
+         "name" : "mcGetDeviceProperties",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128127029
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 95,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 41472,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128136192
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777311,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128136192
+      },
+      {
+         "args" : {
+            "co_id" : 95,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5489,
+         "name" : "mcMemset",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128128045
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777311,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128128045
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 96,
+            "complete_ts" : 1798275828128266853,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828128155863,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828128156052
+         },
+         "cat" : "0",
+         "dur" : 71424,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128183552
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777312,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828128183552
+      },
+      {
+         "args" : {
+            "co_id" : 96,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 27922,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128134273
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777312,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128134273
+      },
+      {
+         "args" : {
+            "co_id" : 97,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 105489,
+         "name" : "mcDeviceSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128162937
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 30024882,
+            "co_id" : 98,
+            "copy_kind" : 2,
+            "device_id" : 0,
+            "dst_kind" : 1,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 3,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 306944,
+         "name" : "memcpy DTOH(device,pageable)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828129848064
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777314,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828129848064
+      },
+      {
+         "args" : {
+            "co_id" : 98,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2104163,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128269253
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777314,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828128269253
+      },
+      {
+         "args" : {
+            "co_id" : 99,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 28116,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130840413
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 100,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 114176,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828130886144
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777316,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828130886144
+      },
+      {
+         "args" : {
+            "co_id" : 100,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 12509,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130869727
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777316,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130869727
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 101,
+            "complete_ts" : 1798275828131088733,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828130888182,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828130888407
+         },
+         "cat" : "0",
+         "dur" : 70656,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131006464
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777317,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131006464
+      },
+      {
+         "args" : {
+            "co_id" : 101,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 12044,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130883242
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777317,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130883242
+      },
+      {
+         "args" : {
+            "co_id" : 102,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "streamId" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 196009,
+         "name" : "mcStreamSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828130896351
+      },
+      {
+         "args" : {
+            "co_id" : 103,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 530,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131093159
+      },
+      {
+         "args" : {
+            "co_id" : 104,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 253,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131094285
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 105,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 1
+         },
+         "cat" : "0",
+         "dur" : 121088,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131104256
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777321,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131104256
+      },
+      {
+         "args" : {
+            "co_id" : 105,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 6406,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131094900
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777321,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131094900
+      },
+      {
+         "args" : {
+            "co_id" : 106,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 6774,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131101889
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 107,
+            "complete_ts" : 1798275828131320835,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828131111678,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828131111897
+         },
+         "cat" : "0",
+         "dur" : 72704,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131234304
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777323,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131234304
+      },
+      {
+         "args" : {
+            "co_id" : 107,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7652,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131109254
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777323,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131109254
+      },
+      {
+         "args" : {
+            "co_id" : 108,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4956,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131117235
+      },
+      {
+         "args" : {
+            "co_id" : 109,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 200807,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131122806
+      },
+      {
+         "args" : {
+            "co_id" : 110,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 826,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131324342
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 111,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 2
+         },
+         "cat" : "0",
+         "dur" : 118016,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131337984
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777327,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131337984
+      },
+      {
+         "args" : {
+            "co_id" : 111,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 9392,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131325590
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777327,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131325590
+      },
+      {
+         "args" : {
+            "co_id" : 112,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4350,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131335485
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 113,
+            "complete_ts" : 1798275828131546268,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828131342692,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828131342922
+         },
+         "cat" : "0",
+         "dur" : 72960,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131465216
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777329,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131465216
+      },
+      {
+         "args" : {
+            "co_id" : 113,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8035,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131340226
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777329,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131340226
+      },
+      {
+         "args" : {
+            "co_id" : 114,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3830,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131348545
+      },
+      {
+         "args" : {
+            "co_id" : 115,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 196734,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131352850
+      },
+      {
+         "args" : {
+            "co_id" : 116,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 621,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131550107
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 117,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 3
+         },
+         "cat" : "0",
+         "dur" : 117248,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131562752
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777333,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131562752
+      },
+      {
+         "args" : {
+            "co_id" : 117,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8699,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131551031
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777333,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131551031
+      },
+      {
+         "args" : {
+            "co_id" : 118,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5935,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131560047
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 119,
+            "complete_ts" : 1798275828131767434,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828131568569,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828131568751
+         },
+         "cat" : "0",
+         "dur" : 70656,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131688960
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777335,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131688960
+      },
+      {
+         "args" : {
+            "co_id" : 119,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7851,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131566327
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777335,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131566327
+      },
+      {
+         "args" : {
+            "co_id" : 120,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4518,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131574466
+      },
+      {
+         "args" : {
+            "co_id" : 121,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 190534,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131579296
+      },
+      {
+         "args" : {
+            "co_id" : 122,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 715,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131770380
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 123,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 4
+         },
+         "cat" : "0",
+         "dur" : 116224,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131783168
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777339,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131783168
+      },
+      {
+         "args" : {
+            "co_id" : 123,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8707,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131771350
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777339,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131771350
+      },
+      {
+         "args" : {
+            "co_id" : 124,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5362,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131780368
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 125,
+            "complete_ts" : 1798275828131988566,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828131788569,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828131788751
+         },
+         "cat" : "0",
+         "dur" : 71680,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131908352
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777341,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828131908352
+      },
+      {
+         "args" : {
+            "co_id" : 125,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8542,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131786149
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777341,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131786149
+      },
+      {
+         "args" : {
+            "co_id" : 126,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4156,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131795053
+      },
+      {
+         "args" : {
+            "co_id" : 127,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 193023,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131799514
+      },
+      {
+         "args" : {
+            "co_id" : 128,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 635,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131993024
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 129,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 5
+         },
+         "cat" : "0",
+         "dur" : 116992,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132004608
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777345,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132004608
+      },
+      {
+         "args" : {
+            "co_id" : 129,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7829,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131993910
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777345,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828131993910
+      },
+      {
+         "args" : {
+            "co_id" : 130,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4970,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132002050
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 131,
+            "complete_ts" : 1798275828132210486,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 16,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 3,
+            "name" : "_ZN12_GLOBAL__N_115rmsnorm_v2_warpI6__halfEEvPKT_S4_PS2_i",
+            "queue_ts" : 1798275828132009707,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828132009937
+         },
+         "cat" : "0",
+         "dur" : 71680,
+         "name" : "void (anonymous namespace)::rmsnorm_v2_warp<__half>(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132130560
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777347,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132130560
+      },
+      {
+         "args" : {
+            "co_id" : 131,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8193,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132007407
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777347,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132007407
+      },
+      {
+         "args" : {
+            "co_id" : 132,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4112,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132015988
+      },
+      {
+         "args" : {
+            "co_id" : 133,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 192844,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132020404
+      },
+      {
+         "args" : {
+            "co_id" : 134,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 616,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132213855
+      },
+      {
+         "args" : {
+            "co_id" : 135,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1700,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132215500
+      },
+      {
+         "args" : {
+            "co_id" : 136,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 325,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132217600
+      },
+      {
+         "args" : {
+            "co_id" : 137,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 16219,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132218571
+      },
+      {
+         "args" : {
+            "co_id" : 138,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 414,
+         "name" : "mcGetDeviceProperties",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132242728
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 139,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 40192,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132256000
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777355,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132256000
+      },
+      {
+         "args" : {
+            "co_id" : 139,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4751,
+         "name" : "mcMemset",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132248400
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777355,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132248400
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 140,
+            "complete_ts" : 1798275828132355098,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828132273094,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828132273275
+         },
+         "cat" : "0",
+         "dur" : 41728,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132301824
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777356,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828132301824
+      },
+      {
+         "args" : {
+            "co_id" : 140,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 25925,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132253663
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777356,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132253663
+      },
+      {
+         "args" : {
+            "co_id" : 141,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 76360,
+         "name" : "mcDeviceSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132280334
+      },
+      {
+         "args" : {
+            "bytes" : 16777216,
+            "chnl_id" : 0,
+            "chnl_type" : 30024639,
+            "co_id" : 142,
+            "copy_kind" : 2,
+            "device_id" : 0,
+            "dst_kind" : 1,
+            "flags" : 1,
+            "kind" : 1,
+            "link" : true,
+            "src_kind" : 3,
+            "stream_id" : 0
+         },
+         "cat" : "0",
+         "dur" : 295168,
+         "name" : "memcpy DTOH(device,pageable)",
+         "ph" : "X",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828133927936
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777358,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 3,
+         "tid" : 0,
+         "ts" : 1798275828133927936
+      },
+      {
+         "args" : {
+            "co_id" : 142,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2082996,
+         "name" : "mcMemcpy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132357512
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777358,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828132357512
+      },
+      {
+         "args" : {
+            "co_id" : 143,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 25747,
+         "name" : "mcMalloc",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134823265
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 144,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 0
+         },
+         "cat" : "0",
+         "dur" : 118784,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828134865664
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777360,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828134865664
+      },
+      {
+         "args" : {
+            "co_id" : 144,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 11708,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134850094
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777360,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134850094
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 145,
+            "complete_ts" : 1798275828135044660,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828134867664,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828134867875
+         },
+         "cat" : "0",
+         "dur" : 41728,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828134990848
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777361,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828134990848
+      },
+      {
+         "args" : {
+            "co_id" : 145,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 12142,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134862790
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777361,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134862790
+      },
+      {
+         "args" : {
+            "co_id" : 146,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "streamId" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 172404,
+         "name" : "mcStreamSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828134875974
+      },
+      {
+         "args" : {
+            "co_id" : 147,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 555,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135049182
+      },
+      {
+         "args" : {
+            "co_id" : 148,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 244,
+         "name" : "mcEventCreate",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135050107
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 149,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 1
+         },
+         "cat" : "0",
+         "dur" : 114688,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135059968
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777365,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135059968
+      },
+      {
+         "args" : {
+            "co_id" : 149,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 6450,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135050692
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777365,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135050692
+      },
+      {
+         "args" : {
+            "co_id" : 150,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7121,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135057777
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 151,
+            "complete_ts" : 1798275828135236222,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828135067783,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828135068018
+         },
+         "cat" : "0",
+         "dur" : 44288,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135183616
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777367,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135183616
+      },
+      {
+         "args" : {
+            "co_id" : 151,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7664,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135065484
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777367,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135065484
+      },
+      {
+         "args" : {
+            "co_id" : 152,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5832,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135073467
+      },
+      {
+         "args" : {
+            "co_id" : 153,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 158694,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135079863
+      },
+      {
+         "args" : {
+            "co_id" : 154,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1018,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135239304
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 155,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 2
+         },
+         "cat" : "0",
+         "dur" : 122880,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135253504
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777371,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135253504
+      },
+      {
+         "args" : {
+            "co_id" : 155,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 9895,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135240729
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777371,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135240729
+      },
+      {
+         "args" : {
+            "co_id" : 156,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 5068,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135250985
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 157,
+            "complete_ts" : 1798275828135437162,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828135258868,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828135259053
+         },
+         "cat" : "0",
+         "dur" : 42752,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135385600
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777373,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135385600
+      },
+      {
+         "args" : {
+            "co_id" : 157,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7660,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135256443
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777373,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135256443
+      },
+      {
+         "args" : {
+            "co_id" : 158,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3661,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135264398
+      },
+      {
+         "args" : {
+            "co_id" : 159,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 172371,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135268409
+      },
+      {
+         "args" : {
+            "co_id" : 160,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 589,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135441282
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 161,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 3
+         },
+         "cat" : "0",
+         "dur" : 113920,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135453184
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777377,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135453184
+      },
+      {
+         "args" : {
+            "co_id" : 161,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7959,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135442185
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777377,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135442185
+      },
+      {
+         "args" : {
+            "co_id" : 162,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3882,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135450479
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 163,
+            "complete_ts" : 1798275828135626009,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828135457540,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828135457723
+         },
+         "cat" : "0",
+         "dur" : 41472,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135576320
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777379,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135576320
+      },
+      {
+         "args" : {
+            "co_id" : 163,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8002,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135454842
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777379,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135454842
+      },
+      {
+         "args" : {
+            "co_id" : 164,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3941,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135463133
+      },
+      {
+         "args" : {
+            "co_id" : 165,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 160726,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135467408
+      },
+      {
+         "args" : {
+            "co_id" : 166,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 638,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135628711
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 167,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 4
+         },
+         "cat" : "0",
+         "dur" : 115968,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135643136
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777383,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135643136
+      },
+      {
+         "args" : {
+            "co_id" : 167,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10401,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135629704
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777383,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135629704
+      },
+      {
+         "args" : {
+            "co_id" : 168,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4330,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135640418
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 169,
+            "complete_ts" : 1798275828135817546,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828135647336,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828135647527
+         },
+         "cat" : "0",
+         "dur" : 40960,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135768064
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777385,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135768064
+      },
+      {
+         "args" : {
+            "co_id" : 169,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8051,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135645099
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777385,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135645099
+      },
+      {
+         "args" : {
+            "co_id" : 170,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 7297,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135653435
+      },
+      {
+         "args" : {
+            "co_id" : 171,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 160013,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135661069
+      },
+      {
+         "args" : {
+            "co_id" : 172,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 574,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135821537
+      },
+      {
+         "args" : {
+            "bytes" : 134217728,
+            "chnl_id" : 0,
+            "chnl_type" : 0,
+            "co_id" : 173,
+            "device_id" : 0,
+            "flags" : 1,
+            "kind" : 2,
+            "link" : true,
+            "mem_kind" : 3,
+            "stream_id" : 0,
+            "value" : 5
+         },
+         "cat" : "0",
+         "dur" : 116736,
+         "name" : "memset",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135833856
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777389,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135833856
+      },
+      {
+         "args" : {
+            "co_id" : 173,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8354,
+         "name" : "mcMemsetAsync",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135822486
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777389,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135822486
+      },
+      {
+         "args" : {
+            "co_id" : 174,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 4108,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135831212
+      },
+      {
+         "args" : {
+            "block" : {
+               "x" : 256,
+               "y" : 1,
+               "z" : 1
+            },
+            "co_id" : 175,
+            "complete_ts" : 1798275828136011502,
+            "device_id" : 0,
+            "dispatch_id" : 0,
+            "grid" : {
+               "x" : 2048,
+               "y" : 1,
+               "z" : 1
+            },
+            "hw_queue_id" : [ 0 ],
+            "is_dynamic_parallel" : false,
+            "is_recompiled" : false,
+            "launch_type" : 0,
+            "link" : true,
+            "max_block_size" : 512,
+            "mem" : {
+               "dynamic_shared" : 0,
+               "private_per_thread" : 0,
+               "private_total" : 0,
+               "registers_per_thread" : 24,
+               "static_shared" : 16
+            },
+            "mtreg_occupancy(%)" : 4,
+            "name" : "_ZN12_GLOBAL__N_118rmsnorm_v3_vec_f16EPK6__halfS2_PS0_i",
+            "queue_ts" : 1798275828135838320,
+            "shared_memeory_occupancy(%)" : 0,
+            "stream_id" : 0,
+            "submit_ts" : 1798275828135838505
+         },
+         "cat" : "0",
+         "dur" : 43008,
+         "name" : "(anonymous namespace)::rmsnorm_v3_vec_f16(__half const*, __half const*, __half*, int)",
+         "ph" : "X",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135959808
+      },
+      {
+         "bp" : "e",
+         "cat" : "Launch",
+         "id" : 16777391,
+         "name" : "Launch",
+         "ph" : "f",
+         "pid" : 2,
+         "tid" : 1024,
+         "ts" : 1798275828135959808
+      },
+      {
+         "args" : {
+            "co_id" : 175,
+            "link" : true,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 8729,
+         "name" : "mcLaunchKernel",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135835690
+      },
+      {
+         "cat" : "Launch",
+         "id" : 16777391,
+         "name" : "Launch",
+         "ph" : "s",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135835690
+      },
+      {
+         "args" : {
+            "co_id" : 176,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 3646,
+         "name" : "mcEventRecord",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135844699
+      },
+      {
+         "args" : {
+            "co_id" : 177,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 165747,
+         "name" : "mcEventSynchronize",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828135848680
+      },
+      {
+         "args" : {
+            "co_id" : 178,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 669,
+         "name" : "mcEventElapsedTime",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136014999
+      },
+      {
+         "args" : {
+            "co_id" : 179,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 1653,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136016364
+      },
+      {
+         "args" : {
+            "co_id" : 180,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 350,
+         "name" : "mcEventDestroy",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136018432
+      },
+      {
+         "args" : {
+            "co_id" : 181,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 14024,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136019369
+      },
+      {
+         "args" : {
+            "co_id" : 182,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 612,
+         "name" : "mcGetDeviceProperties",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136040988
+      },
+      {
+         "args" : {
+            "co_id" : 183,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 12610,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136046153
+      },
+      {
+         "args" : {
+            "co_id" : 184,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 2036,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136059244
+      },
+      {
+         "args" : {
+            "co_id" : 185,
+            "link" : false,
+            "process_id" : 2167,
+            "ret" : 0,
+            "thread_id" : 2167
+         },
+         "dur" : 10367,
+         "name" : "mcFree",
+         "ph" : "X",
+         "pid" : 1,
+         "tid" : 2167,
+         "ts" : 1798275828136061592
+      },
+      {
+         "args" : {
+            "name" : "Stream View",
+            "version" : "0.0.1"
+         },
+         "cat" : "__metadata",
+         "name" : "process_name",
+         "ph" : "M",
+         "pid" : 50
+      },
+      {
+         "args" : {
+            "name" : "Stream   0(Null)"
+         },
+         "name" : "thread_name",
+         "ph" : "M",
+         "pid" : 50,
+         "tid" : 50
+      },
+      {
+         "args" : {
+            "Device ID" : 0,
+            "Hardware queue ID" : 0,
+            "Hardware queue priority" : "Low",
+            "Pipe ID" : 0,
+            "Pipe queue ID" : 0,
+            "Process ID" : 2167,
+            "Source" : "stream create",
+            "Stream priority" : "Low",
+            "Thread ID" : 2167
+         },
+         "cat" : "1",
+         "dur" : 61350954,
+         "name" : "[queue: 0]",
+         "ph" : "X",
+         "pid" : 50,
+         "tid" : 50,
+         "ts" : 1798275828082124678
+      },
+      {
+         "args" : {
+            "name" : "Queue View",
+            "version" : "0.0.1"
+         },
+         "cat" : "__metadata",
+         "name" : "process_name",
+         "ph" : "M",
+         "pid" : 51
+      },
+      {
+         "args" : {
+            "name" : "Queue   0"
+         },
+         "name" : "thread_name",
+         "ph" : "M",
+         "pid" : 51,
+         "tid" : 51
+      },
+      {
+         "args" : {
+            "Device ID" : 0,
+            "Hardware queue ID" : 0,
+            "Hardware queue priority" : "Low",
+            "Pipe ID" : 0,
+            "Pipe queue ID" : 0,
+            "Process ID" : 2167,
+            "Thread ID" : 2167
+         },
+         "cat" : "1",
+         "dur" : 61350954,
+         "name" : "[stream: 0]",
+         "ph" : "X",
+         "pid" : 51,
+         "tid" : 51,
+         "ts" : 1798275828082124678
+      },
+      {
+         "args" : {
+            "name" : "Line Diagram"
+         },
+         "cat" : "__metadata",
+         "name" : "process_name",
+         "ph" : "M",
+         "pid" : 52
+      },
+      {
+         "args" : {
+            "category" : "storage222",
+            "max_value" : 128,
+            "min_value" : 0,
+            "name" : "Queue Usage"
+         },
+         "name" : "counter_track",
+         "ph" : "M",
+         "pid" : 52,
+         "tid" : 52
+      },
+      {
+         "args" : {
+            " " : 1
+         },
+         "name" : "Queue Usage",
+         "ph" : "C",
+         "pid" : 52,
+         "tid" : 52,
+         "ts" : 1798275828082124678
+      },
+      {
+         "args" : {
+            " " : 0
+         },
+         "name" : "Queue Usage",
+         "ph" : "C",
+         "pid" : 52,
+         "tid" : 52,
+         "ts" : 1798275828143475632
+      }
+   ]
+}

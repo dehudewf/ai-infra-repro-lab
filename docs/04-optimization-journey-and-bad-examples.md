@@ -19,6 +19,9 @@
 | 9 | vLLM (`RTX 5090`) | `APC overlap=0.0` 单次出现 **`145.48 ms` 毛刺**（其余 7 次 ~`138 ms`） | `benchmarks/serving/qwen25_7b_apc.json` | Python GC / 调度 / 频点抖动 | 指标统一取 8 次中位数（median）而非均值 |
 | 10 | Ascend `910B2C` | ① 旧版全形状报 **`GetWorkspaceSize st=161001`**，随后 CANN 9.2.1 又踩 `msopgen` 错写 `ascend910`、缺 `template` 关键字、`__fp16` 与 `.key_averages()`；② 官方 `torch_npu` `16M FP16` **`0.280 ms` 慢于 `FP32` `0.273 ms`** | `benchmarks_ascend/ascend_raw/` & **`benchmarks_ascend_v2/`** | ① 补 `AddConfig("ascend910b")` + `CMakePresets.json` 修复 + POD 读 tiling + IEEE-754 `fp16` 转换；② `msprof` 实锤 `SoftplusV2` **无独立 `Cast`，而是 `86.7%` Vector 受限**（`240.6` vs `232.7 us`，`MTE2/3 = 6.6–8.5%`） | **已真机闭环**：`safe_b1→b2` `16M` L2 内 `1.20×`（FP16）/ `1.40×`（FP32），`aiv_vec_ratio 59.4%→88.1%`；`naive_exp` 实锤 `nonfinite=1` |
 | 11 | Ascend `910B2C` | **`16M` 热 L2 假带宽 `2447` / `3804 GB/s`** vs **`128M` 冷 L2 真实 HBM `1249` / `1262 GB/s`** | `benchmarks_ascend_v2/softplus_custom_cold_large.csv` | `16M` 读写 `64–128 MB < 192 MB L2`，热循环命中片上 L2 且掩盖了真 HBM 墙 | `128M`（`256 MB` 清 L2）实测 `b1`/`b2` 均收敛到 **`1247–1267 GB/s`**（`b2/b1=1.00×`），证明 Double Buffer 收益取决于 L2 vs HBM 边界 |
+| 12 | MetaX `C550` | **`HGEMM v2_nopad`（去 padding）比 `v2_reg_block_2d` 慢 `4.2%`**（`20.7063` vs `19.8687 ms`, `4096³`） | `benchmarks_c550_v2/c550_delta_prof.log` | 共享内存无 padding 引发 bank conflict（`512×4096²` 同样慢 `4.0%`） | **已真机复验**：保留 `+8` padding 兼顾 bank 错开与 16B 对齐 |
+| 13 | MetaX `C550` | **`HGEMM v3_uint4`（盲扩 16B 载入）无提升反慢 `0.6%`**（`13.4567` vs `uint2` `13.3704 ms`） | `benchmarks_c550_v2/c550_delta_prof.log` | 盲目加宽向量载入受限于寄存器压力/SMEM 写回节奏而非单纯 GMEM 事务数 | 保留 `v3_double_buf_vec` (`uint2`) 作为最优手写 FP32-vec 路径 |
+| 14 | MetaX `C550` | **`FlashAttn2 v1_pad8` 反慢 `8.0%`**（`s=1024`: `6.8772` vs `+0` `6.3677 ms`；`s=2048`: `26.0539` vs `24.0459 ms`） | `benchmarks_c550_v2/flash_attn_c550.csv` | 先修复 `v0`/`v1` 硬编码 `32`-lane 在 `wave64` 下的跨行 shuffle 缺陷；随后实测 `+8` padding 反而膨胀 SMEM 步长与 occupancy 压力 | 保留 `+0` padding `v1_tiled_online`（`max_abs=1.22e-04`），记录 `v1_pad8` 为真机负优化反例 |
 
 ---
 
@@ -38,7 +41,7 @@
 | VLM `CUDA Graph` vs `enforce_eager` + ViT Trace | `03_run_vllm_bench.sh --compare-eager --enable-torch-profiler` | 拆解 CPU dispatch 开销与 ViT/Prefill 阶段 | `Pending Hardware (5090)` |
 | AscendC `st=161001` 复现→修复 + `b1 vs b2` + `naive_exp` + `64M/128M` 冷 L2 | `06_profile_ascend_910b.sh` + `aclnn_runner --large-only --flush-l2` | 上板闭环单/双缓冲 `msprof` 流水、FP16 溢出及 L2→HBM 拐点 | **✅ 已完成 (`910B2C`，见 `results/ascend/REPORT.md`)** |
 | Ascend 官方 `torch_npu` `16M FP16` 异常破案 | `06_profile_ascend_910b.sh` (`msprof` + `torch_npu.profiler`) | 实锤无独立 `Cast`，而是 `aiv_vec_ratio=86.7%` 严重计算受限 | **✅ 已完成 (`910B2C`，见 `results/ascend/REPORT.md`)** |
-| MetaX C550 `mctracer` / 冷 L2 | `04_run_metax_c550.sh` | 探测 MACA 原生 Profiler 并测冷 L2 | `Pending Hardware (C550)` |
+| MetaX C550 `mcTracer` / 冷 L2 / 负例 / `FlashAttn2` / `opt_pinned_async` | `04_run_metax_c550.sh`（驼峰 `mcTracer -t api,stream`） | 5 份 Chrome trace + 冷 L2 + `v2_nopad`/`v2_pad1`/`v3_uint4` + `fa2 pad8` + `Triton` | **✅ 已完成 (`C550`，见 `results/c550/PROFILING_REPORT.md`)** |
 
 ---
 

@@ -32,7 +32,7 @@
 | **Attention & Triton 对照** (`FlashAttention-2 Online Softmax`, `Triton RMSNorm/Softmax`) | [`kernels/flash_attn/`](kernels/flash_attn/README.md) · [`kernels/triton_ops/`](kernels/triton_ops/README.md) | ✅ Python syntax & graceful fallback | ✅ **RTX 5090** (`Triton Softmax 1641.05 GB/s`, `91.6%` peak) |
 | **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | ✅ **RTX 5090** (`load_format=dummy`: `1692.2 tok/s`, `APC 4.59×`) |
 | **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | ✅ **RTX 5090** (`load_format=dummy`: `13→805` tokens) |
-| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ **MetaX C550** (`CPU/GPU 4.17e-7`, `Argmax 1.33×`, `mcBLAS 271.38 TFLOPS`) |
+| **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ **MetaX C550** (`CPU/GPU 4.17e-7`, `Argmax 1.37×`, `FA2 wave64`, `mcTracer` 5 traces, `Triton 11.68×`, `mcBLAS 271.38 TFLOPS`) |
 | **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling + 6 fail-closed + `naive_exp` overflow | ✅ **Ascend 910B2C** (`safe_b2` vs `torch_npu` **`11.4×`/`5.16×`**, `b1→b2` **`1.40×` L2 / `1.00×` HBM `1262 GB/s`**, full `msprof`) · 310B `Pending` |
 | **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
 
@@ -72,16 +72,18 @@
 
 ## Standalone MetaX C550 Results (`64 GB HBM2e`, `450W`, `MACA 3.9.0.31`, `xcore1002`, `warp=64`)
 
-> Kept **strictly separate** from RTX 5090 tables: [`results/c550/REPORT.md`](results/c550/REPORT.md) · [`benchmarks_c550/env_metax_c550.json`](benchmarks_c550/env_metax_c550.json)  
-> Roofline sanity warnings: **`0`**. `hgemm_v4_wmma_tc` and `flash_attn` (32-lane CUDA intrinsics) are intentionally skipped on `warpSize=64`. `vllm_metax 0.30.0` was detected cleanly in `/opt/conda/bin/python3` after locating `/opt/maca-3.9.0/ompi/lib`.
+> Kept **strictly separate** from RTX 5090 tables: [`results/c550/REPORT.md`](results/c550/REPORT.md) · [**`results/c550/PROFILING_REPORT.md`**](results/c550/PROFILING_REPORT.md) · [`benchmarks_c550_v2/`](benchmarks_c550_v2/) · [`benchmarks_c550/env_metax_c550.json`](benchmarks_c550/env_metax_c550.json)  
+> Roofline sanity warnings: **`0`**. `hgemm_v4_wmma_tc` (32-lane CUDA intrinsics) is intentionally skipped on `warpSize=64`; **`flash_attn_c550`** is now fixed for native `wave64` (`max_abs=1.22e-04`). Full `mcTracer -t api,stream` (`3.9.0.31-38e0075`, 5 Chrome traces / `12,149` events), `cold-L2`, negative controls (`v2_nopad`, `v3_uint4`, `fa2 v1_pad8`), `opt_pinned_async`, and `Triton 3.6.0` + `torch.profiler` are all completed in `benchmarks_c550_v2/`. `vllm_metax 0.30.0` was detected cleanly in `/opt/conda/bin/python3` after locating `/opt/maca-3.9.0/ompi/lib` (serving sweep still `Pending Hardware`).
 
 | Benchmark (MetaX C550 Only) | Config / Shape | Measured Result | Engineering Note |
 | :--- | :--- | :--- | :--- |
 | **Dual-Backend LLaMA2 (`CPU vs GPU`)** | `2L, h=128, q/kv=4/2` FP32 | `max_abs_logits = 4.172e-07`, **`tokens_match = YES`** | Pure `__shared__` tree reduction (no `warp=32` assumption) |
-| **GPU Argmax + buffer reuse** | `vocab=32000, steps=256` | `0.1034 → 0.0780 ms/step` (**`1.33×`**) | Eliminates per-step `malloc` + full logits D2H |
-| **`RMSNorm` (`wave64`, `v0→v3`)** | `2048×8192` FP16 / FP32 | FP16: `8.4866 → 0.0771 ms` (**`870.2 GB/s`, `110.02×`**)<br>FP32: `2.0863 → 0.1457 ms` (**`921.6 GB/s`, `14.32×`**) | Native 64-lane shuffle + 128-bit `uint4/float4`; `128×3075` tail OK |
-| **`QK-Norm + RoPE` fused (`wave64`)** | `s1` / `s32` / `s512` / `s2048` / `kv32` FP16 | `s1`: **`4.45×`** · `s32`: **`3.96×`** · `s512`: **`2.04×`** · `s2048`: **`1.92×`** · `kv32`: **`2.40×`** (`420.6 GB/s`) | Register-resident `(t, t+64)` pair per lane |
-| **`HGEMM` vs `mcBLAS` (`cu-bridge`)** | `4096³` FP16→FP32 acc | `v1`: `2.45` → `v2`: `6.92` → `v3`: **`10.28 TFLOPS`** (`4.2× vs v1`) → **`v5 mcBLAS`: `271.38 TFLOPS`** | `96.9%` of C550 `280 TFLOPS` nominal dense peak; `256³` CPU ref `max_abs=1.94e-3` |
+| **GPU Argmax 3-tier ablation** | `vocab=32000, steps=256` | `0.1122 → 0.0857 (1.31×) →` **`0.0818 ms/step` (`1.37×`)** | `naive` → `pageable_opt` → `opt_pinned_async` (`tok_match=YES`) |
+| **`RMSNorm` (`wave64`, hot vs cold L2)** | `2048×4096` / `2048×8192` | `2048×4096 FP16`: hot `725.9` → cold `671.9 GB/s` (`-7.4%`) · `2048×8192 FP32`: hot `884.1` → cold `873.4 GB/s` (`-1.2%`) | Native 64-lane shuffle + 128-bit `uint4/float4`; `128×3075` tail OK |
+| **`QK-Norm + RoPE` fused (`wave64`)** | `s1`..`s2048` FP16 | Hot `s1`: **`4.45×`** / Cold `s1`: **`2.17×`** · Cold `s2048`: **`1.84×`** (`345.7 GB/s`) | Register-resident `(t, t+64)` pair per lane |
+| **`HGEMM` ladder + negative controls** | `4096³` FP16→FP32 acc | `v1`: `2.45` → `v2_nopad`: `6.64` (`-4.2%`) → `v2`: `6.92` → **`v3 uint2`: `10.28 TFLOPS`** (`v3_uint4`: `10.21`, `-0.6%`) → **`v5 mcBLAS`: `271.11–271.38 TFLOPS`** | `96.9%` of C550 `280 TFLOPS` nominal dense peak |
+| **`FlashAttn2` (`wave64`) + `pad8` neg** | `bh16, s137..2048, d128` | `s137`: **`1.81×`** · `s1024`: **`1.13×`** (`pad8` **`-8.0%`**) · `s2048`: **`1.09×`** (`pad8` `-8.4%`) | `max_abs=1.22e-04`; `+8` padding regresses occupancy |
+| **`Triton 3.6.0` & `mcTracer`** | `2048×4096 FP16` / 5 traces | `triton_rmsnorm`: **`1120.2 GB/s` (`11.68×`)** · `triton_softmax`: **`1108.1 GB/s` (`1.32×`)** · `mcTracer` `12,149` events | `torch.profiler` captured `mcblas__Mck_hgemm_nn_128x128x128_8m1n8k_256t_4stage_...` (`325.1 us`) |
 
 <p align="center">
   <img src="results/c550/figs/roofline_measured.png" width="49%" alt="MetaX C550 Measured Roofline" />

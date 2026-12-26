@@ -1,6 +1,6 @@
 # Benchmark Report (Auto-Generated from Real Logs)
 
-> Every row below comes directly from files in `benchmarks/`. Missing runs stay marked `Pending Hardware`.
+> Every row below comes directly from files in `benchmarks_c550/` (12/23 baseline). For the 12/26 follow-up profiling run (`mcTracer`, cold-L2, HGEMM negative controls, `FlashAttn2 wave64` + `pad8`, Tier-3 `opt_pinned_async`, `Triton 3.6.0` + `torch.profiler`), see [**`PROFILING_REPORT.md`**](PROFILING_REPORT.md). Missing runs stay marked `Pending Hardware`.
 
 ## 1. CUDA / GPU Kernel Results
 

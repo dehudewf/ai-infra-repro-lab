@@ -1,0 +1,13 @@
+date,gpu,cuda,kernel,dtype,input_shape,ms,gbps,tflops,max_abs_err,max_rel_err,speedup,notes
+2026-12-26,MetaX C550,11.6,fa2_v0_naive_2pass,fp16,bh16_s137_d128,0.363802,0.00,0.2113,1.218e-04,2.486e-03,1.000,baseline_2pass
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online,fp16,bh16_s137_d128,0.200550,0.00,0.3833,1.218e-04,2.486e-03,1.814,speedup=1.81x;max_abs=1.22e-04;causal=1;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online_pad8,fp16,bh16_s137_d128,0.204851,0.00,0.3753,1.218e-04,2.486e-03,1.776,speedup=1.78x;max_abs=1.22e-04;smem_pad=8;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v0_naive_2pass,fp16,bh16_s512_d128,2.083021,0.00,0.5155,1.218e-04,2.486e-03,1.000,baseline_2pass
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online,fp16,bh16_s512_d128,1.800474,0.00,0.5964,1.218e-04,2.486e-03,1.157,speedup=1.16x;max_abs=1.22e-04;causal=1;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online_pad8,fp16,bh16_s512_d128,1.913344,0.00,0.5612,1.218e-04,2.486e-03,1.089,speedup=1.09x;max_abs=1.22e-04;smem_pad=8;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v0_naive_2pass,fp16,bh16_s1024_d128,7.219737,0.00,0.5949,1.218e-04,2.486e-03,1.000,baseline_2pass
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online,fp16,bh16_s1024_d128,6.367667,0.00,0.6745,1.218e-04,2.486e-03,1.134,speedup=1.13x;max_abs=1.22e-04;causal=1;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online_pad8,fp16,bh16_s1024_d128,6.877184,0.00,0.6245,1.218e-04,2.486e-03,1.050,speedup=1.05x;max_abs=1.22e-04;smem_pad=8;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v0_naive_2pass,fp16,bh16_s2048_d128,26.186804,0.00,0.6561,1.218e-04,2.486e-03,1.000,baseline_2pass
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online,fp16,bh16_s2048_d128,24.045902,0.00,0.7145,1.218e-04,2.486e-03,1.089,speedup=1.09x;max_abs=1.22e-04;causal=1;l2=hot
+2026-12-26,MetaX C550,11.6,fa2_v1_tiled_online_pad8,fp16,bh16_s2048_d128,26.053913,0.00,0.6594,1.218e-04,2.486e-03,1.005,speedup=1.01x;max_abs=1.22e-04;smem_pad=8;l2=hot

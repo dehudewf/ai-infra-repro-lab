@@ -28,7 +28,7 @@ python3 scripts/00_collect_env.py --tag metax_c550
 LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
 {
   echo "=== Tool Probe ==="
-  for t in mx-smi cucc nvcc htcc mxcc hipcc maca_info mctracer mcprof maca_prof; do
+  for t in mx-smi cucc nvcc htcc mxcc hipcc maca_info mcTracer mctracer mcprof maca_prof; do
     if command -v "$t" >/dev/null 2>&1; then echo "FOUND: $t -> $(command -v "$t")"; else echo "MISSING: $t"; fi
   done
   if command -v mx-smi >/dev/null 2>&1; then
@@ -102,27 +102,29 @@ LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
       if [[ -x build/hgemm_c550 ]]; then
         ./build/hgemm_c550 --m 4096 --n 4096 --k 4096 --only-ver v2_nopad,v2_pad1,v2_reg_block_2d,v3_double_buf_vec,v3_uint4 --warmup 5 --repeats 20
       fi
-      if command -v mctracer >/dev/null 2>&1; then
-        echo "=== mctracer capture (rmsnorm / rope / hgemm / flash_attn / llama_engine) ==="
+      MCTRACER_BIN="$(command -v mcTracer || command -v mctracer || true)"
+      if [[ -n "$MCTRACER_BIN" ]]; then
+        mkdir -p benchmarks/metax_raw/mctracer
+        echo "=== ${MCTRACER_BIN} capture (-t api,stream: rmsnorm / rope / hgemm / flash_attn / llama_engine) ==="
         if [[ -x build/rmsnorm_c550 ]]; then
-          mctracer ./build/rmsnorm_c550 --rows 2048 --hidden 4096 --warmup 2 --repeats 10 || echo "[WARN] mctracer rmsnorm exited $?"
+          "$MCTRACER_BIN" -t api,stream --odname benchmarks/metax_raw/mctracer --name rmsnorm_cold ./build/rmsnorm_c550 --rows 2048 --hidden 4096 --dtype fp16 --flush-l2 1 --warmup 1 --repeats 5 || echo "[WARN] mcTracer rmsnorm exited $?"
         fi
         if [[ -x build/rope_qknorm_c550 ]]; then
-          mctracer ./build/rope_qknorm_c550 --batch-seq 1 --nq 32 --nkv 8 --head-dim 128 --warmup 2 --repeats 10 || echo "[WARN] mctracer rope exited $?"
+          "$MCTRACER_BIN" -t api,stream --odname benchmarks/metax_raw/mctracer --name rope_s1 ./build/rope_qknorm_c550 --batch-seq 1 --nq 32 --nkv 8 --head-dim 128 --warmup 1 --repeats 5 || echo "[WARN] mcTracer rope exited $?"
         fi
         if [[ -x build/hgemm_c550 ]]; then
-          mctracer ./build/hgemm_c550 --m 4096 --n 4096 --k 4096 --only-ver v1_smem_tile,v2_nopad,v2_pad1,v2_reg_block_2d,v3_double_buf_vec,v3_uint4,v5_cublas_tc --warmup 2 --repeats 5 || echo "[WARN] mctracer hgemm exited $?"
+          "$MCTRACER_BIN" -t api,stream --odname benchmarks/metax_raw/mctracer --name hgemm_4096 ./build/hgemm_c550 --m 4096 --n 4096 --k 4096 --only-ver v1_smem_tile,v2_nopad,v2_pad1,v2_reg_block_2d,v3_double_buf_vec,v3_uint4,v5_cublas_tc --warmup 1 --repeats 3 || echo "[WARN] mcTracer hgemm exited $?"
         fi
         if [[ -x build/flash_attn_c550 ]]; then
-          mctracer ./build/flash_attn_c550 --bh 16 --seq 1024 --include-pad8 --warmup 2 --repeats 5 || echo "[WARN] mctracer flash_attn exited $?"
+          "$MCTRACER_BIN" -t api,stream --odname benchmarks/metax_raw/mctracer --name fa2_s1024 ./build/flash_attn_c550 --bh 16 --seq 1024 --include-pad8 --warmup 1 --repeats 3 || echo "[WARN] mcTracer flash_attn exited $?"
         fi
         if [[ -x build/llama_engine_c550 ]]; then
-          mctracer ./build/llama_engine_c550 --backend gpu --layers 2 --hidden 128 --ffn 352 \
+          "$MCTRACER_BIN" -t api,stream --odname benchmarks/metax_raw/mctracer --name llama_engine ./build/llama_engine_c550 --backend gpu --layers 2 --hidden 128 --ffn 352 \
             --n-heads 4 --n-kv-heads 2 --head-dim 32 --vocab 256 --max-seq 64 --prompt-len 8 --gen-steps 8 \
-            --ablate-vocab 32000 --ablate-steps 32 || echo "[WARN] mctracer engine exited $?"
+            --ablate-vocab 32000 --ablate-steps 32 || echo "[WARN] mcTracer engine exited $?"
         fi
       else
-        echo "[INFO] mctracer unavailable; trying torch.profiler fallback on MetaX GPU..."
+        echo "[INFO] mcTracer unavailable; trying torch.profiler fallback on MetaX GPU..."
       fi
       if python3 -c "import torch; assert torch.cuda.is_available()" >/dev/null 2>&1; then
         echo "=== MetaX torch.profiler Chrome trace ==="
