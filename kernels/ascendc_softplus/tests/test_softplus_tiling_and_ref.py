@@ -31,7 +31,7 @@ def compute_softplus_tiling(
     ub_size_bytes: int = 192 * 1024,
     buffer_num: int = 2,
 ) -> SoftplusTilingData:
-    if total_elems == 0 or dtype_bytes not in (2, 4) or core_num == 0:
+    if total_elems <= 0 or total_elems > 0xFFFFFFFF or dtype_bytes not in (2, 4) or core_num <= 0 or ub_size_bytes <= 0:
         return SoftplusTilingData(0, dtype_bytes, 0, 0, 0, 0, buffer_num, 0)
     align_bytes = 32
     align_elems = align_bytes // dtype_bytes
@@ -98,17 +98,25 @@ def run_tests() -> None:
     err_f16 = (got_f16.float() - ref_f32).abs().max().item()
     assert torch.isfinite(got_f16).all() and err_f16 < 2e-2, f"FP16 error too high: {err_f16}"
 
+    # Negative control: unclamped naive exp(x) MUST overflow FP16 to Inf for x >= 15.
+    naive_f16 = torch.log(torch.exp(x_f16) + 1.0)
+    overflow_count = int((~torch.isfinite(naive_f16)).sum().item())
+    assert overflow_count > 0, "Expected unclamped FP16 exp() to overflow on extreme inputs!"
+
     # Print 1M-element theoretical Ascend 310B LPDDR4X transfer times (sanity reference only)
     for bad in (
         compute_softplus_tiling(0, 2, 8, 192 * 1024, 2),
+        compute_softplus_tiling(-1, 2, 8, 192 * 1024, 2),
+        compute_softplus_tiling(2 ** 32, 2, 8, 192 * 1024, 2),
         compute_softplus_tiling(64, 3, 8, 192 * 1024, 2),
         compute_softplus_tiling(64, 2, 0, 192 * 1024, 2),
         compute_softplus_tiling(64, 2, 8, 64, 2),
     ):
         assert bad.used_core_num == 0 and bad.tile_length == 0, f"Expected fail-closed tiling: {bad}"
 
-    print(f"[PASS] AscendC tiling invariants: {len(shapes) * 4} valid + 4 boundary rejections OK")
+    print(f"[PASS] AscendC tiling invariants: {len(shapes) * 4} valid + 6 boundary rejections OK")
     print(f"[PASS] Softplus numerical stability: FP32 max_abs={err_f32:.2e}, FP16 max_abs={err_f16:.2e}")
+    print(f"[PASS] Negative control (naive unclamped FP16 exp): {overflow_count}/12 extreme values overflowed to Inf/NaN")
     print("[INFO] NPU hardware execution: Pending Hardware (requires Atlas 200I DK A2 / Ascend 310B)")
 
 

@@ -33,6 +33,10 @@ def main() -> None:
     ap.add_argument("--model", default=None)
     ap.add_argument("--load-format", default="dummy", choices=["dummy", "auto"])
     ap.add_argument("--trust-remote-code", action="store_true")
+    ap.add_argument("--enforce-eager", action="store_true",
+                    help="Disable CUDA Graphs to measure eager dispatch overhead vs default CUDA Graph")
+    ap.add_argument("--profile-dir", default="",
+                    help="Optional directory to export torch.profiler Chrome trace JSON")
     ap.add_argument("--gpu-name", default=os.environ.get("GPU_NAME", "unknown"))
     ap.add_argument("--out", default="benchmarks/serving/qwen3_vl_8b_breakdown.json")
     args = ap.parse_args()
@@ -53,6 +57,7 @@ def main() -> None:
         max_model_len=cfg["max_model_len"],
         gpu_memory_utilization=cfg["gpu_memory_utilization"],
         limit_mm_per_prompt={"image": 4},
+        enforce_eager=args.enforce_eager,
         trust_remote_code=args.trust_remote_code,
     )
     sp = SamplingParams(temperature=0.0, max_tokens=cfg["output_len"], ignore_eos=True)
@@ -79,6 +84,18 @@ def main() -> None:
         # Warmup per modality shape
         for _ in range(cfg["warmup"]):
             llm.generate([req], sp_prefill_only, use_tqdm=False)
+
+        if args.profile_dir:
+            prof_dir = Path(args.profile_dir)
+            prof_dir.mkdir(parents=True, exist_ok=True)
+            acts = [torch.profiler.ProfilerActivity.CPU]
+            if torch.cuda.is_available():
+                acts.append(torch.profiler.ProfilerActivity.CUDA)
+            with torch.profiler.profile(activities=acts, record_shapes=True) as prof:
+                with torch.profiler.record_function(f"vlm_{name}_prefill_vit"):
+                    llm.generate([req], sp_prefill_only, use_tqdm=False)
+            trace_name = f"vlm_{name}_{'eager' if args.enforce_eager else 'cudagraph'}.json"
+            prof.export_chrome_trace(str(prof_dir / trace_name))
 
         # Estimate Prefill (+ViT) time via max_tokens=1, then full e2e via output_len
         prefill_ms_list, e2e_ms_list, prompt_tok_counts = [], [], []
@@ -116,6 +133,7 @@ def main() -> None:
             "gpu_name": gpu_name,
             "dtype": cfg["dtype"],
             "load_format": args.load_format,
+            "enforce_eager": args.enforce_eager,
             "case": name,
             "num_images": num_imgs,
             "image_size": [w, h],

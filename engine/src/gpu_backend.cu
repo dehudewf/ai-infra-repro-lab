@@ -1,8 +1,12 @@
 #if defined(ENGINE_USE_CUDA) || defined(ENGINE_USE_MACA)
 #include "backend_compat.hpp"
 #include "transformer_engine.hpp"
+#ifdef USE_NVTX
+#include <nvtx3/nvToolsExt.h>
+#endif
 
 #include <cmath>
+#include <cstdio>
 #include <limits>
 #include <memory>
 #include <random>
@@ -10,6 +14,15 @@
 
 namespace engine {
 namespace {
+
+struct EngineNvtxScope {
+#ifdef USE_NVTX
+    explicit EngineNvtxScope(const char* name) { nvtxRangePushA(name); }
+    ~EngineNvtxScope() { nvtxRangePop(); }
+#else
+    explicit EngineNvtxScope(const char*) {}
+#endif
+};
 
 __global__ void k_add(const float* a, const float* b, float* out, size_t n) {
     size_t i = static_cast<size_t>(blockIdx.x) * blockDim.x + threadIdx.x;
@@ -428,14 +441,17 @@ Status run_gpu_argmax_ablation(int vocab_size, int steps, int warmup, ArgmaxAbla
     }
     ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits.ptr, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
     ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(st.ev));
-    for (int s = 0; s < steps; ++s) {
-        CudaPtr<int> dt;
-        ENGINE_TRY(dt.alloc(1));
-        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(dt.ptr, &tok, sizeof(int), cudaMemcpyHostToDevice));
-        k_bump_logits<<<blk, 256>>>(d_logits.ptr, dt.ptr, vocab_size, s);
-        ENGINE_GPU_RETURN_IF_ERR(cudaGetLastError());
-        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(h_tmp.data(), d_logits.ptr, vocab_size * sizeof(float), cudaMemcpyDeviceToHost));
-        if (!cpu_am(h_tmp.data(), vocab_size, tok)) return Status::Error(ErrorCode::NUMERICAL_NAN, "NaN in naive bench");
+    {
+        EngineNvtxScope nv("argmax_naive_malloc_128kb_d2h");
+        for (int s = 0; s < steps; ++s) {
+            CudaPtr<int> dt;
+            ENGINE_TRY(dt.alloc(1));
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(dt.ptr, &tok, sizeof(int), cudaMemcpyHostToDevice));
+            k_bump_logits<<<blk, 256>>>(d_logits.ptr, dt.ptr, vocab_size, s);
+            ENGINE_GPU_RETURN_IF_ERR(cudaGetLastError());
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(h_tmp.data(), d_logits.ptr, vocab_size * sizeof(float), cudaMemcpyDeviceToHost));
+            if (!cpu_am(h_tmp.data(), vocab_size, tok)) return Status::Error(ErrorCode::NUMERICAL_NAN, "NaN in naive bench");
+        }
     }
     ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(ed.ev));
     ENGINE_GPU_RETURN_IF_ERR(cudaEventSynchronize(ed.ev));
@@ -456,13 +472,16 @@ Status run_gpu_argmax_ablation(int vocab_size, int steps, int warmup, ArgmaxAbla
     }
     ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_logits.ptr, h_init.data(), vocab_size * sizeof(float), cudaMemcpyHostToDevice));
     ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(st.ev));
-    for (int s = 0; s < steps; ++s) {
-        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_tok.ptr, &tok, sizeof(int), cudaMemcpyHostToDevice));
-        k_bump_logits<<<blk, 256>>>(d_logits.ptr, d_tok.ptr, vocab_size, s);
-        k_argmax<<<1, 256>>>(d_logits.ptr, d_out.ptr, vocab_size);
-        ENGINE_GPU_RETURN_IF_ERR(cudaGetLastError());
-        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(&tok, d_out.ptr, sizeof(int), cudaMemcpyDeviceToHost));
-        if (tok < 0) return Status::Error(ErrorCode::NUMERICAL_NAN, "NaN in GPU argmax bench");
+    {
+        EngineNvtxScope nv("argmax_opt_reuse_4b_d2h");
+        for (int s = 0; s < steps; ++s) {
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(d_tok.ptr, &tok, sizeof(int), cudaMemcpyHostToDevice));
+            k_bump_logits<<<blk, 256>>>(d_logits.ptr, d_tok.ptr, vocab_size, s);
+            k_argmax<<<1, 256>>>(d_logits.ptr, d_out.ptr, vocab_size);
+            ENGINE_GPU_RETURN_IF_ERR(cudaGetLastError());
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpy(&tok, d_out.ptr, sizeof(int), cudaMemcpyDeviceToHost));
+            if (tok < 0) return Status::Error(ErrorCode::NUMERICAL_NAN, "NaN in GPU argmax bench");
+        }
     }
     ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(ed.ev));
     ENGINE_GPU_RETURN_IF_ERR(cudaEventSynchronize(ed.ev));
@@ -471,6 +490,59 @@ Status run_gpu_argmax_ablation(int vocab_size, int steps, int warmup, ArgmaxAbla
     stats.token_opt = tok;
     stats.opt_ms_per_step = opt_ms / steps;
     stats.speedup = stats.naive_ms_per_step / stats.opt_ms_per_step;
+
+    // Tier-3 ablation: pinned host memory + cudaMemcpyAsync on a dedicated stream
+    // (isolates pageable staging overhead; kept additive so ArgmaxAblationStats stays ABI-stable).
+    int* h_pin_in = nullptr;
+    int* h_pin_out = nullptr;
+    cudaStream_t a_stream = nullptr;
+    if (cudaHostAlloc(&h_pin_in, sizeof(int), cudaHostAllocDefault) == cudaSuccess &&
+        cudaHostAlloc(&h_pin_out, sizeof(int), cudaHostAllocDefault) == cudaSuccess &&
+        cudaStreamCreate(&a_stream) == cudaSuccess) {
+        int tok_pin = 1;
+        *h_pin_in = tok_pin;
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(d_logits.ptr, h_init.data(),
+                                                 vocab_size * sizeof(float),
+                                                 cudaMemcpyHostToDevice, a_stream));
+        ENGINE_GPU_RETURN_IF_ERR(cudaStreamSynchronize(a_stream));
+        for (int w = 0; w < warmup; ++w) {
+            *h_pin_in = tok_pin;
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(d_tok.ptr, h_pin_in, sizeof(int), cudaMemcpyHostToDevice, a_stream));
+            k_bump_logits<<<blk, 256, 0, a_stream>>>(d_logits.ptr, d_tok.ptr, vocab_size, w);
+            k_argmax<<<1, 256, 0, a_stream>>>(d_logits.ptr, d_out.ptr, vocab_size);
+            ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(h_pin_out, d_out.ptr, sizeof(int), cudaMemcpyDeviceToHost, a_stream));
+            ENGINE_GPU_RETURN_IF_ERR(cudaStreamSynchronize(a_stream));
+            tok_pin = *h_pin_out;
+        }
+        tok_pin = 1;
+        ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(d_logits.ptr, h_init.data(),
+                                                 vocab_size * sizeof(float),
+                                                 cudaMemcpyHostToDevice, a_stream));
+        ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(st.ev, a_stream));
+        {
+            EngineNvtxScope nv("argmax_opt_pinned_async");
+            for (int s = 0; s < steps; ++s) {
+                *h_pin_in = tok_pin;
+                ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(d_tok.ptr, h_pin_in, sizeof(int), cudaMemcpyHostToDevice, a_stream));
+                k_bump_logits<<<blk, 256, 0, a_stream>>>(d_logits.ptr, d_tok.ptr, vocab_size, s);
+                k_argmax<<<1, 256, 0, a_stream>>>(d_logits.ptr, d_out.ptr, vocab_size);
+                ENGINE_GPU_RETURN_IF_ERR(cudaMemcpyAsync(h_pin_out, d_out.ptr, sizeof(int), cudaMemcpyDeviceToHost, a_stream));
+                ENGINE_GPU_RETURN_IF_ERR(cudaStreamSynchronize(a_stream));
+                tok_pin = *h_pin_out;
+            }
+        }
+        ENGINE_GPU_RETURN_IF_ERR(cudaEventRecord(ed.ev, a_stream));
+        ENGINE_GPU_RETURN_IF_ERR(cudaEventSynchronize(ed.ev));
+        float pin_ms = 0.0f;
+        ENGINE_GPU_RETURN_IF_ERR(cudaEventElapsedTime(&pin_ms, st.ev, ed.ev));
+        const double pin_step = pin_ms / steps;
+        std::printf("[ABLATION opt_pinned_async] vocab=%d steps=%d %.4f ms/step (vs naive %.2fx, vs pageable_opt %.2fx, tok_match=%s)\n",
+                    vocab_size, steps, pin_step, stats.naive_ms_per_step / pin_step,
+                    stats.opt_ms_per_step / pin_step, (tok_pin == stats.token_naive) ? "YES" : "NO");
+    }
+    if (a_stream) cudaStreamDestroy(a_stream);
+    if (h_pin_in) cudaFreeHost(h_pin_in);
+    if (h_pin_out) cudaFreeHost(h_pin_out);
 
     if (stats.token_naive != stats.token_opt) {
         return Status::Error(ErrorCode::VERIFY_MISMATCH, "GPU argmax ablation token mismatch");

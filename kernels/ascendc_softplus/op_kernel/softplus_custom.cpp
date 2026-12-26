@@ -50,27 +50,35 @@ public:
 
 private:
     __aicore__ inline void CopyIn(uint32_t offset, uint32_t validLen, uint32_t alignedLen) {
-        LocalTensor<T> xLocal = inQueueX.AllocTensor<T>();
+        LocalTensor<T> xLocal = inQueueX.template AllocTensor<T>();
         if (validLen == alignedLen) {
             DataCopy(xLocal, xGm[offset], alignedLen);
         } else {
+            const uint8_t padRight = static_cast<uint8_t>(alignedLen - validLen);
             DataCopyExtParams copyParams{1, static_cast<uint32_t>(validLen * sizeof(T)), 0, 0, 0};
-            DataCopyPadExtParams<T> padParams{false, 0, 0, 0};
+            // Zero-fill unaligned tail lanes so dirty UB garbage (e.g. NaN/Inf) never enters Exp.
+            DataCopyPadExtParams<T> padParams{true, 0, padRight, static_cast<T>(0)};
             DataCopyPad(xLocal, xGm[offset], copyParams, padParams);
         }
         inQueueX.EnQue(xLocal);
     }
 
     __aicore__ inline void Compute(uint32_t len) {
-        LocalTensor<T> xLocal = inQueueX.DeQue<T>();
-        LocalTensor<T> yLocal = outQueueY.AllocTensor<T>();
-        LocalTensor<T> tLocal = tmpBuf.Get<T>();
+        LocalTensor<T> xLocal = inQueueX.template DeQue<T>();
+        LocalTensor<T> yLocal = outQueueY.template AllocTensor<T>();
+        LocalTensor<T> tLocal = tmpBuf.template Get<T>();
 
+        const T one = static_cast<T>(1.0f);
+#ifdef SOFTPLUS_NAIVE_EXP
+        // Negative control: unclamped Exp overflows FP16 near x ~= 11.09 -> Inf/NaN.
+        Exp(tLocal, xLocal, len);
+        Adds(tLocal, tLocal, one, len);
+        Ln(yLocal, tLocal, len);
+#else
         // Numerically stable branch using threshold:
         //   FP16 exp overflows near ~11.09, FP32 exp overflows near ~88.7.
         //   For x > thresh: softplus(x) ~= x; for x <= thresh: log(1 + exp(x)).
         const T thresh = static_cast<T>(sizeof(T) == 2 ? 10.0f : 20.0f);
-        const T one = static_cast<T>(1.0f);
         Mins(tLocal, xLocal, thresh, len);   // clamp upper range to prevent exp overflow
         Exp(tLocal, tLocal, len);
         Adds(tLocal, tLocal, one, len);
@@ -78,13 +86,14 @@ private:
 
         // Select max(x, tLocal) cleanly restores x when x > thresh (since softplus(x) >= x).
         Max(yLocal, xLocal, tLocal, len);
+#endif
 
-        outQueueY.EnQue<T>(yLocal);
+        outQueueY.template EnQue<T>(yLocal);
         inQueueX.FreeTensor(xLocal);
     }
 
     __aicore__ inline void CopyOut(uint32_t offset, uint32_t validLen) {
-        LocalTensor<T> yLocal = outQueueY.DeQue<T>();
+        LocalTensor<T> yLocal = outQueueY.template DeQue<T>();
         // Tail block handling: round DataCopy to 32B boundary when aligned; on Ascend 310B,
         // unaligned tail writes must use DataCopyPad (CANN >= 7.0) or masked atomic fallback.
         const uint32_t alignedLen =
@@ -112,7 +121,18 @@ private:
 
 extern "C" __global__ __aicore__ void softplus_custom(GM_ADDR x, GM_ADDR y, GM_ADDR workspace,
                                                       GM_ADDR tiling) {
-    GET_TILING_DATA(tilingData, tiling);
+    (void)workspace;
+    // Read POD SoftplusTilingData (8 x uint32_t = 32B) written by host GetRawTilingData().
+    const __gm__ uint32_t* raw_t = reinterpret_cast<const __gm__ uint32_t*>(tiling);
+    optiling::SoftplusTilingData tilingData{};
+    tilingData.totalLength = raw_t[0];
+    tilingData.dtypeBytes = raw_t[1];
+    tilingData.usedCoreNum = raw_t[2];
+    tilingData.blockLength = raw_t[3];
+    tilingData.lastCoreLength = raw_t[4];
+    tilingData.tileLength = raw_t[5];
+    tilingData.bufferNum = raw_t[6];
+    tilingData.ubBudgetBytes = raw_t[7];
     if (tilingData.dtypeBytes == 4) {
         if (tilingData.bufferNum == 2) {
             KernelSoftplus<float, 2> op;

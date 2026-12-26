@@ -16,6 +16,8 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--rows", type=int, default=2048)
     ap.add_argument("--hidden", type=int, default=4096)
+    ap.add_argument("--only-once", action="store_true",
+                    help="Launch each Triton kernel once (no do_bench/ref ops) for fast ncu profiling.")
     ap.add_argument("--ext-csv", default="")
     args = ap.parse_args()
 
@@ -65,6 +67,14 @@ def main() -> None:
     x = torch.randn((rows, hidden), device="cuda", dtype=torch.float16)
     w = torch.randn((hidden,), device="cuda", dtype=torch.float16)
     y = torch.empty_like(x)
+
+    if args.only_once:
+        # Single launch per Triton kernel so Nsight Compute captures exact Roofline/stall metrics fast.
+        rmsnorm_fwd_kernel[(rows,)](x, w, y, x.stride(0), N=hidden, eps=1e-6, BLOCK_N=block_n)
+        softmax_fwd_kernel[(rows,)](x, y, x.stride(0), N=hidden, BLOCK_N=block_n)
+        torch.cuda.synchronize()
+        print(f"[Triton only-once] {rows}x{hidden} launched rmsnorm_fwd_kernel & softmax_fwd_kernel")
+        return
 
     # Verify RMSNorm correctness against FP32 reference
     ref_rms = (x.float() * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + 1e-6) * w.float()).half()

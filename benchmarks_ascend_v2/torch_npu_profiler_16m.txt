@@ -1,0 +1,40 @@
+[2026-12-26 08:51:15] [INFO] [12433] profiler.py: Start parsing profiling data in sync mode at: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/torch_npu_profiler/fp16/6e52a6cb0ec7_12285_20261226085115049_ascend_pt
+|/-[2026-12-26 08:51:17] [INFO] [12442] profiler.py: CANN profiling data parsed in a total time of 0:00:02.015907
+[2026-12-26 08:51:18] [INFO] [12433] profiler.py: All profiling data parsed in a total time of 0:00:02.835722
+--- torch_npu.profiler 16M fp16 ---
+[op_statistic.csv]
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,SoftplusV2,AI_VECTOR_CORE,1,279.331,279.331,279.331,279.331,100
+
+[kernel_details.csv]
+Step Id,Device_id,Model ID,Task ID,Stream ID,Name,Type,OP State,Accelerator Core,Start Time(us),Duration(us),Wait Time(us),Block Num,Mix Block Num,HF32 Eligible,Input Shapes,Input Data Types,Input Formats,Output Shapes,Output Data Types,Output Formats,Context ID,aicore_time(us),aic_total_cycles,aic_mac_time(us),aic_mac_ratio,aic_scalar_time(us),aic_scalar_ratio,aic_mte1_time(us),aic_mte1_ratio,aic_mte2_time(us),aic_mte2_ratio,aic_fixpipe_time(us),aic_fixpipe_ratio,aic_icache_miss_rate,aiv_time(us),aiv_total_cycles,aiv_vec_time(us),aiv_vec_ratio,aiv_scalar_time(us),aiv_scalar_ratio,aiv_mte2_time(us),aiv_mte2_ratio,aiv_mte3_time(us),aiv_mte3_ratio,aiv_icache_miss_rate,cube_utilization(%)
+1,0,4294967295,7,46,aclnnSoftplus_SoftplusV2_SoftplusV2,SoftplusV2,dynamic,AI_VECTOR_CORE,1798275075157815.802	,279.331,0,48,0,NO,"""16777216""",FLOAT16,ND,"""16777216""",FLOAT16,ND,N/A,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,277.607,23985234,240.646,0.867,70.754,0.255,18.338,0.066,20.839,0.075,0.0,0.000
+
+[operator_details.csv]
+Name,Input Shapes,Call Stack,Host Self Duration(us),Host Total Duration(us),Device Self Duration(us),Device Total Duration(us),Device Self Duration With AICore(us),Device Total Duration With AICore(us)
+aten::softplus,"16777216;
+;
+",,17.946,29.979,0,279.3315,0,0
+empty_tensor,,,6.955,6.955,0,0,0,0
+aclnnSoftplus,,,5.078,5.078,279.3315,279.3315,0,0
+
+[2026-12-26 08:51:19] [INFO] [12595] profiler.py: Start parsing profiling data in sync mode at: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/torch_npu_profiler/fp32/6e52a6cb0ec7_12285_20261226085118689_ascend_pt
+|/-[2026-12-26 08:51:21] [INFO] [12604] profiler.py: CANN profiling data parsed in a total time of 0:00:02.016722
+[2026-12-26 08:51:22] [INFO] [12595] profiler.py: All profiling data parsed in a total time of 0:00:02.840422
+--- torch_npu.profiler 16M fp32 ---
+[op_statistic.csv]
+Device_id,OP Type,Core Type,Count,Total Time(us),Min Time(us),Avg Time(us),Max Time(us),Ratio(%)
+0,SoftplusV2,AI_VECTOR_CORE,1,271.191,271.191,271.191,271.191,100
+
+[kernel_details.csv]
+Step Id,Device_id,Model ID,Task ID,Stream ID,Name,Type,OP State,Accelerator Core,Start Time(us),Duration(us),Wait Time(us),Block Num,Mix Block Num,HF32 Eligible,Input Shapes,Input Data Types,Input Formats,Output Shapes,Output Data Types,Output Formats,Context ID,aicore_time(us),aic_total_cycles,aic_mac_time(us),aic_mac_ratio,aic_scalar_time(us),aic_scalar_ratio,aic_mte1_time(us),aic_mte1_ratio,aic_mte2_time(us),aic_mte2_ratio,aic_fixpipe_time(us),aic_fixpipe_ratio,aic_icache_miss_rate,aiv_time(us),aiv_total_cycles,aiv_vec_time(us),aiv_vec_ratio,aiv_scalar_time(us),aiv_scalar_ratio,aiv_mte2_time(us),aiv_mte2_ratio,aiv_mte3_time(us),aiv_mte3_ratio,aiv_icache_miss_rate,cube_utilization(%)
+1,0,4294967295,15,46,aclnnSoftplus_SoftplusV2_SoftplusV2,SoftplusV2,dynamic,AI_VECTOR_CORE,1798275078768374.541	,271.191,0,48,0,NO,"""16777216""",FLOAT,ND,"""16777216""",FLOAT,ND,N/A,0.0,0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,269.435,23279142,232.695,0.864,69.167,0.257,20.487,0.076,22.691,0.084,0.0,0.000
+
+[operator_details.csv]
+Name,Input Shapes,Call Stack,Host Self Duration(us),Host Total Duration(us),Device Self Duration(us),Device Total Duration(us),Device Self Duration With AICore(us),Device Total Duration With AICore(us)
+aten::softplus,"16777216;
+;
+",,12.86,21.479,0,271.191,0,0
+empty_tensor,,,4.058,4.058,0,0,0,0
+aclnnSoftplus,,,4.561,4.561,271.191,271.191,0,0
+

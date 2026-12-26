@@ -68,6 +68,7 @@ def stream_one_completion(
     itls_ms: list[float] = []
     chunks = 0
     usage_out_tokens: int | None = None
+    usage_prompt_tokens: int | None = None
     with urllib.request.urlopen(req, timeout=timeout) as resp:
         for raw_line in resp:
             line = raw_line.decode("utf-8", errors="ignore").strip()
@@ -78,8 +79,11 @@ def stream_one_completion(
                 break
             obj = json.loads(data_str)
             usage = obj.get("usage")
-            if isinstance(usage, dict) and isinstance(usage.get("completion_tokens"), int):
-                usage_out_tokens = usage["completion_tokens"]
+            if isinstance(usage, dict):
+                if isinstance(usage.get("completion_tokens"), int):
+                    usage_out_tokens = usage["completion_tokens"]
+                if isinstance(usage.get("prompt_tokens"), int):
+                    usage_prompt_tokens = usage["prompt_tokens"]
             choices = obj.get("choices") or []
             if choices and choices[0].get("text", "") != "":
                 now = time.perf_counter()
@@ -101,7 +105,76 @@ def stream_one_completion(
         "itls_ms": itls_ms,
         "e2e_ms": (t_end - t0) * 1000.0,
         "out_tokens": out_tokens,
+        "prompt_tokens": usage_prompt_tokens,
     }
+
+
+def scrape_vllm_metrics(base_url: str, timeout: float = 5.0) -> dict[str, float]:
+    """Read key Prometheus counters/gauges from vLLM /metrics (best-effort)."""
+    wanted = (
+        "vllm:kv_cache_usage_perc",
+        "vllm:gpu_cache_usage_perc",
+        "vllm:num_requests_waiting",
+        "vllm:num_preemptions_total",
+        "vllm:prefix_cache_hits_total",
+        "vllm:prefix_cache_queries_total",
+        "vllm:gpu_prefix_cache_hit_rate",
+    )
+    out: dict[str, float] = {}
+    try:
+        with urllib.request.urlopen(f"{base_url}/metrics", timeout=timeout) as resp:
+            for raw in resp:
+                line = raw.decode("utf-8", errors="ignore").strip()
+                if not line or line.startswith("#"):
+                    continue
+                for key in wanted:
+                    if line.startswith(key) and (len(line) == len(key) or line[len(key)] in (" ", "{")):
+                        try:
+                            val = float(line.split()[-1])
+                            out[key] = out.get(key, 0.0) + val
+                        except ValueError:
+                            pass
+                        break
+    except Exception:
+        return {}
+    return out
+
+
+def build_mixed_prompt_lengths(spec: str, n_req: int, default_len: int) -> list[int]:
+    """Parse '512:80,3072:20' into a deterministic interleaved list of length n_req."""
+    if not spec:
+        return [default_len] * n_req
+    pairs: list[tuple[int, float]] = []
+    for part in spec.split(","):
+        part = part.strip()
+        if not part:
+            continue
+        tok_s, wt_s = part.split(":")
+        tok_len, wt = int(tok_s.strip()), float(wt_s.strip())
+        if tok_len < 1 or tok_len > 131072 or wt <= 0:
+            raise ValueError(f"invalid mixed-lengths entry: {part!r}")
+        pairs.append((tok_len, wt))
+    if not pairs:
+        return [default_len] * n_req
+    total_w = sum(w for _, w in pairs)
+    # Build an interleaved pattern so long prompts land throughout the sweep.
+    counts = [max(0, round(n_req * w / total_w)) for _, w in pairs]
+    diff = n_req - sum(counts)
+    if counts:
+        counts[0] = max(0, counts[0] + diff)
+    buckets = [[tok_len] * cnt for (tok_len, _), cnt in zip(pairs, counts)]
+    lengths: list[int] = []
+    while len(lengths) < n_req:
+        progressed = False
+        for b in buckets:
+            if b:
+                lengths.append(b.pop())
+                progressed = True
+                if len(lengths) == n_req:
+                    break
+        if not progressed:
+            lengths.append(pairs[0][0])
+    return lengths
 
 
 def make_prompt_text(target_len: int, seed_id: int) -> str:
@@ -136,8 +209,11 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict, out_path: Path) -> list[d
         raise ValueError("each concurrency must be in [1, 256]")
 
     for conc in concurrencies:
-        n_req = max(conc, min(base_n, max(conc * 2, 16)))
-        prompts = [make_prompt_text(prompt_len, i + conc * 1000) for i in range(n_req)]
+        min_req = max(0, int(args.min_requests or 0))
+        n_req = max(conc, min_req, min(base_n, max(conc * 2, 16)))
+        prompt_lens = build_mixed_prompt_lengths(args.mixed_lengths or "", n_req, prompt_len)
+        prompts = [make_prompt_text(plen, i + conc * 1000) for i, plen in enumerate(prompt_lens)]
+        metrics_before = scrape_vllm_metrics(base_url) if args.scrape_metrics else {}
         t_start = time.perf_counter()
         rows: list[dict] = []
         failed = 0
@@ -153,6 +229,7 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict, out_path: Path) -> list[d
                     failed += 1
                     print(f"[WARN] conc={conc} request failed: {exc}", file=sys.stderr)
         elapsed = max(1e-6, time.perf_counter() - t_start)
+        metrics_after = scrape_vllm_metrics(base_url) if args.scrape_metrics else {}
         if not rows:
             print(f"[ERROR] conc={conc}: all {failed} requests failed.", file=sys.stderr)
             flush_json(out_path, cfg, results)
@@ -160,6 +237,7 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict, out_path: Path) -> list[d
 
         ttfts = [r["ttft_ms"] for r in rows]
         tpots = [r["tpot_ms"] for r in rows if r["tpot_ms"] > 0]
+        ptoks = [r["prompt_tokens"] for r in rows if isinstance(r.get("prompt_tokens"), int)]
         all_itls = [x for r in rows for x in r["itls_ms"]]
         good_n = sum(1 for r in rows if r["ttft_ms"] <= args.sla_ttft_ms and r["tpot_ms"] <= args.sla_tpot_ms)
         total_out = sum(r["out_tokens"] for r in rows)
@@ -174,6 +252,8 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict, out_path: Path) -> list[d
             "succeeded_requests": len(rows),
             "failed_requests": failed,
             "prompt_len_target": prompt_len,
+            "mixed_lengths": args.mixed_lengths or "",
+            "prompt_tokens_actual_mean": round(statistics.mean(ptoks), 1) if ptoks else None,
             "output_len_target": output_len,
             "elapsed_s": round(elapsed, 3),
             "output_tok_s": round(total_out / elapsed, 2),
@@ -187,7 +267,31 @@ def run_api_sweep(args: argparse.Namespace, cfg: dict, out_path: Path) -> list[d
             "tpot_mean_ms": round(statistics.mean(tpots), 2) if tpots else 0.0,
             "itl_p95_ms": round(percentile(all_itls, 0.95), 2),
             "itl_p99_ms": round(percentile(all_itls, 0.99), 2),
+            "itl_max_ms": round(max(all_itls), 2) if all_itls else 0.0,
         }
+        if args.scrape_metrics and (metrics_before or metrics_after):
+            rec["metrics_delta"] = {
+                "preemptions": round(
+                    metrics_after.get("vllm:num_preemptions_total", 0.0)
+                    - metrics_before.get("vllm:num_preemptions_total", 0.0),
+                    1,
+                ),
+                "kv_cache_usage_end": round(
+                    metrics_after.get("vllm:kv_cache_usage_perc", metrics_after.get("vllm:gpu_cache_usage_perc", 0.0)),
+                    4,
+                ),
+                "waiting_end": round(metrics_after.get("vllm:num_requests_waiting", 0.0), 1),
+                "prefix_hits_delta": round(
+                    metrics_after.get("vllm:prefix_cache_hits_total", 0.0)
+                    - metrics_before.get("vllm:prefix_cache_hits_total", 0.0),
+                    1,
+                ),
+                "prefix_queries_delta": round(
+                    metrics_after.get("vllm:prefix_cache_queries_total", 0.0)
+                    - metrics_before.get("vllm:prefix_cache_queries_total", 0.0),
+                    1,
+                ),
+            }
         print(
             f"[API conc={conc:2d} ok={len(rows)}/{n_req} load={args.load_format}] out={rec['output_tok_s']:7.1f} tok/s | "
             f"goodput={rec['goodput_req_s']:.2f} req/s | TTFT p50={rec['ttft_p50_ms']:6.1f}ms p99={rec['ttft_p99_ms']:6.1f}ms | "
@@ -271,6 +375,9 @@ def main() -> None:
     ap.add_argument("--prompt-len", type=int, default=None)
     ap.add_argument("--output-len", type=int, default=None)
     ap.add_argument("--num-prompts", type=int, default=None)
+    ap.add_argument("--min-requests", type=int, default=0)
+    ap.add_argument("--mixed-lengths", default="", help="e.g. 512:80,3072:20")
+    ap.add_argument("--scrape-metrics", action="store_true")
     ap.add_argument("--sla-ttft-ms", type=float, default=500.0)
     ap.add_argument("--sla-tpot-ms", type=float, default=50.0)
     ap.add_argument("--out", default="benchmarks/serving/qwen25_7b_sweep.json")

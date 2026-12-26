@@ -80,6 +80,27 @@ def stream_ttft(
     }
 
 
+def scrape_prefix_metrics(base_url: str, timeout: float = 5.0) -> dict[str, float]:
+    wanted = ("vllm:prefix_cache_hits_total", "vllm:prefix_cache_queries_total", "vllm:gpu_prefix_cache_hit_rate")
+    out: dict[str, float] = {}
+    try:
+        with urllib.request.urlopen(f"{base_url}/metrics", timeout=timeout) as resp:
+            for raw in resp:
+                line = raw.decode("utf-8", errors="ignore").strip()
+                if not line or line.startswith("#"):
+                    continue
+                for k in wanted:
+                    if line.startswith(k) and (len(line) == len(k) or line[len(k)] in (" ", "{")):
+                        try:
+                            out[k] = out.get(k, 0.0) + float(line.split()[-1])
+                        except ValueError:
+                            pass
+                        break
+    except Exception:
+        return {}
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--config", default="configs/serving_qwen25_7b.json")
@@ -88,6 +109,9 @@ def main() -> None:
     ap.add_argument("--model", default=None)
     ap.add_argument("--load-format", default="dummy", choices=["dummy", "auto"])
     ap.add_argument("--gpu-name", default=os.environ.get("GPU_NAME", "unknown"))
+    ap.add_argument("--test-unaligned", action="store_true",
+                    help="Also run a 1-token-prefix-shift negative control proving APC hash invalidation")
+    ap.add_argument("--scrape-metrics", action="store_true")
     ap.add_argument("--out", default="benchmarks/serving/qwen25_7b_apc.json")
     args = ap.parse_args()
 
@@ -125,6 +149,7 @@ def main() -> None:
         shared_ids = [base_id + (i % 5000) for i in range(shared_len)]
         cold_ids = shared_ids + [20000 + r_idx * 2500 + (i % 2000) for i in range(tail_len)]
 
+        m_before = scrape_prefix_metrics(base_url) if args.scrape_metrics else {}
         cold = stream_ttft(base_url, model, cold_ids, output_len, api_key=api_key)
         warm_ttfts: list[float] = []
         failed = 0
@@ -136,6 +161,7 @@ def main() -> None:
             except Exception as exc:
                 failed += 1
                 print(f"[WARN] APC ratio={ratio} rep={k} failed: {exc}", file=sys.stderr)
+        m_after = scrape_prefix_metrics(base_url) if args.scrape_metrics else {}
         if not warm_ttfts:
             print(f"[ERROR] APC ratio={ratio}: all warm requests failed", file=sys.stderr)
             sys.exit(10)
@@ -161,12 +187,63 @@ def main() -> None:
             "ttft_reduction_pct": round(reduction_pct, 1),
             "prefill_speedup_x": round(cold["ttft_ms"] / max(1e-3, warm_med), 2),
         }
+        if args.scrape_metrics and (m_before or m_after):
+            dh = m_after.get("vllm:prefix_cache_hits_total", 0.0) - m_before.get("vllm:prefix_cache_hits_total", 0.0)
+            dq = m_after.get("vllm:prefix_cache_queries_total", 0.0) - m_before.get("vllm:prefix_cache_queries_total", 0.0)
+            rec["prefix_cache_hits_delta"] = round(dh, 1)
+            rec["prefix_cache_queries_delta"] = round(dq, 1)
+            rec["prefix_cache_hit_rate_delta"] = round(dh / dq, 4) if dq > 0 else None
         print(
             f"[APC ratio={ratio:.0%} shared={shared_len:4d} ptoks={actual_ptoks} load={args.load_format}] "
             f"cold={rec['cold_ttft_ms']:6.1f}ms -> warm={rec['warm_ttft_median_ms']:6.1f}ms "
             f"({rec['ttft_reduction_pct']:+5.1f}%, {rec['prefill_speedup_x']:.2f}x)"
         )
         results.append(rec)
+
+    # Negative control: prepend a 1-token nonce before an identical 90% body -> hash mismatch -> ~0% hit rate.
+    if args.test_unaligned:
+        shared_len = (int(prompt_len * 0.9) // block_size) * block_size
+        tail_len = max(block_size, prompt_len - shared_len)
+        shared_body = [50000 + (i % 5000) for i in range(max(0, shared_len - 1))]
+        cold_ids = [70001] + shared_body + [60000 + (i % 2000) for i in range(tail_len)]
+        m_before = scrape_prefix_metrics(base_url) if args.scrape_metrics else {}
+        cold = stream_ttft(base_url, model, cold_ids, output_len, api_key=api_key)
+        warm_ttfts = []
+        for k in range(repeats):
+            shifted_ids = [71000 + k] + shared_body + [61000 + (k * 500 + i) % 30000 for i in range(tail_len)]
+            res = stream_ttft(base_url, model, shifted_ids, output_len, api_key=api_key)
+            warm_ttfts.append(res["ttft_ms"])
+        m_after = scrape_prefix_metrics(base_url) if args.scrape_metrics else {}
+        warm_med = statistics.median(warm_ttfts)
+        reduction_pct = (1.0 - warm_med / cold["ttft_ms"]) * 100.0 if cold["ttft_ms"] > 0 else 0.0
+        neg_rec = {
+            "model": model,
+            "gpu_name": args.gpu_name,
+            "load_format": args.load_format,
+            "block_size": block_size,
+            "prompt_tokens_target": len(cold_ids),
+            "prompt_tokens_actual": cold["prompt_tokens"],
+            "block_aligned": False,
+            "shared_tokens_aligned": 0,
+            "overlap_ratio": 0.9,
+            "variant": "unaligned_1tok_prefix_shift_neg_ctrl",
+            "cold_ttft_ms": round(cold["ttft_ms"], 2),
+            "warm_ttft_median_ms": round(warm_med, 2),
+            "warm_ttft_all_ms": [round(x, 2) for x in warm_ttfts],
+            "ttft_reduction_pct": round(reduction_pct, 1),
+            "prefill_speedup_x": round(cold["ttft_ms"] / max(1e-3, warm_med), 2),
+        }
+        if args.scrape_metrics and (m_before or m_after):
+            dh = m_after.get("vllm:prefix_cache_hits_total", 0.0) - m_before.get("vllm:prefix_cache_hits_total", 0.0)
+            dq = m_after.get("vllm:prefix_cache_queries_total", 0.0) - m_before.get("vllm:prefix_cache_queries_total", 0.0)
+            neg_rec["prefix_cache_hits_delta"] = round(dh, 1)
+            neg_rec["prefix_cache_queries_delta"] = round(dq, 1)
+            neg_rec["prefix_cache_hit_rate_delta"] = round(dh / dq, 4) if dq > 0 else None
+        print(
+            f"[APC NEG-CTRL 1tok-shift] cold={neg_rec['cold_ttft_ms']:6.1f}ms -> "
+            f"shifted={neg_rec['warm_ttft_median_ms']:6.1f}ms ({neg_rec['ttft_reduction_pct']:+5.1f}%, {neg_rec['prefill_speedup_x']:.2f}x)"
+        )
+        results.append(neg_rec)
 
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

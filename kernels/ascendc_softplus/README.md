@@ -6,4 +6,7 @@ Clean-room full-stack AscendC operator matching the **Atlas 200I DK A2 (Ascend 3
 - `op_runner/aclnn_runner.cpp` — Two-stage **AclNN** host dispatch (`GetWorkspaceSize` → `Execute`).
 - `tests/test_softplus_tiling_and_ref.py` — Runs on ANY CPU (Mac M5 included): validates **36 tiling invariant cases** + FP32/FP16 overflow stability across `[-100, +100]`.
 
-> **Hardware Status**: CPU tiling & numerical tests verified. Physical NPU `msprof op` latency/bandwidth and double-buffer speedup are marked **`Pending Hardware`** (requires physical Atlas 200I DK A2 / Ascend 310B; theoretical LPDDR4X peak is `25.6–51.2 GB/s`, Double Buffer speedup is mathematically capped at `≤ 2.0×`).
+> **Hardware Status**:
+> - **CPU** tiling & numerical tests verified (`36` valid + `6` fail-closed rejections + `naive_exp` FP16 overflow repro).
+> - **Ascend 910B2C (`CANN 9.2.1`, `64 GB HBM2e`, `L2=192 MB`) — VERIFIED**: Full custom `SoftplusCustom` (`safe_b1`/`safe_b2`/`naive_exp`) compiled, installed, and profiled with `msprof` (`PipeUtilization`/`Memory`/`MemoryUB`) + `torch_npu.profiler` + `256 MB` cold-L2 (`64M`/`128M`). See [`results/ascend/REPORT.md`](../../results/ascend/REPORT.md).
+> - **Ascend 310B (`Atlas 200I DK A2`)**: remains **`Pending Hardware`** (theoretical LPDDR4X peak `25.6–51.2 GB/s`, Double Buffer speedup capped at `≤ 2.0×`).

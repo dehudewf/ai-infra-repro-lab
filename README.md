@@ -33,7 +33,7 @@
 | **Shanghai QiaTai · vLLM Serving & APC** (`Qwen2.5-7B`, 并发 `1–32`, `Goodput`, `ITL P99`) + **`KsanaLLM` 对比** | [`serving_bench/`](serving_bench/README.md) · [`docs/serving_vllm_vs_ksanallm.md`](docs/serving_vllm_vs_ksanallm.md) | ✅ `py_compile` & doc audit | ✅ **RTX 5090** (`load_format=dummy`: `1692.2 tok/s`, `APC 4.59×`) |
 | **2026 VLM 拆解** (`Qwen3-VL-8B`: text vs 1/4/hi-res image, NVTX) | [`serving_bench/bench_vlm_breakdown.py`](serving_bench/bench_vlm_breakdown.py) | ✅ `py_compile` | ✅ **RTX 5090** (`load_format=dummy`: `13→805` tokens) |
 | **MetaX C550 · 双后端 LLaMA2 推理框架** (`Add/RMSNorm/MatVec/RoPE/SwiGLU/MHA/KV Cache/Argmax 消融`) | [`engine/`](engine/README.md) · [`04_run_metax_c550.sh`](scripts/04_run_metax_c550.sh) | ✅ `test_engine_cpu` (MHA/GQA, KV OOM, NaN, RoPE pos=0) | ✅ **MetaX C550** (`CPU/GPU 4.17e-7`, `Argmax 1.33×`, `mcBLAS 271.38 TFLOPS`) |
-| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling cases + FP16/FP32 stability + Host C++ compile | 🟡 **Ascend 910B2C** (`torch_npu 491.64 GB/s` + `CANN 9.2.1` Host 编译 100%) · device `.o` & 310B `Pending` |
+| **AscendC `Softplus`** (`Host tiling`, `32B`, `Tail Block`, `TPipe/TQue` 双缓冲, `DataCopyPad`, `AclNN`) | [`kernels/ascendc_softplus/`](kernels/ascendc_softplus/README.md) | ✅ 36 tiling + 6 fail-closed + `naive_exp` overflow | ✅ **Ascend 910B2C** (`safe_b2` vs `torch_npu` **`11.4×`/`5.16×`**, `b1→b2` **`1.40×` L2 / `1.00×` HBM `1262 GB/s`**, full `msprof`) · 310B `Pending` |
 | **100 专业词封口校验** | [`scripts/check_terms_contract.py`](scripts/check_terms_contract.py) | ✅ 100/100 unique & path-checked | N/A |
 
 ---
@@ -90,25 +90,28 @@
 
 ---
 
-## Standalone Ascend 910B2C Verification (`64 GB HBM2e`, `CANN 9.2.1`, `NOT Ascend 310B`)
+## Standalone Ascend 910B2C Results (`64 GB HBM2e`, `L2=192 MB`, `CANN 9.2.1`, `NOT Ascend 310B`)
 
-> Kept **strictly separate** from RTX 5090 and MetaX C550: [`benchmarks_ascend/env_ascend_910b2c.json`](benchmarks_ascend/env_ascend_910b2c.json) · [`benchmarks_ascend/ascend_raw/torch_npu_softplus.csv`](benchmarks_ascend/ascend_raw/torch_npu_softplus.csv)  
-> **Hardware honesty note**: Ascend 910B2C is a data-center HBM2e NPU (`cube_core_num=24`, `vector_core_num=48`, `L2=192MB`), **NOT** the edge `Ascend 310B (Atlas 200I DK A2, LPDDR4X 25.6–51.2 GB/s)` board.  
-> **Status transparency**:
-> - ✅ `torch_npu 2.10.0.post7` `F.softplus` baseline (`FP16` + `FP32`, 6 shapes incl. `100003` odd tail) measured on real NPU via `torch.npu.Event`.
-> - ✅ `msopgen` + `CANN 9.2.1` Host libraries (`libcust_opapi.so`, `libcust_opsproto_rt2.0.so`, `libcust_opmaster_rt2.0.so`, `aclnn_softplus_custom.h`) built cleanly to `100%`.
-> - ⏳ Custom device kernel `.o` binary (`binary/ascend910b` target) was not yet built before session ended (`aclnnSoftplusCustomGetWorkspaceSize` returned `161001`); `Ascend 310B` remains `Pending Hardware`.
+> Kept **strictly separate** from RTX 5090 and MetaX C550: [**`results/ascend/REPORT.md`**](results/ascend/REPORT.md) · [`benchmarks_ascend_v2/`](benchmarks_ascend_v2/) · [`benchmarks_ascend/env_ascend_910b2c.json`](benchmarks_ascend/env_ascend_910b2c.json)  
+> **Hardware honesty note**: Ascend 910B2C is a data-center HBM2e NPU (`vector_core_num=48`, `L2=192 MB`), **NOT** the edge `Ascend 310B (Atlas 200I DK A2, LPDDR4X 25.6–51.2 GB/s)` board (`Ascend 310B` remains **`Pending Hardware`**).  
+>
+> **Narrative flow (`故障排障 → 异常破案 → 双缓冲验证 → 溢出负例 → 冷 L2 真 HBM`)**:
+> 1. **Historical bring-up failure → fix**: Old `AddConfig("ascend310b")` triggered `st=161001` on `910B2C`, and `CANN 9.2.1` `msopgen` emitted `"ascend910"` in `CMakePresets.json`. Fixed with dual-SoC config, `template` keywords, 32B POD tiling read, and portable IEEE-754 `fp16` conversion ([`scripts/06_profile_ascend_910b.sh`](scripts/06_profile_ascend_910b.sh)).
+> 2. **Root cause of official `torch_npu` `16M FP16` being slower than `FP32`**: `msprof` + `torch_npu.profiler` confirm **zero separate `Cast` op** — single fused `SoftplusV2` is **86.7% Vector-bound** (`240.65 us` FP16 vs `232.70 us` FP32; `MTE2/3 = 6.6%–8.5%`).
+> 3. **Double Buffer (`safe_b1 → safe_b2`) @ `16M` (L2-resident)**: FP16 `29.36 → 24.50 us` (**`1.20×`**, `aiv_vec_ratio 66.8%→85.3%`, `ub_read_bw 148.42→171.10 GB/s`); FP32 `45.28 → 32.24 us` (**`1.40×`**, `aiv_vec_ratio 59.4%→88.1%`). Negative control `naive_exp` (no clamp) runs faster (`20.54/24.86 us`) but overflows to `Inf/NaN` (**`nonfinite=1`** across all 6 shapes).
+> 4. **Precision caveat**: `safe_b1`/`safe_b2` have **`nonfinite=0`** everywhere; FP32 `max_abs=4.925e-07`, FP16 **`max_abs=4.036e-03`** (< official `7.812e-03`), while FP16 `max_rel=1.000e+00` is solely due to underflow to `0.0` at `x=-10` (`softplus(-10)=4.54e-5`).
+> 5. **Hot-L2 illusion → Cold-HBM wall (`64M/128M`, `256 MB` flush outside event window)**: `16M` (`64–128 MB < 192 MB L2`) yields inflated cache bandwidth (`2447/3804 GB/s` — **do NOT cite as HBM**). At `128M`, `safe_b1`/`safe_b2` both converge squarely onto real HBM (**`1247–1267 GB/s`**, `b2/b1 ≈ 1.00×`), while `torch_npu` stays pinned at `242 / 494 GB/s` across `16M→128M`.
 
-| `torch_npu` Softplus (`Ascend 910B2C`, `CANN 9.2.1`) | `n` | Latency (ms) | Effective BW (GB/s) | Max Abs Err |
-| :--- | ---: | ---: | ---: | ---: |
-| `fp16` | `1,048,576` | `0.0200` | `209.25` | `7.81e-03` |
-| `fp16` | `4,194,304` | `0.0718` | `233.52` | `7.81e-03` |
-| `fp16` | `16,777,216` | `0.2805` | `239.26` | `7.81e-03` |
-| `fp16` (odd tail) | `100,003` | `0.0051` | `78.46` | `7.81e-03` |
-| `fp32` | `1,048,576` | `0.0194` | `431.42` | `1.91e-06` |
-| `fp32` | `4,194,304` | `0.0697` | `481.10` | `1.91e-06` |
-| `fp32` | `16,777,216` | `0.2730` | **`491.64`** | `1.91e-06` |
-| `fp32` (odd tail) | `100,003` | `0.0073` | `110.32` | `1.91e-06` |
+| Variant (`Ascend 910B2C`, `CANN 9.2.1`) | Dtype | `16M` `msprof` (us) | `aiv_vec` ratio | `64M` Cold-L2 (ms / GB/s) | `128M` Cold-L2 (ms / GB/s) | `max_abs` / `nonfinite` |
+| :--- | :--- | ---: | ---: | ---: | ---: | :--- |
+| `torch_npu` `SoftplusV2` (official) | FP16 | `279.31` | `86.7%` | `1.1112` / `241.58` | `2.2181` / `242.04` | `7.812e-03` / `0` |
+| `SoftplusCustom` `safe_b1` (`BUFFER_NUM=1`) | FP16 | `29.36` | `66.8%` | `0.2090` / `1284.42` | `0.4305` / `1247.16` | `4.036e-03` / `0` |
+| `SoftplusCustom` `safe_b2` (`BUFFER_NUM=2`) | FP16 | **`24.50`** | **`85.3%`** | **`0.1806`** / **`1486.54`** (`6.15×`) | **`0.4297`** / **`1249.27`** (`5.16×`) | `4.036e-03` / `0` |
+| `SoftplusCustom` `naive_exp` (no clamp) | FP16 | `20.54` | `77.3%` | — | — | **`nonfinite=1` (overflow)** |
+| `torch_npu` `SoftplusV2` (official) | FP32 | `270.91` | `86.4%` | `1.0915` / `491.86` | `2.1742` / `493.86` | `1.907e-06` / `0` |
+| `SoftplusCustom` `safe_b1` (`BUFFER_NUM=1`) | FP32 | `45.28` | `59.4%` | `0.4282` / `1253.66` | `0.8478` / `1266.56` | `4.925e-07` / `0` |
+| `SoftplusCustom` `safe_b2` (`BUFFER_NUM=2`) | FP32 | **`32.24`** | **`88.1%`** | **`0.4287`** / **`1252.42`** (`2.55×`) | **`0.8507`** / **`1262.15`** (`2.56×`) | `4.925e-07` / `0` |
+| `SoftplusCustom` `naive_exp` (no clamp) | FP32 | `24.86` | `76.4%` | — | — | **`nonfinite=1` (overflow)** |
 
 ---
 

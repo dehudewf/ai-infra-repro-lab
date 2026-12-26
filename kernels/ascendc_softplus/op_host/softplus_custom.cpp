@@ -73,13 +73,24 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context) {
     auto ascendcPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     uint64_t ub_size = 0;
     ascendcPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ub_size);
+    if (ub_size == 0 || ub_size > UINT32_MAX) {
+        return ge::GRAPH_FAILED;
+    }
     uint32_t core_num = ascendcPlatform.GetCoreNumAiv();
-    uint32_t total_len = context->GetInputShape(0)->GetOriginShape().GetShapeSize();
+    const int64_t raw_len = context->GetInputShape(0)->GetOriginShape().GetShapeSize();
+    if (raw_len <= 0 || raw_len > static_cast<int64_t>(UINT32_MAX)) {
+        return ge::GRAPH_FAILED;
+    }
+    const uint32_t total_len = static_cast<uint32_t>(raw_len);
     auto dtype = context->GetInputDesc(0)->GetDataType();
     uint32_t dtype_bytes = (dtype == ge::DT_FLOAT) ? 4u : 2u;
 
+#ifndef SOFTPLUS_BUFFER_NUM
+#define SOFTPLUS_BUFFER_NUM 2u
+#endif
+    const uint32_t buf_num = (SOFTPLUS_BUFFER_NUM == 1u) ? 1u : 2u;
     SoftplusTilingData data = ComputeSoftplusTiling(total_len, dtype_bytes, core_num,
-                                                    static_cast<uint32_t>(ub_size), 2u);
+                                                    static_cast<uint32_t>(ub_size), buf_num);
     if (data.usedCoreNum == 0 || data.tileLength == 0) {
         return ge::GRAPH_FAILED;
     }
@@ -113,6 +124,9 @@ public:
         this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
         this->AICore().SetTiling(optiling::TilingFunc);
         this->AICore().AddConfig("ascend310b");
+#ifndef SOFTPLUS_ONLY_310B
+        this->AICore().AddConfig("ascend910b");
+#endif
     }
 };
 OP_ADD(SoftplusCustom);

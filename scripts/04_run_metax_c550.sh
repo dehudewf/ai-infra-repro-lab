@@ -28,7 +28,7 @@ python3 scripts/00_collect_env.py --tag metax_c550
 LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
 {
   echo "=== Tool Probe ==="
-  for t in mx-smi cucc nvcc htcc mxcc hipcc maca_info; do
+  for t in mx-smi cucc nvcc htcc mxcc hipcc maca_info mctracer mcprof maca_prof; do
     if command -v "$t" >/dev/null 2>&1; then echo "FOUND: $t -> $(command -v "$t")"; else echo "MISSING: $t"; fi
   done
   if command -v mx-smi >/dev/null 2>&1; then
@@ -60,6 +60,7 @@ LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
     $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/rmsnorm/rmsnorm_bench.cu -o build/rmsnorm_c550 || echo "[WARN] rmsnorm_c550 build failed"
     $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/rope_qknorm/rope_qknorm_bench.cu -o build/rope_qknorm_c550 || echo "[WARN] rope_qknorm_c550 build failed"
     $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/hgemm/hgemm_bench.cu -lcublas -o build/hgemm_c550 || echo "[WARN] hgemm_c550 build failed"
+    $GPU_CC -O3 -std=c++17 -DENGINE_WAVE64 kernels/flash_attn/flash_attn_fwd_bench.cu -o build/flash_attn_c550 || echo "[WARN] flash_attn_c550 build failed"
     $GPU_CC -O3 -std=c++17 -DENGINE_USE_MACA -Iengine/include \
       engine/src/main.cpp engine/src/cpu_backend.cpp engine/src/transformer_engine.cpp engine/src/gpu_backend.cu \
       -o build/llama_engine_c550 || echo "[WARN] llama_engine_c550 build failed"
@@ -91,6 +92,64 @@ LOG="benchmarks/metax_raw/c550_probe_$(date -u +%Y%m%d_%H%M%S).log"
         --ablate-vocab 32000 --ablate-steps 256 --gpu-label "MetaX_C550" \
         --ext-csv benchmarks/summary_extended.csv
     fi
+
+    # Additive cold-L2 & HGEMM negative-control checks (separate log; does not alter baseline CSV)
+    {
+      echo "=== C550 Cold-L2 vs Hot-L2 & Bank-Conflict Negative Control ==="
+      if [[ -x build/rmsnorm_c550 ]]; then
+        ./build/rmsnorm_c550 --rows 2048 --hidden 8192 --warmup 5 --repeats 30 --flush-l2 1
+      fi
+      if [[ -x build/hgemm_c550 ]]; then
+        ./build/hgemm_c550 --m 4096 --n 4096 --k 4096 --only-ver v2_nopad,v2_pad1,v2_reg_block_2d,v3_double_buf_vec,v3_uint4 --warmup 5 --repeats 20
+      fi
+      if command -v mctracer >/dev/null 2>&1; then
+        echo "=== mctracer capture (rmsnorm / rope / hgemm / flash_attn / llama_engine) ==="
+        if [[ -x build/rmsnorm_c550 ]]; then
+          mctracer ./build/rmsnorm_c550 --rows 2048 --hidden 4096 --warmup 2 --repeats 10 || echo "[WARN] mctracer rmsnorm exited $?"
+        fi
+        if [[ -x build/rope_qknorm_c550 ]]; then
+          mctracer ./build/rope_qknorm_c550 --batch-seq 1 --nq 32 --nkv 8 --head-dim 128 --warmup 2 --repeats 10 || echo "[WARN] mctracer rope exited $?"
+        fi
+        if [[ -x build/hgemm_c550 ]]; then
+          mctracer ./build/hgemm_c550 --m 4096 --n 4096 --k 4096 --only-ver v1_smem_tile,v2_nopad,v2_pad1,v2_reg_block_2d,v3_double_buf_vec,v3_uint4,v5_cublas_tc --warmup 2 --repeats 5 || echo "[WARN] mctracer hgemm exited $?"
+        fi
+        if [[ -x build/flash_attn_c550 ]]; then
+          mctracer ./build/flash_attn_c550 --bh 16 --seq 1024 --include-pad8 --warmup 2 --repeats 5 || echo "[WARN] mctracer flash_attn exited $?"
+        fi
+        if [[ -x build/llama_engine_c550 ]]; then
+          mctracer ./build/llama_engine_c550 --backend gpu --layers 2 --hidden 128 --ffn 352 \
+            --n-heads 4 --n-kv-heads 2 --head-dim 32 --vocab 256 --max-seq 64 --prompt-len 8 --gen-steps 8 \
+            --ablate-vocab 32000 --ablate-steps 32 || echo "[WARN] mctracer engine exited $?"
+        fi
+      else
+        echo "[INFO] mctracer unavailable; trying torch.profiler fallback on MetaX GPU..."
+      fi
+      if python3 -c "import torch; assert torch.cuda.is_available()" >/dev/null 2>&1; then
+        echo "=== MetaX torch.profiler Chrome trace ==="
+        python3 - <<'PY' || true
+import torch
+from pathlib import Path
+out = Path("benchmarks/metax_raw/torch_profiler")
+out.mkdir(parents=True, exist_ok=True)
+x = torch.randn(2048, 4096, device="cuda", dtype=torch.float16)
+w = torch.randn(4096, 4096, device="cuda", dtype=torch.float16)
+for _ in range(5):
+    _ = torch.matmul(x, w)
+torch.cuda.synchronize()
+with torch.profiler.profile(
+    activities=[torch.profiler.ProfilerActivity.CPU, torch.profiler.ProfilerActivity.CUDA],
+    record_shapes=True,
+) as prof:
+    with torch.profiler.record_function("c550_hgemm_2048x4096x4096"):
+        _ = torch.matmul(x, w)
+    with torch.profiler.record_function("c550_rmsnorm_ref"):
+        _ = x * torch.rsqrt(x.float().pow(2).mean(-1, keepdim=True) + 1e-6).half()
+    torch.cuda.synchronize()
+prof.export_chrome_trace(str(out / "c550_torch_trace.json"))
+print(prof.key_averages().table(sort_by="self_cuda_time_total", row_limit=15))
+PY
+      fi
+    } > benchmarks/metax_raw/cold_l2_and_trace.log 2>&1 || true
   else
     echo "[INFO] No MACA/CUDA compiler found in PATH (Python/API-only container)."
   fi

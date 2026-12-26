@@ -37,3 +37,7 @@ tmp/
 *.pem
 *.key
 *_interview*
+
+# Ascend msprof large raw binary dirs (keep extracted op_summary_*.txt & CSVs)
+benchmarks_*/**/msprof_*/
+benchmarks_*/**/torch_npu_profiler/

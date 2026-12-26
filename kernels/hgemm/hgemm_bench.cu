@@ -69,6 +69,98 @@ __global__ void hgemm_v1_smem(const __half* __restrict__ A, const __half* __rest
     if (row < M && col < N) C[row * N + col] = __float2half_rn(acc);
 }
 
+// Negative-control V2 (+0 padding): exposes SMEM bank conflicts vs v2_reg_block_2d (+8 padding).
+__global__ void hgemm_v2_nopad(const __half* __restrict__ A, const __half* __restrict__ B,
+                               __half* __restrict__ C, int M, int N, int K) {
+    constexpr int BM = 64, BN = 64, BK = 16;
+    __shared__ __half As[BM][BK];
+    __shared__ __half Bs[BK][BN];
+
+    const int tid = threadIdx.y * blockDim.x + threadIdx.x;
+    const int tx = threadIdx.x, ty = threadIdx.y;
+    const int bx = blockIdx.x * BN, by = blockIdx.y * BM;
+
+    float acc[4][4] = {{0.0f}};
+    const int a_row = tid / 4;
+    const int a_col = (tid % 4) * 4;
+    const int b_row = tid / 16;
+    const int b_col = (tid % 16) * 4;
+
+    for (int t = 0; t < K; t += BK) {
+        #pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            As[a_row][a_col + i] = A[(by + a_row) * K + t + a_col + i];
+            Bs[b_row][b_col + i] = B[(t + b_row) * N + bx + b_col + i];
+        }
+        __syncthreads();
+        #pragma unroll
+        for (int k = 0; k < BK; ++k) {
+            float ra[4], rb[4];
+            #pragma unroll
+            for (int i = 0; i < 4; ++i) ra[i] = __half2float(As[ty * 4 + i][k]);
+            #pragma unroll
+            for (int j = 0; j < 4; ++j) rb[j] = __half2float(Bs[k][tx * 4 + j]);
+            #pragma unroll
+            for (int i = 0; i < 4; ++i)
+                #pragma unroll
+                for (int j = 0; j < 4; ++j)
+                    acc[i][j] += ra[i] * rb[j];
+        }
+        __syncthreads();
+    }
+    #pragma unroll
+    for (int i = 0; i < 4; ++i)
+        #pragma unroll
+        for (int j = 0; j < 4; ++j)
+            C[(by + ty * 4 + i) * N + bx + tx * 4 + j] = __float2half_rn(acc[i][j]);
+}
+
+// Negative-control V2 (+1 padding): avoids scalar bank conflicts but breaks 16B alignment.
+__global__ void hgemm_v2_pad1(const __half* __restrict__ A, const __half* __restrict__ B,
+                              __half* __restrict__ C, int M, int N, int K) {
+    constexpr int BM = 64, BN = 64, BK = 16;
+    __shared__ __half As[BM][BK + 1];
+    __shared__ __half Bs[BK][BN + 1];
+
+    const int tid = threadIdx.y * blockDim.x + threadIdx.x;
+    const int tx = threadIdx.x, ty = threadIdx.y;
+    const int bx = blockIdx.x * BN, by = blockIdx.y * BM;
+
+    float acc[4][4] = {{0.0f}};
+    const int a_row = tid / 4;
+    const int a_col = (tid % 4) * 4;
+    const int b_row = tid / 16;
+    const int b_col = (tid % 16) * 4;
+
+    for (int t = 0; t < K; t += BK) {
+        #pragma unroll
+        for (int i = 0; i < 4; ++i) {
+            As[a_row][a_col + i] = A[(by + a_row) * K + t + a_col + i];
+            Bs[b_row][b_col + i] = B[(t + b_row) * N + bx + b_col + i];
+        }
+        __syncthreads();
+        #pragma unroll
+        for (int k = 0; k < BK; ++k) {
+            float ra[4], rb[4];
+            #pragma unroll
+            for (int i = 0; i < 4; ++i) ra[i] = __half2float(As[ty * 4 + i][k]);
+            #pragma unroll
+            for (int j = 0; j < 4; ++j) rb[j] = __half2float(Bs[k][tx * 4 + j]);
+            #pragma unroll
+            for (int i = 0; i < 4; ++i)
+                #pragma unroll
+                for (int j = 0; j < 4; ++j)
+                    acc[i][j] += ra[i] * rb[j];
+        }
+        __syncthreads();
+    }
+    #pragma unroll
+    for (int i = 0; i < 4; ++i)
+        #pragma unroll
+        for (int j = 0; j < 4; ++j)
+            C[(by + ty * 4 + i) * N + bx + tx * 4 + j] = __float2half_rn(acc[i][j]);
+}
+
 // V2: 2D Blocktile + 4x4 register blocking (requires M%64==0, N%64==0, K%16==0)
 __global__ void hgemm_v2_reg_block_2d(const __half* __restrict__ A, const __half* __restrict__ B,
                                       __half* __restrict__ C, int M, int N, int K) {
@@ -166,6 +258,69 @@ __global__ void hgemm_v3_double_buf_vec(const __half* __restrict__ A, const __ha
         if (tile < num_tiles) {
             *reinterpret_cast<uint2*>(&As[nxt][a_row][a_col]) = pre_a;
             *reinterpret_cast<uint2*>(&Bs[nxt][b_row][b_col]) = pre_b;
+        }
+        __syncthreads();
+    }
+
+    #pragma unroll
+    for (int i = 0; i < 4; ++i)
+        #pragma unroll
+        for (int j = 0; j < 4; ++j)
+            C[(by + ty * 4 + i) * N + bx + tx * 4 + j] = __float2half_rn(acc[i][j]);
+}
+
+// V3b: Ping-pong Double-Buffered SMEM + uint4 (8x half = 16B) vectorized global loads
+__global__ void hgemm_v3_uint4(const __half* __restrict__ A, const __half* __restrict__ B,
+                               __half* __restrict__ C, int M, int N, int K) {
+    constexpr int BM = 64, BN = 64, BK = 16;
+    alignas(16) __shared__ __half As[2][BM][BK + 8];
+    alignas(16) __shared__ __half Bs[2][BK][BN + 8];
+
+    const int tid = threadIdx.y * blockDim.x + threadIdx.x;  // 0..255
+    const int tx = threadIdx.x, ty = threadIdx.y;            // 0..15
+    const int bx = blockIdx.x * BN, by = blockIdx.y * BM;
+
+    // 1024 halves per tile = 128 uint4 loads (threads 0..127 load 1 uint4 each for A and B)
+    const bool loader = (tid < 128);
+    const int a_row = tid >> 1, a_col = (tid & 1) << 3;
+    const int b_row = tid >> 3, b_col = (tid & 7) << 3;
+    const int num_tiles = K / BK;
+
+    float acc[4][4] = {{0.0f}};
+
+    if (loader) {
+        uint4 va = *reinterpret_cast<const uint4*>(&A[(by + a_row) * K + a_col]);
+        uint4 vb = *reinterpret_cast<const uint4*>(&B[b_row * N + bx + b_col]);
+        *reinterpret_cast<uint4*>(&As[0][a_row][a_col]) = va;
+        *reinterpret_cast<uint4*>(&Bs[0][b_row][b_col]) = vb;
+    }
+    __syncthreads();
+
+    for (int tile = 1; tile <= num_tiles; ++tile) {
+        const int cur = (tile - 1) & 1;
+        const int nxt = tile & 1;
+        uint4 pre_a{}, pre_b{};
+        if (loader && tile < num_tiles) {
+            const int kt = tile * BK;
+            pre_a = *reinterpret_cast<const uint4*>(&A[(by + a_row) * K + kt + a_col]);
+            pre_b = *reinterpret_cast<const uint4*>(&B[(kt + b_row) * N + bx + b_col]);
+        }
+        #pragma unroll
+        for (int k = 0; k < BK; ++k) {
+            float ra[4], rb[4];
+            #pragma unroll
+            for (int i = 0; i < 4; ++i) ra[i] = __half2float(As[cur][ty * 4 + i][k]);
+            #pragma unroll
+            for (int j = 0; j < 4; ++j) rb[j] = __half2float(Bs[cur][k][tx * 4 + j]);
+            #pragma unroll
+            for (int i = 0; i < 4; ++i)
+                #pragma unroll
+                for (int j = 0; j < 4; ++j)
+                    acc[i][j] += ra[i] * rb[j];
+        }
+        if (loader && tile < num_tiles) {
+            *reinterpret_cast<uint4*>(&As[nxt][a_row][a_col]) = pre_a;
+            *reinterpret_cast<uint4*>(&Bs[nxt][b_row][b_col]) = pre_b;
         }
         __syncthreads();
     }
@@ -288,13 +443,20 @@ void cpu_ref_small(const std::vector<__half>& A, const std::vector<__half>& B,
 
 int main(int argc, char** argv) {
     int M = 4096, N = 4096, K = 4096, warmup = 10, repeats = 50;
-    std::string summary_csv, ext_csv;
+    bool flush_l2 = false, include_neg = false;
+    std::string only_ver, summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--m") && i + 1 < argc) M = parse_pos_int(argv[++i], 1, 65536, "--m");
         else if (!std::strcmp(argv[i], "--n") && i + 1 < argc) N = parse_pos_int(argv[++i], 1, 65536, "--n");
         else if (!std::strcmp(argv[i], "--k") && i + 1 < argc) K = parse_pos_int(argv[++i], 1, 65536, "--k");
         else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
         else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
+        else if (!std::strcmp(argv[i], "--only-ver") && i + 1 < argc) only_ver = argv[++i];
+        else if (!std::strcmp(argv[i], "--include-neg")) include_neg = true;
+        else if (!std::strcmp(argv[i], "--flush-l2")) {
+            if (i + 1 < argc && argv[i + 1][0] != '-') flush_l2 = (parse_pos_int(argv[++i], 0, 1, "--flush-l2") != 0);
+            else flush_l2 = true;
+        }
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
@@ -348,10 +510,11 @@ int main(int argc, char** argv) {
                     shape_str.c_str(), ce.max_abs, ce.max_rel);
     }
 
-    const float cublas_ms = time_kernel_ms(launch_cublas, warmup, repeats);
+    const float cublas_ms = time_kernel_ms_ex(launch_cublas, warmup, repeats, flush_l2);
     const double cublas_tflops = (flops / 1e12) / (cublas_ms / 1e3);
 
     auto run_one = [&](const std::string& name, auto launch, int rep_override = 0) {
+        if (!should_run_ver(only_ver, name)) return;
         int rep = (rep_override > 0) ? rep_override : repeats;
         int wup = std::min(warmup, std::max(2, rep / 4));
         CUDA_CHECK(cudaMemset(dC, 0, szC * sizeof(__half)));
@@ -363,16 +526,22 @@ int main(int argc, char** argv) {
         for (size_t i = 0; i < szC; ++i) got_f32[i] = __half2float(hC[i]);
         ErrMetrics err = compute_err(ref_f32, got_f32);
         assert_finite_metrics(err, "hgemm_" + name);
-        const float ms = time_kernel_ms(launch, wup, rep);
+        const std::string nvtx_tag = std::string("hgemm_") + name + (flush_l2 ? "_cold" : "_hot");
+        float ms = 0.0f;
+        {
+            ScopedNvtxRange r(nvtx_tag.c_str());
+            ms = time_kernel_ms_ex(launch, wup, rep, flush_l2);
+        }
         const double tflops = (flops / 1e12) / (ms / 1e3);
         const double pct_cublas = 100.0 * tflops / cublas_tflops;
 
-        std::printf("[HGEMM fp16] %-18s %-16s %8.4f ms  %7.2f TFLOPS  %5.1f%% cuBLAS  max_abs=%.2e\n",
-                    name.c_str(), shape_str.c_str(), ms, tflops, pct_cublas, err.max_abs);
-        char bbuf[64], cbuf[64], nbuf[128];
+        std::printf("[HGEMM fp16%s] %-18s %-16s %8.4f ms  %7.2f TFLOPS  %5.1f%% cuBLAS  max_abs=%.2e\n",
+                    flush_l2 ? " COLD" : "", name.c_str(), shape_str.c_str(), ms, tflops, pct_cublas, err.max_abs);
+        char bbuf[64], cbuf[64], nbuf[160];
         std::snprintf(bbuf, sizeof(bbuf), "%.2fTFLOPS(cuBLAS)", cublas_tflops);
         std::snprintf(cbuf, sizeof(cbuf), "%.2fTFLOPS(%.1f%%)", tflops, pct_cublas);
-        std::snprintf(nbuf, sizeof(nbuf), "pct_cublas=%.1f%%;max_abs=%.2e;acc=fp32", pct_cublas, err.max_abs);
+        std::snprintf(nbuf, sizeof(nbuf), "pct_cublas=%.1f%%;max_abs=%.2e;acc=fp32;l2=%s",
+                      pct_cublas, err.max_abs, flush_l2 ? "cold" : "hot");
         log_benchmark_row(summary_csv, ext_csv, "hgemm", "hgemm_" + name, "fp16", shape_str,
                           bbuf, cbuf, nbuf, ms, 0.0, tflops, err.max_abs, err.max_rel, tflops / cublas_tflops);
     };
@@ -391,10 +560,22 @@ int main(int argc, char** argv) {
 
     if (M % 64 == 0 && N % 64 == 0 && K % 16 == 0) {
         dim3 b2(16, 16), g2(N / 64, M / 64);
+        if (include_neg || (should_run_ver(only_ver, "v2_nopad") && !only_ver.empty())) {
+            run_one("v2_nopad", [&] { hgemm_v2_nopad<<<g2, b2>>>(dA, dB, dC, M, N, K); },
+                    work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
+        }
+        if (include_neg || (should_run_ver(only_ver, "v2_pad1") && !only_ver.empty())) {
+            run_one("v2_pad1", [&] { hgemm_v2_pad1<<<g2, b2>>>(dA, dB, dC, M, N, K); },
+                    work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
+        }
         run_one("v2_reg_block_2d", [&] { hgemm_v2_reg_block_2d<<<g2, b2>>>(dA, dB, dC, M, N, K); },
                 work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
         run_one("v3_double_buf_vec", [&] { hgemm_v3_double_buf_vec<<<g2, b2>>>(dA, dB, dC, M, N, K); },
                 work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
+        if (include_neg || (should_run_ver(only_ver, "v3_uint4") && !only_ver.empty())) {
+            run_one("v3_uint4", [&] { hgemm_v3_uint4<<<g2, b2>>>(dA, dB, dC, M, N, K); },
+                    work > 4096.0 * 4096.0 * 4096.0 ? 10 : 30);
+        }
         cudaDeviceProp prop{};
         CUDA_CHECK(cudaGetDeviceProperties(&prop, 0));
         if (prop.major >= 7 && prop.warpSize == 32) {

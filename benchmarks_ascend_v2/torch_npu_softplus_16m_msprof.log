@@ -1,0 +1,23 @@
+[INFO] Start profiling....
+[W1226 08:51:03.840293860 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+[DONE] torch_npu softplus 16M fp16
+[DONE] torch_npu softplus 16M fp32
+[INFO] Start export data in PROF_000001_20261226085103203_00011332JIHGALJM.
+Sat 26 Dec 2026 08:51:08 [WARNING] [MSVP] [12075] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:08 [INFO] [MSVP] [12075] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:51:08 [INFO] [MSVP] [12075] msprof_cpp_pipeline.py: Full C pipeline completed.
+Sat 26 Dec 2026 08:51:09 [WARNING] [MSVP] [12154] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:09 [INFO] [MSVP] [12154] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:51:09 [INFO] [MSVP] [12154] msprof_cpp_pipeline.py: Full C pipeline completed.
+[INFO] Export all data in PROF_000001_20261226085103203_00011332JIHGALJM done.
+[INFO] Start query data in PROF_000001_20261226085103203_00011332JIHGALJM.
+Sat 26 Dec 2026 08:51:10 [WARNING] [MSVP] [12258] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Job Info	Device ID	Dir Name	Collection Time           	Model ID	Iteration Number	Top Time Iteration	Rank ID	
+
+NA      	         	host    	2026-12-26 08:51:03.848340	N/A     	N/A             	N/A               	-1     	
+
+NA      	0        	device_0	2026-12-26 08:51:03.849573	N/A     	N/A             	N/A               	-1     	
+
+[INFO] Query all data in PROF_000001_20261226085103203_00011332JIHGALJM done.
+[INFO] Profiling finished.
+[INFO] Process profiling data complete. Data is saved in /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_torch_npu_softplus_16m/PROF_000001_20261226085103203_00011332JIHGALJM

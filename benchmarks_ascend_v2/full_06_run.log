@@ -1,0 +1,442 @@
+=== [1] Environment Probe ===
+Sat Dec 26 08:45:48 UTC 2026
++------------------------------------------------------------------------------------------------------------------+
+| npu-smi 26.0.rc1                            Version: 26.0.rc1                                                    |
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU   Name                | Health        | Power(W)             Temp(C)                 Hugepages-Usage(page)   |
+| Chip                      | Bus-Id        | AICore(%)            Memory-Usage(MB)        HBM-Usage(MB)           |
++===========================+===============+======================================================================+
+| 1     910B2C              | OK            | 89.0                 31                      0    / 0                |
+| 0                         | 0000:19:00.0  | 0                    0    / 0                3451 / 65536            |
++===========================+===============+======================================================================+
++---------------------------+---------------+----------------------------------------------------------------------+
+| NPU     Chip              | Process id    | Process name       | Process memory(MB)    | Process id in container |
++===========================+===============+======================================================================+
+| No running processes found in NPU 1                                                                              |
++===========================+===============+======================================================================+
+/usr/local/Ascend/cann-9.2.1/bin/msopgen
+/usr/local/Ascend/cann-9.2.1/bin/msprof
+/usr/local/python3.12.16/bin/cmake
+/usr/bin/g++
+=== [3] Dual-SoC SoftplusCustom: BUFFER_NUM=1 vs BUFFER_NUM=2 vs NAIVE_EXP ===
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+2026-12-26 08:45:48 (1564) - [INFO] Start to generate AI Core operator files. 
+2026-12-26 08:45:48 (1564) - [INFO] Start to parse the ir template:/tmp/ascend_softplus_prof/proj_safe_b1/softplus_custom.json 
+2026-12-26 08:45:48 (1564) - [INFO] Start to parse the op: SoftplusCustom 
+2026-12-26 08:45:48 (1564) - [WARNING] the number of formats and types of x is different, the system start to fill in automatically 
+2026-12-26 08:45:48 (1564) - [INFO] Start to parse the input_desc: x 
+2026-12-26 08:45:48 (1564) - [WARNING] the number of formats and types of y is different, the system start to fill in automatically 
+2026-12-26 08:45:48 (1564) - [INFO] Start to parse the output_desc: y 
+2026-12-26 08:45:48 (1564) - [WARNING] The "attr" value is invalid or no "attr" exists in the map. 
+2026-12-26 08:45:48 (1564) - [INFO] Start to check the type and format between the inputs/outputs in IR template. 
+2026-12-26 08:45:48 (1564) - [INFO] Start to generate a new project. 
+2026-12-26 08:45:48 (1564) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b1/op/op_kernel/softplus_custom_tiling.h generated successfully. 
+2026-12-26 08:45:48 (1564) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b1/op/op_host/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:48 (1564) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b1/op/op_kernel/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:48 (1564) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b1/op/framework/tf_plugin/tensorflow_softplus_custom_plugin.cc generated successfully. 
+2026-12-26 08:45:48 (1564) - [INFO] Generation completed. 
+using ASCEND_HOME_PATH: /usr/local/Ascend/cann-9.2.1
+-- The C compiler identification is GNU 12.3.1
+-- The CXX compiler identification is GNU 12.3.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/tmp/ascend_softplus_prof/proj_safe_b1/op/build_out/
+INFO target name: cust_tf_parsers
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_opapi
+INFO target name: cust_op_proto
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1290 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1343 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1352 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1412 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1421 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+INFO target name: ascendc_kernels
+FATAL_ERROR,get op type failed, gen error: Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/ascendc_get_op_type.py", line 28, in <module>
+    raise FileNotFoundError(
+FileNotFoundError: Ops info ini configuration file is missing.
+Expected path: /tmp/ascend_softplus_prof/proj_safe_b1/op/build_out/autogen/aic-ascend910-ops-info.ini
+
+Please verify the file was correctly generated during the build.
+
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1681 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1690 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    ASCEND_PACK_SHARED_LIBRARY
+    CMAKE_CROSS_PLATFORM_COMPILER
+    ENABLE_TEST
+
+
+-- Build files have been written to: /tmp/ascend_softplus_prof/proj_safe_b1/op/build_out
+Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 253, in <module>
+    main()
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 248, in main
+    raise FileNotFoundError(f"The Target path not found: {args.path}\n")
+FileNotFoundError: The Target path not found: /tmp/ascend_softplus_prof/proj_safe_b1/op/build_out/op_kernel/ascendc_kernels/binary/ascend910
+
+gmake[3]: *** [op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/build.make:70: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:652: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:627: op_kernel/CMakeFiles/binary.dir/rule] Error 2
+gmake: *** [Makefile:358: binary] Error 2
+[WARN] variant=safe_b1 build/install failed (expected for repro_161001).
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+2026-12-26 08:45:50 (1668) - [INFO] Start to generate AI Core operator files. 
+2026-12-26 08:45:50 (1668) - [INFO] Start to parse the ir template:/tmp/ascend_softplus_prof/proj_safe_b2/softplus_custom.json 
+2026-12-26 08:45:50 (1668) - [INFO] Start to parse the op: SoftplusCustom 
+2026-12-26 08:45:50 (1668) - [WARNING] the number of formats and types of x is different, the system start to fill in automatically 
+2026-12-26 08:45:50 (1668) - [INFO] Start to parse the input_desc: x 
+2026-12-26 08:45:50 (1668) - [WARNING] the number of formats and types of y is different, the system start to fill in automatically 
+2026-12-26 08:45:50 (1668) - [INFO] Start to parse the output_desc: y 
+2026-12-26 08:45:50 (1668) - [WARNING] The "attr" value is invalid or no "attr" exists in the map. 
+2026-12-26 08:45:50 (1668) - [INFO] Start to check the type and format between the inputs/outputs in IR template. 
+2026-12-26 08:45:50 (1668) - [INFO] Start to generate a new project. 
+2026-12-26 08:45:50 (1668) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b2/op/op_kernel/softplus_custom_tiling.h generated successfully. 
+2026-12-26 08:45:50 (1668) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b2/op/op_host/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:50 (1668) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b2/op/op_kernel/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:50 (1668) - [INFO] File /tmp/ascend_softplus_prof/proj_safe_b2/op/framework/tf_plugin/tensorflow_softplus_custom_plugin.cc generated successfully. 
+2026-12-26 08:45:50 (1668) - [INFO] Generation completed. 
+using ASCEND_HOME_PATH: /usr/local/Ascend/cann-9.2.1
+-- The C compiler identification is GNU 12.3.1
+-- The CXX compiler identification is GNU 12.3.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/tmp/ascend_softplus_prof/proj_safe_b2/op/build_out/
+INFO target name: cust_tf_parsers
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_opapi
+INFO target name: cust_op_proto
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1290 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1343 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1352 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1412 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1421 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+INFO target name: ascendc_kernels
+FATAL_ERROR,get op type failed, gen error: Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/ascendc_get_op_type.py", line 28, in <module>
+    raise FileNotFoundError(
+FileNotFoundError: Ops info ini configuration file is missing.
+Expected path: /tmp/ascend_softplus_prof/proj_safe_b2/op/build_out/autogen/aic-ascend910-ops-info.ini
+
+Please verify the file was correctly generated during the build.
+
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1681 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1690 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    ASCEND_PACK_SHARED_LIBRARY
+    CMAKE_CROSS_PLATFORM_COMPILER
+    ENABLE_TEST
+
+
+-- Build files have been written to: /tmp/ascend_softplus_prof/proj_safe_b2/op/build_out
+Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 253, in <module>
+    main()
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 248, in main
+    raise FileNotFoundError(f"The Target path not found: {args.path}\n")
+FileNotFoundError: The Target path not found: /tmp/ascend_softplus_prof/proj_safe_b2/op/build_out/op_kernel/ascendc_kernels/binary/ascend910
+
+gmake[3]: *** [op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/build.make:70: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:652: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:627: op_kernel/CMakeFiles/binary.dir/rule] Error 2
+gmake: *** [Makefile:358: binary] Error 2
+[WARN] variant=safe_b2 build/install failed (expected for repro_161001).
+=================================================================
+                   >>>>>   MindStudio   <<<<<
+    THE END-TO-END TOOLCHAIN TO UNLEASH HUAWEI ASCEND COMPUTE
+=================================================================
+
+2026-12-26 08:45:52 (1771) - [INFO] Start to generate AI Core operator files. 
+2026-12-26 08:45:52 (1771) - [INFO] Start to parse the ir template:/tmp/ascend_softplus_prof/proj_naive_exp/softplus_custom.json 
+2026-12-26 08:45:52 (1771) - [INFO] Start to parse the op: SoftplusCustom 
+2026-12-26 08:45:52 (1771) - [WARNING] the number of formats and types of x is different, the system start to fill in automatically 
+2026-12-26 08:45:52 (1771) - [INFO] Start to parse the input_desc: x 
+2026-12-26 08:45:52 (1771) - [WARNING] the number of formats and types of y is different, the system start to fill in automatically 
+2026-12-26 08:45:52 (1771) - [INFO] Start to parse the output_desc: y 
+2026-12-26 08:45:52 (1771) - [WARNING] The "attr" value is invalid or no "attr" exists in the map. 
+2026-12-26 08:45:52 (1771) - [INFO] Start to check the type and format between the inputs/outputs in IR template. 
+2026-12-26 08:45:52 (1771) - [INFO] Start to generate a new project. 
+2026-12-26 08:45:52 (1771) - [INFO] File /tmp/ascend_softplus_prof/proj_naive_exp/op/op_kernel/softplus_custom_tiling.h generated successfully. 
+2026-12-26 08:45:52 (1771) - [INFO] File /tmp/ascend_softplus_prof/proj_naive_exp/op/op_host/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:52 (1771) - [INFO] File /tmp/ascend_softplus_prof/proj_naive_exp/op/op_kernel/softplus_custom.cpp generated successfully. 
+2026-12-26 08:45:52 (1771) - [INFO] File /tmp/ascend_softplus_prof/proj_naive_exp/op/framework/tf_plugin/tensorflow_softplus_custom_plugin.cc generated successfully. 
+2026-12-26 08:45:52 (1771) - [INFO] Generation completed. 
+using ASCEND_HOME_PATH: /usr/local/Ascend/cann-9.2.1
+-- The C compiler identification is GNU 12.3.1
+-- The CXX compiler identification is GNU 12.3.1
+-- Detecting C compiler ABI info
+-- Detecting C compiler ABI info - done
+-- Check for working C compiler: /usr/bin/cc - skipped
+-- Detecting C compile features
+-- Detecting C compile features - done
+-- Detecting CXX compiler ABI info
+-- Detecting CXX compiler ABI info - done
+-- Check for working CXX compiler: /usr/bin/c++ - skipped
+-- Detecting CXX compile features
+-- Detecting CXX compile features - done
+-- set package config: INSTALL_PATH;/tmp/ascend_softplus_prof/proj_naive_exp/op/build_out/
+INFO target name: cust_tf_parsers
+-- Opbuild generating sources
+-- Opbuild generating sources - done
+INFO target name: cust_optiling
+INFO target name: cust_opapi
+INFO target name: cust_op_proto
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1290 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1343 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1352 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1412 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1421 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_host/CMakeLists.txt:53 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+INFO target name: ascendc_kernels
+FATAL_ERROR,get op type failed, gen error: Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/ascendc_get_op_type.py", line 28, in <module>
+    raise FileNotFoundError(
+FileNotFoundError: Ops info ini configuration file is missing.
+Expected path: /tmp/ascend_softplus_prof/proj_naive_exp/op/build_out/autogen/aic-ascend910-ops-info.ini
+
+Please verify the file was correctly generated during the build.
+
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1681 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+CMake Warning (policy) at /usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/func.cmake:1690 (install):
+  Policy CMP0177 is not set: install() DESTINATION paths are normalized.  Run
+  "cmake --help-policy CMP0177" for policy details.  Use the cmake_policy
+  command to set the policy and suppress this warning.
+Call Stack (most recent call first):
+  op_kernel/CMakeLists.txt:24 (npu_op_package_add)
+This warning is for project developers.  Use -Wno-author or -Wno-policy to
+suppress it.
+
+-- Configuring done (1.1s)
+-- Generating done (0.0s)
+CMake Warning (unused-cli):
+  Manually-specified variables were not used by the project:
+
+    ASCEND_PACK_SHARED_LIBRARY
+    CMAKE_CROSS_PLATFORM_COMPILER
+    ENABLE_TEST
+
+
+-- Build files have been written to: /tmp/ascend_softplus_prof/proj_naive_exp/op/build_out
+Traceback (most recent call last):
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 253, in <module>
+    main()
+  File "/usr/local/Ascend/cann-9.2.1/compiler/tikcpp/ascendc_kernel_cmake/fwk_modules/util/insert_simplified_keys.py", line 248, in main
+    raise FileNotFoundError(f"The Target path not found: {args.path}\n")
+FileNotFoundError: The Target path not found: /tmp/ascend_softplus_prof/proj_naive_exp/op/build_out/op_kernel/ascendc_kernels/binary/ascend910
+
+gmake[3]: *** [op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/build.make:70: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config] Error 1
+gmake[2]: *** [CMakeFiles/Makefile2:652: op_kernel/CMakeFiles/ascendc_kernels_ascendc_bin_ascend910_gen_ops_config.dir/all] Error 2
+gmake[1]: *** [CMakeFiles/Makefile2:627: op_kernel/CMakeFiles/binary.dir/rule] Error 2
+gmake: *** [Makefile:358: binary] Error 2
+[WARN] variant=naive_exp build/install failed (expected for repro_161001).
+=== [4] Official torch_npu softplus 16M FP16 vs FP32 under msprof PipeUtilization ===
+=== [5] torch_npu.profiler Chrome Trace (checks for implicit Cast ops on 16M FP16) ===
+[W1226 08:46:16.871070848 NPUCachingAllocator.cpp:204] Warning: The current CANN and HDK(driver) versions require processing for 32 padding size, with memory allocation. (function operator())
+[2026-12-26 08:46:16] [WARNING] [2183] profiler.py: Incorrect schedule: Stop profiler while current state is RECORD which may result in incomplete parsed data.
+[2026-12-26 08:46:16] [INFO] [2293] profiler.py: Start parsing profiling data in sync mode at: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/torch_npu_profiler/fp16/6e52a6cb0ec7_2183_20261226084616187_ascend_pt
+|/-[2026-12-26 08:46:18] [INFO] [2302] profiler.py: CANN profiling data parsed in a total time of 0:00:02.016335
+[2026-12-26 08:46:19] [INFO] [2293] profiler.py: All profiling data parsed in a total time of 0:00:02.840665
+--- torch_npu.profiler 16M fp16 ---
+Traceback (most recent call last):
+  File "<stdin>", line 22, in <module>
+AttributeError: 'profile' object has no attribute 'key_averages'
+[ERROR] 2026-12-26-08:46:20 (PID:2183, Device:0, RankID:-1) ERR99999 UNKNOWN applicaiton exception
+[DONE] Ascend 910B2C profiling artifacts saved -> /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/

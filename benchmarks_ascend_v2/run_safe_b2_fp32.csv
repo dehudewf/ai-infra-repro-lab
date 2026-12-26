@@ -1,0 +1,15 @@
+[INFO] Start profiling....
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,nonfinite,notes
+Ascend_910B2C,softplus_custom_safe_b2,fp32,1024,0.007974,1.03,4.925e-07,1.194e-03,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp32,16384,0.008063,16.26,4.925e-07,1.194e-03,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp32,100003,0.008352,95.78,4.925e-07,1.194e-03,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp32,1048576,0.009796,856.35,4.925e-07,1.194e-03,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp32,4194304,0.014653,2289.90,4.925e-07,1.194e-03,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp32,16777216,0.035280,3804.31,4.925e-07,1.194e-03,0,aclnn_event
+[INFO] Start export data in PROF_000001_20261226085131308_00012953BBQMQQKJ.
+Sat 26 Dec 2026 08:51:37 [WARNING] [MSVP] [12993] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:37 [INFO] [MSVP] [12993] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:51:37 [INFO] [MSVP] [12993] msprof_cpp_pipeline.py: Full C pipeline completed.
+Sat 26 Dec 2026 08:51:38 [WARNING] [MSVP] [13146] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:38 [INFO] [MSVP] [13146] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:51:38 [INFO] [MSVP] [13146] msprof_cpp_pipeline.py: Full C pipeline completed.

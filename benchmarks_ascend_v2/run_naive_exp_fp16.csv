@@ -1,0 +1,27 @@
+[INFO] Start profiling....
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,nonfinite,notes
+Ascend_910B2C,softplus_custom_naive_exp,fp16,1024,0.007100,0.58,4.036e-03,1.000e+00,1,aclnn_event
+Ascend_910B2C,softplus_custom_naive_exp,fp16,16384,0.008776,7.47,4.036e-03,1.000e+00,1,aclnn_event
+Ascend_910B2C,softplus_custom_naive_exp,fp16,100003,0.009392,42.59,4.036e-03,1.000e+00,1,aclnn_event
+Ascend_910B2C,softplus_custom_naive_exp,fp16,1048576,0.009776,429.04,4.036e-03,1.000e+00,1,aclnn_event
+Ascend_910B2C,softplus_custom_naive_exp,fp16,4194304,0.012720,1318.96,4.036e-03,1.000e+00,1,aclnn_event
+Ascend_910B2C,softplus_custom_naive_exp,fp16,16777216,0.026428,2539.31,4.036e-03,1.000e+00,1,aclnn_event
+[INFO] Start export data in PROF_000001_20261226085024601_00010244DNEOFOBA.
+Sat 26 Dec 2026 08:50:30 [WARNING] [MSVP] [10322] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:50:30 [INFO] [MSVP] [10322] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:50:30 [INFO] [MSVP] [10322] msprof_cpp_pipeline.py: Full C pipeline completed.
+Sat 26 Dec 2026 08:50:31 [WARNING] [MSVP] [10394] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:50:31 [INFO] [MSVP] [10394] msprof_cpp_pipeline.py: Run full C pipeline.
+Sat 26 Dec 2026 08:50:31 [INFO] [MSVP] [10394] msprof_cpp_pipeline.py: Full C pipeline completed.
+[INFO] Export all data in PROF_000001_20261226085024601_00010244DNEOFOBA done.
+[INFO] Start query data in PROF_000001_20261226085024601_00010244DNEOFOBA.
+Sat 26 Dec 2026 08:50:32 [WARNING] [MSVP] [10479] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Job Info	Device ID	Dir Name	Collection Time           	Model ID	Iteration Number	Top Time Iteration	Rank ID	
+
+NA      	         	host    	2026-12-26 08:50:25.250821	N/A     	N/A             	N/A               	-1     	
+
+NA      	0        	device_0	2026-12-26 08:50:25.252627	N/A     	N/A             	N/A               	-1     	
+
+[INFO] Query all data in PROF_000001_20261226085024601_00010244DNEOFOBA done.
+[INFO] Profiling finished.
+[INFO] Process profiling data complete. Data is saved in /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_naive_exp/PROF_000001_20261226085024601_00010244DNEOFOBA

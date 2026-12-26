@@ -219,6 +219,33 @@ def try_plot(ext_rows: list[dict[str, str]], serving_dir: Path, figs_dir: Path) 
             plt.close(fig)
             created.append(p.name)
 
+    # 6. Chunked Prefill ablation (512 vs 2048 vs off)
+    chunked_items = []
+    for mode in ("512", "2048", "off"):
+        cp = serving_dir / f"qwen25_7b_chunked_ablation_{mode}.json"
+        if cp.exists():
+            recs = json.loads(cp.read_text(encoding="utf-8")).get("records", [])
+            pick = next((r for r in recs if r.get("concurrency") == 16), recs[-1] if recs else None)
+            if pick:
+                chunked_items.append((mode, pick))
+    if chunked_items:
+        labels = [m for m, _ in chunked_items]
+        itl99 = [safe_float(r.get("itl_p99_ms"))[0] for _, r in chunked_items]
+        tput = [safe_float(r.get("output_tok_s"))[0] for _, r in chunked_items]
+        fig, ax1 = plt.subplots(figsize=(7, 4))
+        ax1.bar(labels, itl99, color="#ef4444", alpha=0.85, label="ITL P99 (ms)")
+        ax1.set_xlabel("Chunked Prefill max_num_batched_tokens")
+        ax1.set_ylabel("ITL P99 (ms)", color="#b91c1c")
+        ax2 = ax1.twinx()
+        ax2.plot(labels, tput, color="#0ea5e9", marker="o", linewidth=2, label="Output tok/s")
+        ax2.set_ylabel("Output Throughput (tok/s)", color="#0369a1")
+        ax1.set_title("Chunked Prefill Trade-off (conc=16 mixed workload)")
+        fig.tight_layout()
+        p = figs_dir / "vllm_chunked_ablation.png"
+        fig.savefig(p, dpi=150)
+        plt.close(fig)
+        created.append(p.name)
+
     return created
 
 
@@ -303,6 +330,101 @@ def main() -> None:
 
     if figs:
         lines += ["", "## Figures", ""] + [f"![{f}](figs/{f})" for f in figs]
+
+    # 5. Chunked Prefill Ablation (512 vs 2048 vs off)
+    chunk_rows = []
+    for mode in ("512", "2048", "off"):
+        cp = bdir / "serving" / f"qwen25_7b_chunked_ablation_{mode}.json"
+        if cp.exists():
+            for rec in json.loads(cp.read_text(encoding="utf-8")).get("records", []):
+                chunk_rows.append((mode, rec))
+    lines += ["", "## 5. vLLM Chunked Prefill Budget Ablation", ""]
+    if chunk_rows:
+        lines.append("| Mode | Conc | Mixed | out_tok/s | Goodput | TTFT P99 (ms) | ITL P95 (ms) | ITL P99 (ms) | ITL Max (ms) |")
+        lines.append("| :--- | ---: | :--- | ---: | ---: | ---: | ---: | ---: | ---: |")
+        for mode, r in chunk_rows:
+            lines.append(
+                f"| `{mode}` | {r.get('concurrency')} | `{r.get('mixed_lengths','')}` | "
+                f"{r.get('output_tok_s')} | {r.get('goodput_req_s')} | {r.get('ttft_p99_ms')} | "
+                f"{r.get('itl_p95_ms')} | {r.get('itl_p99_ms')} | {r.get('itl_max_ms','n/a')} |"
+            )
+    else:
+        lines.append("*Pending Hardware — run `scripts/03_run_vllm_bench.sh --ablate-chunked-prefill`.*")
+
+    # 6. P99 Sample-Size Variance (n=16 x3 vs n=128)
+    var_files = [
+        ("n=16 (r1)", bdir / "serving/qwen25_7b_p99_variance_n16_r1.json"),
+        ("n=16 (r2)", bdir / "serving/qwen25_7b_p99_variance_n16_r2.json"),
+        ("n=16 (r3)", bdir / "serving/qwen25_7b_p99_variance_n16_r3.json"),
+        ("n=128", bdir / "serving/qwen25_7b_p99_variance_n128.json"),
+    ]
+    existing_var = [(lbl, vp) for lbl, vp in var_files if vp.exists()]
+    lines += ["", "## 6. P99 Sample-Size Variance Check (n=16 vs n=128)", ""]
+    if existing_var:
+        lines.append("| Sample | Conc | n_req | TTFT P99 (ms) | ITL P99 (ms) | ITL Max (ms) |")
+        lines.append("| :--- | ---: | ---: | ---: | ---: | ---: |")
+        for lbl, vp in existing_var:
+            for r in json.loads(vp.read_text(encoding="utf-8")).get("records", []):
+                lines.append(
+                    f"| `{lbl}` | {r.get('concurrency')} | {r.get('num_requests')} | "
+                    f"{r.get('ttft_p99_ms')} | {r.get('itl_p99_ms')} | {r.get('itl_max_ms','n/a')} |"
+                )
+    else:
+        lines.append("*Pending Hardware — run `scripts/03_run_vllm_bench.sh --compare-sample-size`.*")
+
+    # 7. VLM CUDA Graph vs enforce_eager comparison
+    eager_p = bdir / "serving/qwen3_vl_8b_breakdown_eager.json"
+    lines += ["", "## 7. VLM CUDA Graph vs enforce_eager Comparison", ""]
+    if eager_p.exists():
+        erecs = json.loads(eager_p.read_text(encoding="utf-8")).get("records", [])
+        if erecs:
+            cols = ["case", "prompt_tokens", "prefill_plus_vit_ms", "decode_est_ms", "e2e_ms", "tpot_est_ms", "enforce_eager"]
+            lines.append("| " + " | ".join(cols) + " |")
+            lines.append("| " + " | ".join(["---"] * len(cols)) + " |")
+            for r in erecs:
+                lines.append("| " + " | ".join(str(r.get(c, "")) for c in cols) + " |")
+    else:
+        lines.append("*Pending Hardware — run `scripts/03_run_vllm_bench.sh --compare-eager`.*")
+
+    # 8. Profiler & Negative-Control Artifacts Index (auto-detected, zero fabricated numbers)
+    lines += ["", "## 8. Profiler & Negative-Control Artifacts", ""]
+    artifact_checks = [
+        ("ptxas compile-time regs/spills/SMEM report", bdir / "cuda_raw/ptxas_resource_usage.log"),
+        ("Cold vs Hot L2 & HGEMM/FA2 negative controls", bdir / "cuda_raw/cold_vs_hot_l2.log"),
+        ("Nsight Compute (ncu) probe / Plan-2 fallback", bdir / "ncu/probe.log"),
+        ("Nsight Compute (ncu) bare-metal counter checklist", bdir / "ncu/PLAN2_COUNTERS.md"),
+        ("Nsight Compute (ncu) HGEMM 4096 full ladder CSV", bdir / "ncu/hgemm_4096_full_ladder.csv"),
+        ("Nsight Compute (ncu) RMSNorm 2048x4096 cold CSV", bdir / "ncu/rmsnorm_2048x4096_ladder.csv"),
+        ("Nsight Compute (ncu) QK-Norm+RoPE s=1 CSV", bdir / "ncu/rope_qknorm_s1.csv"),
+        ("Nsight Compute (ncu) QK-Norm+RoPE s=2048 CSV", bdir / "ncu/rope_qknorm_s2048.csv"),
+        ("Nsight Compute (ncu) FlashAttn2 pad ablation CSV", bdir / "ncu/fa2_s1024_pad_ablation.csv"),
+        ("Nsight Compute (ncu) Triton RMSNorm/Softmax CSV", bdir / "ncu/triton_rmsnorm_softmax.csv"),
+        ("Nsight Systems (nsys) llama_engine stats", bdir / "nsys/llama_engine_argmax_stats.txt"),
+        ("Nsight Systems (nsys) rope_qknorm stats", bdir / "nsys/rope_qknorm_s1_stats.txt"),
+        ("Nsight Systems (nsys) hgemm negative-control stats", bdir / "nsys/hgemm_512_neg_stats.txt"),
+        ("Nsight Systems (nsys) FlashAttn2 stats", bdir / "nsys/fa2_s1024_stats.txt"),
+        ("Nsight Systems (nsys) RMSNorm cold L2 stats", bdir / "nsys/rmsnorm_hot_vs_cold_stats.txt"),
+        ("Nsight Systems (nsys) Triton RMSNorm/Softmax stats", bdir / "nsys/triton_rmsnorm_softmax_stats.txt"),
+        ("torch.profiler Chrome trace summary", bdir / "torch_profiler/summary.txt"),
+        ("Triton vs PyTorch benchmark summary", bdir / "torch_profiler/triton_summary.txt"),
+        ("MetaX C550 Cold-L2 / mctracer probe", ROOT / "benchmarks_c550/metax_raw/cold_l2_and_trace.log"),
+        ("Ascend 910B2C msprof safe_b1 fp16 PipeUtilization", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b1_fp16.txt"),
+        ("Ascend 910B2C msprof safe_b1 fp16 Memory", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b1_fp16_mem.txt"),
+        ("Ascend 910B2C msprof safe_b1 fp16 MemoryUB", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b1_fp16_memub.txt"),
+        ("Ascend 910B2C msprof safe_b1 fp32 PipeUtilization", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b1_fp32.txt"),
+        ("Ascend 910B2C msprof safe_b2 fp16 PipeUtilization", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b2_fp16.txt"),
+        ("Ascend 910B2C msprof safe_b2 fp16 Memory", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b2_fp16_mem.txt"),
+        ("Ascend 910B2C msprof safe_b2 fp16 MemoryUB", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b2_fp16_memub.txt"),
+        ("Ascend 910B2C msprof safe_b2 fp32 PipeUtilization", ROOT / "benchmarks_ascend/ascend_raw/op_summary_safe_b2_fp32.txt"),
+        ("Ascend 910B2C msprof naive_exp fp16 PipeUtilization", ROOT / "benchmarks_ascend/ascend_raw/op_summary_naive_exp_fp16.txt"),
+        ("Ascend 910B2C msprof torch_npu 16M op_summary", ROOT / "benchmarks_ascend/ascend_raw/op_summary_torch_npu_16m.txt"),
+        ("Ascend 910B2C torch_npu.profiler 16M summary", ROOT / "benchmarks_ascend/ascend_raw/torch_npu_profiler_16m.txt"),
+    ]
+    for label, apath in artifact_checks:
+        if apath.exists():
+            lines.append(f"- **FOUND** `{apath.name}` ({apath.stat().st_size} B) — {label}")
+        else:
+            lines.append(f"- *Pending Hardware*: `{apath.name}` — {label}")
 
     report_path = odir / "REPORT.md"
     report_path.write_text("\n".join(lines) + "\n", encoding="utf-8")

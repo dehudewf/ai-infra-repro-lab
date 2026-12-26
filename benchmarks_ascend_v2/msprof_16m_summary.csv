@@ -1,0 +1,15 @@
+run,op_type,dtype,n_samples,median_of,block_num,duration_us,aiv_time_us,aiv_vec_time_us,aiv_vec_ratio,aiv_scalar_time_us,aiv_scalar_ratio,aiv_mte2_time_us,aiv_mte2_ratio,aiv_mte3_time_us,aiv_mte3_ratio,aiv_ub_read_bw_gbps,aiv_ub_write_bw_gbps,aiv_ub_read_bw_vec_gbps,aiv_ub_write_bw_vec_gbps,aiv_main_mem_read_bw_gbps,aiv_main_mem_write_bw_gbps
+msprof_naive_exp,SoftplusCustom,fp16,7,7,48,20.541,18.913,14.613,0.773,8.258,0.437,8.012,0.424,8.248,0.436,,,,,,
+msprof_naive_exp_fp32,SoftplusCustom,fp32,7,7,48,24.861,22.499,17.182,0.764,13.675,0.608,15.216,0.676,16.542,0.735,,,,,,
+msprof_naive_exp_mem,SoftplusCustom,fp16,7,7,48,19.701,18.073,,,,,,,,,165.48,167.763,,,0.589,0.587
+msprof_naive_exp_memub,SoftplusCustom,fp16,7,7,48,20.481,18.877,,,,,,,,,,,38.847,38.847,,
+msprof_safe_b1,SoftplusCustom,fp16,120,115,48,29.361,27.381,18.3,0.668,5.158,0.188,5.422,0.198,5.822,0.213,,,,,,
+msprof_safe_b1_fp32,SoftplusCustom,fp32,120,115,48,45.282,41.04,24.367,0.594,7.953,0.194,11.925,0.291,13.095,0.319,,,,,,
+msprof_safe_b1_mem,SoftplusCustom,fp16,120,115,48,32.341,29.522,,,,,,,,,148.422,143.46,,,0.353,0.352
+msprof_safe_b1_memub,SoftplusCustom,fp16,120,115,48,31.081,28.427,,,,,,,,,,,32.802,31.514,,
+msprof_safe_b2,SoftplusCustom,fp16,120,115,48,24.501,22.99,19.599,0.853,7.25,0.315,7.043,0.306,8.13,0.354,,,,,,
+msprof_safe_b2_fp32,SoftplusCustom,fp32,120,115,48,32.241,30.652,26.994,0.881,12.097,0.395,14.784,0.482,16.687,0.544,,,,,,
+msprof_safe_b2_mem,SoftplusCustom,fp16,120,115,48,24.581,23.053,,,,,,,,,171.097,157.915,,,0.461,0.461
+msprof_safe_b2_memub,SoftplusCustom,fp16,120,115,48,24.961,23.485,,,,,,,,,,,41.682,38.176,,
+msprof_torch_npu_softplus_16m,SoftplusV2,fp16,15,10,48,279.311,277.617,240.646,0.867,70.802,0.255,18.388,0.066,20.873,0.075,,,,,,
+msprof_torch_npu_softplus_16m,SoftplusV2,fp32,15,10,48,270.910,269.324,232.695,0.864,69.014,0.256,20.854,0.077,22.949,0.085,,,,,,

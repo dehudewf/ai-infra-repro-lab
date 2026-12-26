@@ -244,6 +244,7 @@ void cpu_ref_rmsnorm(const std::vector<float>& x, const std::vector<float>& w,
 
 template <typename T>
 void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int warmup, int repeats,
+                     bool flush_l2, const std::string& only_ver,
                      const std::string& summary_csv, const std::string& ext_csv) {
     const size_t total = static_cast<size_t>(rows) * hidden;
     std::mt19937 rng(42);
@@ -283,6 +284,7 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
     const std::string shape_str = std::to_string(rows) + "x" + std::to_string(hidden);
 
     auto eval = [&](const std::string& name, auto launch, double& base_ms_out, bool is_base) {
+        if (!should_run_ver(only_ver, name)) return;
         CUDA_CHECK(cudaMemset(dy, 0, total * sizeof(T)));
         launch();
         CUDA_CHECK(cudaDeviceSynchronize());
@@ -300,19 +302,25 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
         }
         ErrMetrics err = compute_err(ref_sub, got_sub);
         assert_finite_metrics(err, "rmsnorm_" + name);
-        const float ms = time_kernel_ms(launch, warmup, repeats);
-        if (is_base) base_ms_out = ms;
+        const std::string nvtx_tag = std::string("rmsnorm_") + name + (flush_l2 ? "_cold" : "_hot");
+        float ms = 0.0f;
+        {
+            ScopedNvtxRange range(nvtx_tag.c_str());
+            ms = time_kernel_ms_ex(launch, warmup, repeats, flush_l2);
+        }
+        if (is_base || base_ms_out <= 0.0) base_ms_out = ms;
         const double gbps = (bytes / 1e9) / (ms / 1e3);
         const double speedup = base_ms_out / ms;
 
-        std::printf("[RMSNorm %-4s] %-14s shape=%-10s  %8.4f ms  %7.1f GB/s  %5.2fx  max_abs=%.2e  max_rel=%.2e\n",
-                    dtype_name.c_str(), name.c_str(), shape_str.c_str(), ms, gbps, speedup,
+        std::printf("[RMSNorm %-4s%s] %-14s shape=%-10s  %8.4f ms  %7.1f GB/s  %5.2fx  max_abs=%.2e  max_rel=%.2e\n",
+                    dtype_name.c_str(), flush_l2 ? " COLD" : "", name.c_str(), shape_str.c_str(), ms, gbps, speedup,
                     err.max_abs, err.max_rel);
 
-        char bbuf[64], cbuf[64], nbuf[128];
+        char bbuf[64], cbuf[64], nbuf[160];
         std::snprintf(bbuf, sizeof(bbuf), "%.4fms", base_ms_out);
         std::snprintf(cbuf, sizeof(cbuf), "%.4fms/%.1fGBs", ms, gbps);
-        std::snprintf(nbuf, sizeof(nbuf), "speedup=%.2fx;max_abs=%.2e;tail_ok=1", speedup, err.max_abs);
+        std::snprintf(nbuf, sizeof(nbuf), "speedup=%.2fx;max_abs=%.2e;tail_ok=1;l2=%s",
+                      speedup, err.max_abs, flush_l2 ? "cold" : "hot");
         log_benchmark_row(summary_csv, ext_csv, "rmsnorm", "rmsnorm_" + name, dtype_name, shape_str,
                           bbuf, cbuf, nbuf, ms, gbps, 0.0, err.max_abs, err.max_rel, speedup);
     };
@@ -345,19 +353,25 @@ void run_dtype_bench(int rows, int hidden, const std::string& dtype_name, int wa
 
 int main(int argc, char** argv) {
     int rows = 512, hidden = 4096, warmup = 20, repeats = 100;
-    std::string dtype = "both", summary_csv, ext_csv;
+    bool flush_l2 = false;
+    std::string dtype = "both", only_ver, summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--rows") && i + 1 < argc) rows = parse_pos_int(argv[++i], 1, 1048576, "--rows");
         else if (!std::strcmp(argv[i], "--hidden") && i + 1 < argc) hidden = parse_pos_int(argv[++i], 1, 131072, "--hidden");
         else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
         else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
         else if (!std::strcmp(argv[i], "--dtype") && i + 1 < argc) dtype = argv[++i];
+        else if (!std::strcmp(argv[i], "--only-ver") && i + 1 < argc) only_ver = argv[++i];
+        else if (!std::strcmp(argv[i], "--flush-l2")) {
+            if (i + 1 < argc && argv[i + 1][0] != '-') flush_l2 = (parse_pos_int(argv[++i], 0, 1, "--flush-l2") != 0);
+            else flush_l2 = true;
+        }
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
     if (dtype == "both" || dtype == "fp16")
-        run_dtype_bench<__half>(rows, hidden, "fp16", warmup, repeats, summary_csv, ext_csv);
+        run_dtype_bench<__half>(rows, hidden, "fp16", warmup, repeats, flush_l2, only_ver, summary_csv, ext_csv);
     if (dtype == "both" || dtype == "fp32")
-        run_dtype_bench<float>(rows, hidden, "fp32", warmup, repeats, summary_csv, ext_csv);
+        run_dtype_bench<float>(rows, hidden, "fp32", warmup, repeats, flush_l2, only_ver, summary_csv, ext_csv);
     return 0;
 }

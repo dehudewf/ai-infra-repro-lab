@@ -1,0 +1,5 @@
+hardware,op,dtype,n,ms,gbps,notes
+Ascend_910B2C,torch_npu_softplus,fp16,67108864,1.111164,241.58,cold_l2_256mb
+Ascend_910B2C,torch_npu_softplus,fp16,134217728,2.218148,242.04,cold_l2_256mb
+Ascend_910B2C,torch_npu_softplus,fp32,67108864,1.091518,491.86,cold_l2_256mb
+Ascend_910B2C,torch_npu_softplus,fp32,134217728,2.174168,493.86,cold_l2_256mb

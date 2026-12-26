@@ -1,0 +1,38 @@
+[INFO] Start profiling....
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,nonfinite,notes
+Ascend_910B2C,softplus_custom_safe_b2,fp16,1024,0.008760,0.47,4.036e-03,1.000e+00,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp16,16384,0.009097,7.20,4.036e-03,1.000e+00,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp16,100003,0.009022,44.34,4.036e-03,1.000e+00,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp16,1048576,0.009727,431.22,4.036e-03,1.000e+00,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp16,4194304,0.013178,1273.12,4.036e-03,1.000e+00,0,aclnn_event
+Ascend_910B2C,softplus_custom_safe_b2,fp16,16777216,0.027420,2447.41,4.036e-03,1.000e+00,0,aclnn_event
+[INFO] Start export data in PROF_000001_20261226085104254_00012032LFLHEFFF.
+Sat 26 Dec 2026 08:51:10 [WARNING] [MSVP] [12168] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:10 [INFO] [MSVP] [12168] msprof_cpp_pipeline.py: Full C pipeline is unavailable (RAW_DATA_MISSING); fall back to the existing flow.
+Sat 26 Dec 2026 08:51:10 [INFO] [MSVP] [12170] msprof_common.py: Start analyzing data in "/root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/host" ...
+Sat 26 Dec 2026 08:51:10 [INFO] [MSVP] [12170] msprof_common.py: It may take few minutes, please be patient ...
+Sat 26 Dec 2026 08:51:10 [INFO] [MSVP] [12170] msprof_common.py: Analysis data in "/root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/host" finished.
+Sat 26 Dec 2026 08:51:10 [WARNING] [MSVP] [12170] msprof_common.py: There is no file in /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0/data. Collect data failed. More info could be found in the path of slog on your core.
+Sat 26 Dec 2026 08:51:10 [INFO] [MSVP] [12170] msprof_export.py: All collected data will be exported, path is: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0.
+Sat 26 Dec 2026 08:51:11 [WARNING] [MSVP] [12261] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12261] msprof_cpp_pipeline.py: Full C pipeline is unavailable (RAW_DATA_MISSING); fall back to the existing flow.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_export.py: The data in "/root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/host" has been analyzed. Parsing phase will be skipped.
+Sat 26 Dec 2026 08:51:11 [WARNING] [MSVP] [12263] msprof_common.py: There is no file in /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0/data. Collect data failed. More info could be found in the path of slog on your core.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_export.py: All collected data will be exported, path is: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_export.py: There is no summary data to export for "/root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/host"
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_export.py: All collected data will be exported, path is: /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_export.py: There is no summary data to export for "/root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/device_0"
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_common.py: Start exporting summary output_file.
+Sat 26 Dec 2026 08:51:11 [INFO] [MSVP] [12263] msprof_common.py: End exporting summary output_file.The file is stored in the /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF/mindstudio_profiler_output path.
+[INFO] Export all data in PROF_000001_20261226085104254_00012032LFLHEFFF done.
+[INFO] Start query data in PROF_000001_20261226085104254_00012032LFLHEFFF.
+Sat 26 Dec 2026 08:51:12 [WARNING] [MSVP] [12351] msprof_entrance.py: Msprof analysis is parsing data as root, which may cause potential system security risks.
+Job Info	Device ID	Dir Name	Collection Time           	Model ID	Iteration Number	Top Time Iteration	Rank ID	
+
+NA      	         	host    	2026-12-26 08:51:04.907855	N/A     	N/A             	N/A               	-1     	
+
+NA      	0        	device_0	2026-12-26 08:51:04.909694	N/A     	N/A             	N/A               	-1     	
+
+[INFO] Query all data in PROF_000001_20261226085104254_00012032LFLHEFFF done.
+[INFO] Profiling finished.
+[INFO] Process profiling data complete. Data is saved in /root/ai-infra-repro-lab/benchmarks_ascend/ascend_raw/msprof_safe_b2/PROF_000001_20261226085104254_00012032LFLHEFFF

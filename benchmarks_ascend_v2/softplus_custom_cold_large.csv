@@ -1,0 +1,9 @@
+hardware,op,dtype,n,ms,gbps,max_abs_err,max_rel_err,nonfinite,notes
+Ascend_910B2C,softplus_custom_safe_b1,fp16,67108864,0.208993,1284.42,4.036e-03,1.000e+00,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b1,fp16,134217728,0.430476,1247.16,4.036e-03,1.000e+00,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b1,fp32,67108864,0.428244,1253.66,4.925e-07,1.194e-03,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b1,fp32,134217728,0.847761,1266.56,4.925e-07,1.194e-03,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b2,fp16,67108864,0.180577,1486.54,4.036e-03,1.000e+00,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b2,fp16,134217728,0.429748,1249.27,4.036e-03,1.000e+00,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b2,fp32,67108864,0.428668,1252.42,4.925e-07,1.194e-03,0,aclnn_event_cold_l2_256mb
+Ascend_910B2C,softplus_custom_safe_b2,fp32,134217728,0.850724,1262.15,4.925e-07,1.194e-03,0,aclnn_event_cold_l2_256mb

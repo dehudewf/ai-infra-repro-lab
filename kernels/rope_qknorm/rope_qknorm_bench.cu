@@ -167,6 +167,7 @@ void cpu_ref(const std::vector<float>& x, const std::vector<float>& w,
 
 int main(int argc, char** argv) {
     int bs = 512, nq = 32, nkv = 8, hd = 128, warmup = 20, repeats = 100;
+    bool flush_l2 = false;
     std::string summary_csv, ext_csv;
     for (int i = 1; i < argc; ++i) {
         if (!std::strcmp(argv[i], "--batch-seq") && i + 1 < argc) bs = parse_pos_int(argv[++i], 1, 131072, "--batch-seq");
@@ -175,6 +176,10 @@ int main(int argc, char** argv) {
         else if (!std::strcmp(argv[i], "--head-dim") && i + 1 < argc) hd = parse_pos_int(argv[++i], 2, 512, "--head-dim");
         else if (!std::strcmp(argv[i], "--warmup") && i + 1 < argc) warmup = parse_pos_int(argv[++i], 0, 10000, "--warmup");
         else if (!std::strcmp(argv[i], "--repeats") && i + 1 < argc) repeats = parse_pos_int(argv[++i], 1, 100000, "--repeats");
+        else if (!std::strcmp(argv[i], "--flush-l2")) {
+            if (i + 1 < argc && argv[i + 1][0] != '-') flush_l2 = (parse_pos_int(argv[++i], 0, 1, "--flush-l2") != 0);
+            else flush_l2 = true;
+        }
         else if (!std::strcmp(argv[i], "--summary-csv") && i + 1 < argc) summary_csv = argv[++i];
         else if (!std::strcmp(argv[i], "--ext-csv") && i + 1 < argc) ext_csv = argv[++i];
     }
@@ -276,28 +281,38 @@ int main(int argc, char** argv) {
     launch_unfused(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e0 = verify_q_k();
     assert_finite_metrics(e0, "qknorm_rope_v0_unfused");
-    float ms0 = time_kernel_ms(launch_unfused, warmup, repeats);
+    float ms0 = 0.0f;
+    {
+        ScopedNvtxRange r("qknorm_rope_v0_unfused_4launch");
+        ms0 = time_kernel_ms_ex(launch_unfused, warmup, repeats, flush_l2);
+    }
     double bw0 = (logical_bytes / 1e9) / (ms0 / 1e3);
 
     launch_fused(); CUDA_CHECK(cudaGetLastError()); CUDA_CHECK(cudaDeviceSynchronize());
     ErrMetrics e1 = verify_q_k();
     assert_finite_metrics(e1, "qknorm_rope_v1_fused");
-    float ms1 = time_kernel_ms(launch_fused, warmup, repeats);
+    float ms1 = 0.0f;
+    {
+        ScopedNvtxRange r("qknorm_rope_v1_fused_1launch");
+        ms1 = time_kernel_ms_ex(launch_fused, warmup, repeats, flush_l2);
+    }
     double bw1 = (logical_bytes / 1e9) / (ms1 / 1e3);
     double speedup = ms0 / ms1;
 
-    std::printf("[QK-Norm+RoPE fp16] v0_unfused  %-20s  %8.4f ms  %7.1f GB/s (eff)  1.00x  max_abs=%.2e\n",
-                shape_str.c_str(), ms0, bw0, e0.max_abs);
-    std::printf("[QK-Norm+RoPE fp16] v1_fused    %-20s  %8.4f ms  %7.1f GB/s (eff)  %.2fx  max_abs=%.2e\n",
-                shape_str.c_str(), ms1, bw1, speedup, e1.max_abs);
+    std::printf("[QK-Norm+RoPE fp16%s] v0_unfused  %-20s  %8.4f ms  %7.1f GB/s (eff)  1.00x  max_abs=%.2e\n",
+                flush_l2 ? " COLD" : "", shape_str.c_str(), ms0, bw0, e0.max_abs);
+    std::printf("[QK-Norm+RoPE fp16%s] v1_fused    %-20s  %8.4f ms  %7.1f GB/s (eff)  %.2fx  max_abs=%.2e\n",
+                flush_l2 ? " COLD" : "", shape_str.c_str(), ms1, bw1, speedup, e1.max_abs);
 
-    char bbuf[64], cbuf0[64], cbuf1[64], nbuf[128];
+    char bbuf[64], cbuf0[64], cbuf1[64], nbuf[160];
     std::snprintf(bbuf, sizeof(bbuf), "%.4fms", ms0);
     std::snprintf(cbuf0, sizeof(cbuf0), "%.4fms/%.1fGBs", ms0, bw0);
     std::snprintf(cbuf1, sizeof(cbuf1), "%.4fms/%.1fGBs", ms1, bw1);
-    std::snprintf(nbuf, sizeof(nbuf), "speedup=%.2fx;max_abs=%.2e;logical_io", speedup, e1.max_abs);
+    std::snprintf(nbuf, sizeof(nbuf), "speedup=%.2fx;max_abs=%.2e;logical_io;l2=%s",
+                  speedup, e1.max_abs, flush_l2 ? "cold" : "hot");
     log_benchmark_row(summary_csv, ext_csv, "rope_qknorm", "qknorm_rope_v0_unfused", "fp16",
-                      shape_str, bbuf, cbuf0, "baseline_4_launches", ms0, bw0, 0.0, e0.max_abs, e0.max_rel, 1.0);
+                      shape_str, bbuf, cbuf0, flush_l2 ? "baseline_4_launches;l2=cold" : "baseline_4_launches",
+                      ms0, bw0, 0.0, e0.max_abs, e0.max_rel, 1.0);
     log_benchmark_row(summary_csv, ext_csv, "rope_qknorm", "qknorm_rope_v1_fused", "fp16",
                       shape_str, bbuf, cbuf1, nbuf, ms1, bw1, 0.0, e1.max_abs, e1.max_rel, speedup);
 

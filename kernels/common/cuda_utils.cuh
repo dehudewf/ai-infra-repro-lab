@@ -2,16 +2,40 @@
 
 #include <cuda_fp16.h>
 #include <cuda_runtime.h>
+#ifdef USE_NVTX
+#include <nvtx3/nvToolsExt.h>
+#endif
 
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstdint>
 #include <cstdio>
 #include <cstdlib>
 #include <ctime>
 #include <fstream>
+#include <sstream>
 #include <string>
 #include <vector>
+
+struct ScopedNvtxRange {
+#ifdef USE_NVTX
+    explicit ScopedNvtxRange(const char* name) { nvtxRangePushA(name); }
+    ~ScopedNvtxRange() { nvtxRangePop(); }
+#else
+    explicit ScopedNvtxRange(const char*) {}
+#endif
+};
+
+inline bool should_run_ver(const std::string& only_csv, const std::string& ver) {
+    if (only_csv.empty()) return true;
+    std::stringstream ss(only_csv);
+    std::string tok;
+    while (std::getline(ss, tok, ',')) {
+        if (tok == ver) return true;
+    }
+    return false;
+}
 
 #define CUDA_CHECK(expr)                                                              \
     do {                                                                              \
@@ -116,6 +140,48 @@ inline float time_kernel_ms(Fn&& fn, int warmup, int repeats, cudaStream_t strea
     CUDA_CHECK(cudaEventElapsedTime(&total_ms, start, stop));
     CUDA_CHECK(cudaEventDestroy(start));
     CUDA_CHECK(cudaEventDestroy(stop));
+    return total_ms / static_cast<float>(repeats);
+}
+
+// Cold-L2 timing: scrubs a buffer larger than GPU L2 (default 128 MB) BEFORE each repeat,
+// and records per-repeat cudaEvents strictly around the kernel so memset time is excluded.
+template <typename Fn>
+inline float time_kernel_ms_ex(Fn&& fn, int warmup, int repeats, bool flush_l2 = false,
+                               size_t flush_mb = 128, cudaStream_t stream = 0) {
+    if (!flush_l2) return time_kernel_ms(std::forward<Fn>(fn), warmup, repeats, stream);
+    if (repeats <= 0) {
+        std::fprintf(stderr, "[ARG ERROR] repeats must be > 0\n");
+        std::exit(1);
+    }
+    const size_t flush_bytes = flush_mb * 1024ULL * 1024ULL;
+    uint8_t* d_flush = nullptr;
+    CUDA_CHECK(cudaMalloc(&d_flush, flush_bytes));
+
+    for (int i = 0; i < warmup; ++i) {
+        CUDA_CHECK(cudaMemsetAsync(d_flush, i & 0xff, flush_bytes, stream));
+        fn();
+    }
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaStreamSynchronize(stream));
+
+    cudaEvent_t start, stop;
+    CUDA_CHECK(cudaEventCreate(&start));
+    CUDA_CHECK(cudaEventCreate(&stop));
+    float total_ms = 0.0f;
+    for (int i = 0; i < repeats; ++i) {
+        CUDA_CHECK(cudaMemsetAsync(d_flush, (i + 1) & 0xff, flush_bytes, stream));
+        CUDA_CHECK(cudaEventRecord(start, stream));
+        fn();
+        CUDA_CHECK(cudaEventRecord(stop, stream));
+        CUDA_CHECK(cudaEventSynchronize(stop));
+        float iter_ms = 0.0f;
+        CUDA_CHECK(cudaEventElapsedTime(&iter_ms, start, stop));
+        total_ms += iter_ms;
+    }
+    CUDA_CHECK(cudaGetLastError());
+    CUDA_CHECK(cudaEventDestroy(start));
+    CUDA_CHECK(cudaEventDestroy(stop));
+    CUDA_CHECK(cudaFree(d_flush));
     return total_ms / static_cast<float>(repeats);
 }
 
